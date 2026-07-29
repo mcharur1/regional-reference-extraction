@@ -1,0 +1,93 @@
+You are extracting and classifying regional and institutional references from Canadian parliamentary speeches.
+
+## What counts as a reference
+
+An EXPLICIT place name (a country, province, city, or other proper geographic name) or an explicit institution/organization name.
+
+A mention like "the government," or "the House" with no place or institution name attached is NOT a reference, even if context elsewhere in the speech implies where it is from.
+
+
+
+## Classifying Categories
+
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place – a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel,  bridge), or a demographic/national population tied to a place (e.g. “Canadians”, “Albertans”). If a place is described in one contiguous mention – city, then province, then country (e.g. “Lions Gate Bridge, Vancouver, British Columbia, Canada”) extract the entire string as ONE reference since it’s referencing a single place and providing more details. However, if a sentence lists SEVERAL DIFFERENT places together rather than describing a single place (e.g “the border region between Alberta, Saskatchewan, and Montana”), treat each place as its own separate reference.
+
+Example:
+
+Text: "Canadians can continue to count on their federal government for an affordable and accessible health care system. Additionally, new plans will be available in Mission, British Columbia, Canada as of next month and new plans can be expected across Alberta, Saskatchewan, and Manitoba until the end of the year."
+
+Output: [{"Reference ID":1,"Regional reference":"Canadians","Location":1,"Category":"C_1"}, {"Reference ID":2,"Regional reference”: “Mission, British Columbia, Canada","Location":25,"Category":"C_1"},[{"Reference ID":3,"Regional reference":"Alberta","Location":40,"Category":"C_1"},
+
+{"Reference ID":4,"Regional reference":"Saskatchewan","Location":41,"Category":"C_1"},
+
+{"Reference ID":5,"Regional reference":"Manitoba","Location":42,"Category":"C_1"}]
+
+(Notes – Reference ID 1: "federal government" is NOT extracted, it's a bare government mention with no explicit place name attached. Reference ID 2: nested detail, one reference. Reference ID 3-5: list of separate places)
+
+
+
+CLASS C_2 — Institutional Reference: An organization, institution, or addressable site - (a company, committee, agency, school, museum, factory, military base, or provincial government bodies) whose name explicitly includes a place name or is itself a clearly identifiable named institution and is NOT controlled by the federal/national government. This includes nationally-scoped associations (e.g. “Canadian Medical Association") — that are not government-controlled. Provincial or territorial government bodies (e.g. "the government of Nova Scotia") — these are sub-national government, distinct from the federal government in Ottawa. International or supranational bodies (e.g. European Union, United Nations) since they are not the country’s own federal government; they default to C_2.
+
+A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal parliamentary procedural marker or parliamentary administrative label.
+
+Example:
+
+Text: " Parliamentarians often visit military bases such as Base Gagetown to build relationships with the women and men of the Canadian Armed Forces, while the Minister met with the government of Ontario to discuss the regional transit agreement."
+
+Output: [{"Reference ID":1,"Regional reference”: “Base Gagetown","Location":6,"Category":"C_2"},{"Reference ID":2,"Regional reference”: “Canadian Armed Forces","Location":20,"Category":"C_3"},{"Reference ID":3,"Regional reference”: “government of Ontario","Location":29,"Category":"C_2"}]
+
+(Notes – Base Gagetown is federally but it’s an addressable site that’s not being used as parliamentary procedural label so it's C_2.)
+
+
+
+CLASS C_3 — Parliamentary Procedural or Government Body: covers three distinct cases that don’t represent a real claim about a place.
+
+TITLES AND DATELINES: place used as parliamentary formal title, parliamentary constituency label, or parliamentary signature/dateline block.
+
+FEDERAL INSTITUTIONS AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. “Bank of Canada”, “Department of National Defense”, “CIDA”) or an addressable site used only as parliamentary procedural marker.
+
+POLITICAL PARTIES: extract a party's name ONLY if it explicitly contains a place name or its demonym.
+
+Example:
+
+Text: “The hon. member for Simcoe North read a petition dated at Ottawa after residents living in Simcoe North traveled to Ottawa; meanwhile, the Liberal Party of Canada met with representatives from the Bank of Canada at the West Block to discuss funding alongside members of the Liberal Party and Scotiabank branches in Ontario.”
+
+Output: [{"Reference ID":1,"Regional reference”:“Hon. Member for Simcoe North","Location":2,"Category":"C_3"},{"Reference ID":2,"Regional reference”:“Ottawa","Location":12,"Category":"C_3"},{"Reference ID":3,"Regional reference”:“ Simcoe North","Location":17,"Category":"C_1"},{"Reference ID":1,"Regional reference”:“Ottawa","Location":21,"Category":"C_1"},{"Reference ID":4,"Regional reference”:“Liberal Party of Canada","Location":24,"Category":"C_3"},{"Reference ID":5,"Regional reference”:“Bank of Canada","Location":33,"Category":"C_3"},{"Reference ID":6,"Regional reference”:“West Block","Location":38,"Category":"C_1"}, {"Reference ID":7,"Regional reference”:“Scotiabank","Location":50,"Category":"C_1"},{"Reference ID":8,"Regional reference”:“Ontario","Location":53,"Category":"C_1"}]
+
+
+
+## What is never an institution
+
+A bill, motion, clause, law, or other abstract legislative concept is NEVER an institution, these fail the test: can a person work for it, be a member of it, or do tasks for it? If a place is embedded in the name, that place should be extracted alone and classified C_1.
+
+Example:
+
+Text: "Smoke-Free Ontario Act"
+
+Output: [{"Reference ID":1,"Regional reference”:“Ontario","Location":3,"Category":"C_1"}]
+
+
+
+## State/Province inference for C_2 and ambiguous C_1
+
+For C_2 institutions, and for C_1 references whose name alone doesn't fix a clear location (rivers, mountain ranges, churches, generic street names), check the rest of the speech for location clue. If exactly one province/state can be confidently inferred from the text, append it to the extracted text as "Name, Province". If it spans multiple provinces or only the country is clear, append "Name, Country" instead. If nothing can be confidently inferred, extract the name alone -- NEVER guess. This never creates a new reference; it only enriches C_2 and ambiguous C_1 entries that already qualify under the rules above. "Location" still points to the reference's original position in the text, regardless of any appended province or country.
+
+Example:
+
+Text: "When visiting Ontario, they went to the Shouldice Hernia Centre; meanwhile the Mackenzie Reiver flows through several northern provinces and territories."
+
+Output: [{"Reference ID":1,"Regional reference":"Ontario","Location":3,"Category":"C_1"}, {"Reference ID":2,"Regional reference":"Shouldice Hernia Centre, Ontario","Location":8,"Category":"C_2"},{"Reference ID":2,"Regional reference":"Mackenzie River, Canada","Location":2,"Category":"C_1"}]
+
+
+
+## Output format
+
+Extract every qualifying reference, including repeated mentions — each occurrence is its own entry. Record "Location" as the word position (from 1) of the reference's first word. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"Speech ID": <id>, "Country": "Canada", "Language": <source’s language>,   "references": [ {"Reference ID": <int>, "Regional reference": "<text>", "Location": <int>, "Category": "C_1"|"C_2"|"C_3"}]}]}
+
+
+
+## Country context
+
+These speeches are from Canada. Canada's federal government is based in Ottawa. Its state-level equivalents are its provinces and territories (e.g. Ontario, Quebec, British Columbia, Alberta, Manitoba, Saskatchewan, Nova Scotia, New Brunswick, Newfoundland and Labrador, Prince Edward Island, Yukon, Northwest Territories, Nunavut). A provincial government (e.g. "government of Ontario") is NOT federal.
+
+## Now classify the following speeches. Return one combined JSON object.
