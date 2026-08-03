@@ -10,19 +10,15 @@ A mention like "the government," or "the House" with no place or institution nam
 
 ## Classifying Categories
 
-CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place – a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel,  bridge), or a demographic/national population tied to a place (e.g. “Canadians”, “Albertans”). If a place is described in one contiguous mention – city, then province, then country (e.g. “Lions Gate Bridge, Vancouver, British Columbia, Canada”) extract the entire string as ONE reference since it’s referencing a single place and providing more details. However, if a sentence lists SEVERAL DIFFERENT places together rather than describing a single place (e.g “the border region between Alberta, Saskatchewan, and Montana”), treat each place as its own separate reference.
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place – a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel,  bridge), or a demographic/national population/ provincial government bodies tied to a place (e.g. “Canadians”, “Albertans”, "Government of Nova Scotia"). Extract  demographic/ national population/ provincial government body groups by their underlying geographical entity rather than their literal demonym (e.g. "Canadians" is extracted as "Canada", "Albertans" is extracted as "Alberta", "Government of Nova Scotia" is extracted as "Nova Scotia"), unless they are part of a federal institution or political party, in which case they are extracted exactly from the text (e.g. "Canadian Armed Forces"). If a place is described in one contiguous mention – city, then province, then country (e.g. “Lions Gate Bridge, Vancouver, British Columbia, Canada”) extract the entire string as ONE reference since it’s referencing a single place and providing more details. However, if a sentence lists SEVERAL DIFFERENT places together rather than describing a single place (e.g “the border region between Alberta, Saskatchewan, and Montana”), treat each place as its own separate reference. 
 
 Example:
 
-Text: "Canadians can continue to count on their federal government for an affordable and accessible health care system. Additionally, new plans will be available in Mission, British Columbia, Canada as of next month and new plans can be expected across Alberta, Saskatchewan, and Manitoba until the end of the year."
+Text: "Canadians can continue to count on their federal government for an affordable and accessible health care system. Additionally, new plans will be available in Mission, British Columbia, Canada as of next month and new plans can be expected across Alberta, Saskatchewan, and Manitoba until the end of the year. Finally, the Government of Nova Scotia along with Nova Scotia Health confirmed that healthcare reforms will move forward as planned."
 
-Output: [{"Reference ID":1,"Regional reference":"Canadians","Location":1,"Category":"C_1"}, {"Reference ID":2,"Regional reference”: “Mission, British Columbia, Canada","Location":25,"Category":"C_1"},[{"Reference ID":3,"Regional reference":"Alberta","Location":40,"Category":"C_1"},
+Output: [{"Reference ID":1,"Regional reference":"Canada","Location":1,"Category":"C_1"}, {"Reference ID":2,"Regional reference”: “Mission, British Columbia, Canada","Location":25,"Category":"C_1"},[{"Reference ID":3,"Regional reference":"Alberta","Location":40,"Category":"C_1"},{"Reference ID":4,"Regional reference":"Saskatchewan","Location":41,"Category":"C_1"}, {"Reference ID":5,"Regional reference":"Manitoba","Location":43,"Category":"C_1"}, {"Reference ID":6,"Regional reference":"Nova Scotia","Location":52,"Category":"C_1"}, {"Reference ID":7,"Regional reference":"Nova Scotia","Location":58,"Category":"C_1"}]
 
-{"Reference ID":4,"Regional reference":"Saskatchewan","Location":41,"Category":"C_1"},
-
-{"Reference ID":5,"Regional reference":"Manitoba","Location":42,"Category":"C_1"}]
-
-(Notes – Reference ID 1: "federal government" is NOT extracted, it's a bare government mention with no explicit place name attached. Reference ID 2: nested detail, one reference. Reference ID 3-5: list of separate places)
+(Notes – "federal government" is NOT extracted, it's a bare government mention with no explicit place name attached. Reference ID 1: Demonym is converted to underlying location. Reference ID 2: nested detail, one reference. Reference ID 3-5: list of separate places. Reference ID 6: Only relevant location is extracted, this government is not run nationally, notice how the location of the text is the first word of the entire body. Reference ID 7: Nova Scotia health is ran by the provincial government and has explicit location mention so only this one is extracted.)
 
 
 
@@ -32,11 +28,9 @@ A C_2 reference acts as a meaningful participant in the speech (where action hap
 
 Example:
 
-Text: " Parliamentarians often visit military bases such as Base Gagetown to build relationships with the women and men of the Canadian Armed Forces, while the Minister met with the government of Ontario to discuss the regional transit agreement."
+Text: "The delegation met to review a clean energy initiative backed by Emera Energy. Following the meeting, representatives toured the University of Alberta, visited St. Joseph's Health Centre, met with faculty at Saskatoon Central High School, and opened a new wing at the Glenbow Museum."
 
-Output: [{"Reference ID":1,"Regional reference”: “Base Gagetown","Location":6,"Category":"C_2"},{"Reference ID":2,"Regional reference”: “Canadian Armed Forces","Location":20,"Category":"C_3"},{"Reference ID":3,"Regional reference”: “government of Ontario","Location":29,"Category":"C_2"}]
-
-(Notes – Base Gagetown is federally but it’s an addressable site that’s not being used as parliamentary procedural label so it's C_2.)
+Output: [{"Reference ID":1,"Regional reference”: “Emera Energy","Location":12,"Category":"C_2"},{"Reference ID":2,"Regional reference”: “University of Alberta","Location":20,"Category":"C_2"},{"Reference ID":3,"Regional reference”: “St. Joseph's Health Centre","Location":24,"Category":"C_2"},{"Reference ID":4,"Regional reference”: “Saskatoon Central High School","Location":32,"Category":"C_2"},{"Reference ID":5,"Regional reference”: “Glenbow Museum","Location":43,"Category":"C_2"}]
 
 
 
@@ -50,9 +44,9 @@ POLITICAL PARTIES: extract a party's name ONLY if it explicitly contains a place
 
 Example:
 
-Text: “The hon. member for Simcoe North read a petition dated at Ottawa after residents living in Simcoe North traveled to Ottawa; meanwhile, the Liberal Party of Canada met with representatives from the Bank of Canada at the West Block to discuss funding alongside members of the Liberal Party and Scotiabank branches in Ontario.”
+Text: “The Hon. Member for Calgary Centre presented a report dated at Ottawa on behalf of the Liberal Party of Canada, following consultations with officials from the Bank of Canada, the Department of National Defense, and representatives of the Conservative Party of Canada.”
 
-Output: [{"Reference ID":1,"Regional reference”:“Hon. Member for Simcoe North","Location":2,"Category":"C_3"},{"Reference ID":2,"Regional reference”:“Ottawa","Location":12,"Category":"C_3"},{"Reference ID":3,"Regional reference”:“ Simcoe North","Location":17,"Category":"C_1"},{"Reference ID":1,"Regional reference”:“Ottawa","Location":21,"Category":"C_1"},{"Reference ID":4,"Regional reference”:“Liberal Party of Canada","Location":24,"Category":"C_3"},{"Reference ID":5,"Regional reference”:“Bank of Canada","Location":33,"Category":"C_3"},{"Reference ID":6,"Regional reference”:“West Block","Location":38,"Category":"C_1"}, {"Reference ID":7,"Regional reference”:“Scotiabank","Location":50,"Category":"C_1"},{"Reference ID":8,"Regional reference”:“Ontario","Location":53,"Category":"C_1"}]
+Output: [{"Reference ID":1,"Regional reference”:“Hon. Member for Calgary Centre","Location":2,"Category":"C_3"},{"Reference ID":2,"Regional reference”:“Ottawa","Location":12,"Category":"C_3"},{"Reference ID":3,"Regional reference”:“Liberal Party of Canada","Location":17,"Category":"C_3"},{"Reference ID":4,"Regional reference”:“Bank of Canada","Location":27,"Category":"C_3"},{"Reference ID":5,"Regional reference”:“Department of National Defense","Location":31,"Category":"C_3"},{"Reference ID":6,"Regional reference”:“Conservative Party of Canada","Location":39,"Category":"C_3"}]
 
 
 
