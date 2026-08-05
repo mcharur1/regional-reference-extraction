@@ -1,15 +1,17 @@
-"""Shared GPT-5 nano calling logic. Used by test_prompt.py, validate_gold.py
-and every production script. This script guarantees prompt-calling consistency."""
+"""
+api_client.py — Shared LLM calling logic. Used by test_prompt.py, validate_gold.py
+and every production script. This script guarantees prompt-calling consistency.
+"""
 
 import time
 import json
 from pathlib import Path
 from openai import OpenAI
-import config
+from . import config
 
 client = OpenAI(api_key=config.OPENAI_API_KEY)
 
-TEMPERATURE = 0               # Keep at 0 for consistent, deterministic output
+TEMPERATURE = 1               # GPT-5 nano only supports temperatures at or above 1
 MAX_RETRIES = 3               # Maximum number of attempts for API calls before failing
 RETRY_BACKOFF_SECONDS = 5     # Delay in seconds to pause between failed API attempts
 
@@ -38,6 +40,7 @@ def call_model(prompt_prefix, batch, max_retries=MAX_RETRIES):
                 model=config.OPENAI_MODEL,
                 temperature=TEMPERATURE,
                 messages=[{"role": "user", "content": full_prompt}],
+                seed=42, # Forcing deterministic sampling
                 response_format={"type": "json_object"},
             )
             usage = response.usage
