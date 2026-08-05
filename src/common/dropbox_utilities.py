@@ -1,11 +1,11 @@
 """
-dropbox_utils.py — Dropbox access using a long-lived refresh token, so
+dropbox_utils.py — Dropbox access using refresh token, so
 scripts can run unattended without re-authenticating every few hours.
 """
 
 import dropbox
 from pathlib import Path
-import config
+from common import config
 
 _client = None
 

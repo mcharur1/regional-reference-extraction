@@ -1,4 +1,6 @@
-""" Import this module instead of calling os.getenv directly elsewhere."""
+"""
+config.py — Import this module instead of calling os.getenv directly elsewhere.
+"""
 
 import os
 from pathlib import Path
@@ -14,8 +16,9 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL")
 DROPBOX_APP_KEY = os.getenv("DROPBOX_APP_KEY")
 DROPBOX_APP_SECRET = os.getenv("DROPBOX_APP_SECRET")
 DROPBOX_REFRESH_TOKEN = os.getenv("DROPBOX_REFRESH_TOKEN")
-DROPBOX_CORPUS_FOLDER = os.getenv("DROPBOX_CORPUS_FOLDER", "/RegionalReferences/corpus")
-DROPBOX_OUTPUT_FOLDER = os.getenv("DROPBOX_OUTPUT_FOLDER", "/RegionalReferences/production_output")
+DROPBOX_VALIDATION_FOLDER = os.getenv("DROPBOX_VALIDATION_FOLDER", "/gold_standard")
+DROPBOX_CORPUS_FOLDER = os.getenv("DROPBOX_CORPUS_FOLDER", "/input")
+DROPBOX_OUTPUT_FOLDER = os.getenv("DROPBOX_OUTPUT_FOLDER", "/output")
 
 ### Temporary Paths
 LOCAL_TEMP_FOLDER = Path(os.getenv("LOCAL_TEMP_FOLDER", "./temp_output"))
