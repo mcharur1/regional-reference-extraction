@@ -20,6 +20,10 @@ DROPBOX_VALIDATION_FOLDER = os.getenv("DROPBOX_VALIDATION_FOLDER", "/gold_standa
 DROPBOX_CORPUS_FOLDER = os.getenv("DROPBOX_CORPUS_FOLDER", "/input")
 DROPBOX_OUTPUT_FOLDER = os.getenv("DROPBOX_OUTPUT_FOLDER", "/output")
 
+### Validation Paths
+VALIDATION_RESULTS_FOLDER = Path(__file__).resolve().parent.parent / "validation" / "results"
+VALIDATION_RESULTS_FOLDER.mkdir(parents=True, exist_ok=True)
+
 ### Temporary Paths
 LOCAL_TEMP_FOLDER = Path(os.getenv("LOCAL_TEMP_FOLDER", "./temp_output"))
 LOCAL_TEMP_FOLDER.mkdir(exist_ok=True)
