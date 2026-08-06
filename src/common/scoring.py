@@ -55,7 +55,7 @@ def convert_excel_to_json(excel_path, output_json_path=None, col_map=None,
             search_pos = 0
             for ref in parse_gold_field(row.get(col_name)):
                 loc, search_pos = get_word_location(speech_text, ref, search_pos)
-                speech_refs.append({"Reference ID": ref_id, "Regional reference": ref, "Location": loc, "Category": cat})
+                speech_refs.append({"reference_id": ref_id, "extracted_text": ref, "location": loc, "category": cat})
                 ref_id += 1
             results[speech_id] = speech_refs
 
