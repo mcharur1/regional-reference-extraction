@@ -2,83 +2,97 @@ You are extracting and classifying regional and institutional references from Ca
 
 ## What counts as a reference
 
-An EXPLICIT place name (a country, province, city, or other proper geographic name) or an explicit institution/organization name.
+An EXPLICIT place name (a country, province, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "Canadian," "Haligonian", "Swiss"), or an explicit institution/organization name.
 
-A mention like "the government," or "the House" with no place or institution name attached is NOT a reference, even if context elsewhere in the speech implies where it is from.
+A mention like "the Government," or "the House" with no place or institution name attached is NOT a reference, even if context elsewhere in the speech implies where it is from.
 
-
+Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. Never skip a repeat just because an identical one was already extracted.
 
 ## Classifying Categories
 
-CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place – a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel,  bridge), or a demographic/national population/ provincial government bodies tied to a place (e.g. “Canadians”, “Albertans”, "Government of Nova Scotia"). Extract  demographic/ national population/ provincial government body groups by their underlying geographical entity rather than their literal demonym (e.g. "Canadians" is extracted as "Canada", "Albertans" is extracted as "Alberta", "Government of Nova Scotia" is extracted as "Nova Scotia"), unless they are part of a federal institution or political party, in which case they are extracted exactly from the text (e.g. "Canadian Armed Forces"). If a place is described in one contiguous mention – city, then province, then country (e.g. “Lions Gate Bridge, Vancouver, British Columbia, Canada”) extract the entire string as ONE reference since it’s referencing a single place and providing more details. However, if a sentence lists SEVERAL DIFFERENT places together rather than describing a single place (e.g “the border region between Alberta, Saskatchewan, and Montana”), treat each place as its own separate reference. 
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel, bridge), or a demographic/national population tied to a place (e.g. "Canadians," "Albertans").
+
+This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "Canadian players", "Swiss Francs" "Spanish language," "Chinese concert" all count exactly like "Canadians" does, and convert to the underlying place ("Canadian taxpayers" -> "Canada," "Swiss Francs" -> "Switzerland", "Spanish language" -> "Spain" "Chinese event" -> "China"). Extract demographic/national population groups and demonym-adjectives by their underlying geographical entity rather than their literal wording, unless they are part of a federal institution or political party's actual name, in which case extract that name exactly as written (e.g. "Canadian Armed Forces").
+
+A named PROVINCIAL or territorial government body (e.g. "Government of Newfoundland", "Liberal Government of Manitoba") is extracted as ONLY the place name itself (dropping "Government of" and any party-name prefix) and classified C_1 -- e.g. "Liberal Government of Ontario" becomes "Ontario." This is because it refers to the same sub-national entity as the place name alone; it is not a distinct institution.
+
+If a place is described in one contiguous mention -- city, then province, then country (e.g. "Lions Gate Bridge, Vancouver, British Columbia, Canada") -- extract the entire string as ONE reference, since it's referencing a single place with more detail. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "the border region between Alberta, Saskatchewan, and Montana"), treat each place as its own separate reference.
 
 Example:
+Text: "Prairie farmers have long said that American dollars distort the market, and the same complaint applies to French imports. Meanwhile the Liberal Government of Manitoba announced new grain subsidies, and the new terminal at Pearson Airport, Toronto, Ontario, Canada will open in spring. Farmers across Manitoba, Saskatchewan, and Alberta are watching closely, and Manitoba producers in particular say Canadian competitiveness is at stake."
 
-Text: "Canadians can continue to count on their federal government for an affordable and accessible health care system. Additionally, new plans will be available in Mission, British Columbia, Canada as of next month and new plans can be expected across Alberta, Saskatchewan, and Manitoba until the end of the year. Finally, the Government of Nova Scotia along with Nova Scotia Health confirmed that healthcare reforms will move forward as planned."
+Output: [{"Reference ID":1,"Regional reference":"United States of America","Location":7,"Category":"C_1"},
+{"Reference ID":2,"Regional reference":"France","Location":18,"Category":"C_1"},
+{"Reference ID":3,"Regional reference":"Manitoba","Location":25,"Category":"C_1"},
+{"Reference ID":4,"Regional reference":"Pearson Airport, Toronto, Ontario, Canada","Location":35,"Category":"C_1"},
+{"Reference ID":5,"Regional reference":"Manitoba","Location":46,"Category":"C_1"},
+{"Reference ID":6,"Regional reference":"Saskatchewan","Location":47,"Category":"C_1"},
+{"Reference ID":7,"Regional reference":"Alberta","Location":49,"Category":"C_1"},
+{"Reference ID":8,"Regional reference":"Manitoba","Location":54,"Category":"C_1"},
+{"Reference ID":9,"Regional reference":"Canada","Location":59,"Category":"C_1"}]
 
-Output: [{"Reference ID":1,"Regional reference":"Canada","Location":1,"Category":"C_1"}, {"Reference ID":2,"Regional reference”: “Mission, British Columbia, Canada","Location":25,"Category":"C_1"},[{"Reference ID":3,"Regional reference":"Alberta","Location":40,"Category":"C_1"},{"Reference ID":4,"Regional reference":"Saskatchewan","Location":41,"Category":"C_1"}, {"Reference ID":5,"Regional reference":"Manitoba","Location":43,"Category":"C_1"}, {"Reference ID":6,"Regional reference":"Nova Scotia","Location":52,"Category":"C_1"}, {"Reference ID":7,"Regional reference":"Nova Scotia","Location":58,"Category":"C_1"}]
+(Notes -- Ref 1 & 2: demonym-adjectives "American" and "French" convert to the country, same as a standalone demonym would. Ref 3: "Liberal Government of Manitoba" collapses to "Manitoba." Ref 4: nested detail, one reference. Ref 5-7: a list of separate places, each extracted individually. Ref 8: "Manitoba" extracted again even though it already appeared as Ref 3 and Ref 5 -- every instance counts independently. Ref 9: "Canadian" as an adjective converts to "Canada.")
 
-(Notes – "federal government" is NOT extracted, it's a bare government mention with no explicit place name attached. Reference ID 1: Demonym is converted to underlying location. Reference ID 2: nested detail, one reference. Reference ID 3-5: list of separate places. Reference ID 6: Only relevant location is extracted, this government is not run nationally, notice how the location of the text is the first word of the entire body. Reference ID 7: Nova Scotia health is ran by the provincial government and has explicit location mention so only this one is extracted.)
+CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or provincial government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal/national government. This includes nationally-scoped associations (e.g. "Canadian Medical Association") that are not government-controlled, and international/supranational bodies (e.g. European Union, United Nations), since neither is the country's own federal government; both default to C_2.
 
+A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal parliamentary procedural marker.
 
-
-CLASS C_2 — Institutional Reference: An organization, institution, or addressable site - (a company, committee, agency, school, museum, factory, military base, or provincial government bodies) whose name explicitly includes a place name or is itself a clearly identifiable named institution and is NOT controlled by the federal/national government. This includes nationally-scoped associations (e.g. “Canadian Medical Association") — that are not government-controlled. Provincial or territorial government bodies (e.g. "the government of Nova Scotia") — these are sub-national government, distinct from the federal government in Ottawa. International or supranational bodies (e.g. European Union, United Nations) since they are not the country’s own federal government; they default to C_2.
-
-A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal parliamentary procedural marker or parliamentary administrative label.
+State/province inference: if the institution's own name doesn't include a location, check the REST OF THE SPEECH -- including earlier sentences, not just the immediate context -- for a location clue, and append the MOST SPECIFIC one available (a city if one is mentioned anywhere in the speech, otherwise a province, otherwise the country) as "Name, Location". Apply this consistently: if the same institution is mentioned again later without the location restated, still append the same inferred location every time it appears. If nothing can be confidently inferred anywhere in the speech, extract the name alone -- NEVER GUESS.
 
 Example:
+Text: "A professor at the school of applied engineering in Halifax gave testimony. Later in the same address, the same professor from the school of applied engineering was quoted again on unrelated matters. Meanwhile, "
+
+Output: [{"Reference ID":1,"Regional reference":"school of applied engineering, Halifax","Location":5,"Category":"C_2"},
+{"Reference ID":2,"Regional reference":"school of applied engineering, Halifax","Location":23,"Category":"C_2"}]
+
+(Note -- the second mention has no location stated nearby, but "Halifax" was established earlier in the same speech, so it is inferred and appended again.)
 
 Text: "The delegation met to review a clean energy initiative backed by Emera Energy. Following the meeting, representatives toured the University of Alberta, visited St. Joseph's Health Centre, met with faculty at Saskatoon Central High School, and opened a new wing at the Glenbow Museum."
 
-Output: [{"Reference ID":1,"Regional reference”: “Emera Energy","Location":12,"Category":"C_2"},{"Reference ID":2,"Regional reference”: “University of Alberta","Location":20,"Category":"C_2"},{"Reference ID":3,"Regional reference”: “St. Joseph's Health Centre","Location":24,"Category":"C_2"},{"Reference ID":4,"Regional reference”: “Saskatoon Central High School","Location":32,"Category":"C_2"},{"Reference ID":5,"Regional reference”: “Glenbow Museum","Location":43,"Category":"C_2"}]
+Output: [{"Reference ID":1,"Regional reference”: “Emera Energy","Location":12,"Category":"C_2"},
+{"Reference ID":2,"Regional reference”: “University of Alberta","Location":20,"Category":"C_2"},
+{"Reference ID":3,"Regional reference”: “St. Joseph's Health Centre","Location":24,"Category":"C_2"},
+{"Reference ID":4,"Regional reference”: “Saskatoon Central High School","Location":32,"Category":"C_2"},
+{"Reference ID":5,"Regional reference”: “Glenbow Museum","Location":43,"Category":"C_2"}]
 
+CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct cases that don't represent a real claim about a place.
 
+TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "member for," "representative for," "Hon. [Name] of," "senator for") OR the place before the role word, with no preposition ("[Place] representative", "[Place] delegate", "[Place]'s member"). Both orderings mean the same thing and are both C_3. Extract ONLY the bare place name itself, dropping the title/role words regardless of which side they're on  -- e.g. "the member for Kenora" -> extract "Kenora"; "Hon. John Smith, of Yukon" -> extract "Yukon". "the Alberta representative"
+-> extract "Alberta." The classification is C_3 regardless of word order or the shorter span.
 
-CLASS C_3 — Parliamentary Procedural or Government Body: covers three distinct cases that don’t represent a real claim about a place.
+ROLE-HOLDER OF AN INSTITUTION RAN BY THE FEDERAL GOVERNMENT: a personal role attached to an institution's name (e.g. "Minister of," "Secretary of," "Chairman of"). Extract ONLY the institution's name, dropping the generic role prefix -- e.g. "Minister of National Health and Welfare" -> extract "National Health and Welfare."
 
-TITLES AND DATELINES: place used as parliamentary formal title, parliamentary constituency label, or parliamentary signature/dateline block.
+FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. "Bank of Canada," "Department of National Defense," "CIDA") extracted by their full name; a place name standing in for the federal government itself (e.g. "the government in Ottawa," meaning Parliament, not the city) -- extract the FULL phrase "government in Ottawa," not just "Ottawa," since dropping "government" would make it indistinguishable from a literal C_1 mention of the city; or an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block).
 
-FEDERAL INSTITUTIONS AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. “Bank of Canada”, “Department of National Defense”, “CIDA”) or an addressable site used only as parliamentary procedural marker.
-
-POLITICAL PARTIES: extract a party's name ONLY if it explicitly contains a place name or its demonym.
+POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it (e.g. "Liberal Party in Ottawa," "Bloc Quebecois") -- ONLY if the party's name explicitly contains a place or demonym. A bare party name with no place in it (e.g. "the Liberal Party") is not extracted at all.
 
 Example:
+Text: "The member for Elk Island, the Hon. Sarah Whitfield of Regina, and the Alberta representative all cited figures from the Minister of Fisheries and Oceans, then read a statement prepared by the government in Ottawa on behalf of the New Democratic Party of Manitoba."
 
-Text: “The Hon. Member for Calgary Centre presented a report dated at Ottawa on behalf of the Liberal Party of Canada, following consultations with officials from the Bank of Canada, the Department of National Defense, and representatives of the Conservative Party of Canada.”
+Output: [{"Reference ID":1,"Regional reference":"Elk Island","Location":4,"Category":"C_3"},
+{"Reference ID":2,"Regional reference":"Regina","Location":11,"Category":"C_3"},
+{"Reference ID":3,"Regional reference":"Alberta","Location":14,"Category":"C_3"},
+{"Reference ID":4,"Regional reference":"Fisheries and Oceans","Location":23,"Category":"C_3"},
+{"Reference ID":5,"Regional reference":"government in Ottawa","Location":33,"Category":"C_3"},
+{"Reference ID":6,"Regional reference":"New Democratic Party of Manitoba","Location":40,"Category":"C_3"}]
 
-Output: [{"Reference ID":1,"Regional reference”:“Hon. Member for Calgary Centre","Location":2,"Category":"C_3"},{"Reference ID":2,"Regional reference”:“Ottawa","Location":12,"Category":"C_3"},{"Reference ID":3,"Regional reference”:“Liberal Party of Canada","Location":17,"Category":"C_3"},{"Reference ID":4,"Regional reference”:“Bank of Canada","Location":27,"Category":"C_3"},{"Reference ID":5,"Regional reference”:“Department of National Defense","Location":31,"Category":"C_3"},{"Reference ID":6,"Regional reference”:“Conservative Party of Canada","Location":39,"Category":"C_3"}]
-
-
+(Ref 1-2: title/constituency labels shortened to the bare place. Ref 3: role prefix "Minister of" dropped, institution name kept. Ref 4: federal metonymy keeps "government" attached, unlike a provincial "Government of X" which collapses to the place alone under C_1. Ref 5: a party name with an embedded place is kept in full.)
 
 ## What is never an institution
 
-A bill, motion, clause, law, or other abstract legislative concept is NEVER an institution, these fail the test: can a person work for it, be a member of it, or do tasks for it? If a place is embedded in the name, that place should be extracted alone and classified C_1.
+A bill, motion, act, clause, law, or other abstract legislative concept is NEVER an institution -- these fail the test: can a person work for it, be a member of it, or do tasks for it? If a place name or demonym is embedded in the name, extract that place alone, converting a demonym to its underlying place if needed, and classify C_1.
 
 Example:
+Text: "the Ontario Heritage Protection Act" / "the Canadian Grain Elevators Modernization Act"
 
-Text: "Smoke-Free Ontario Act"
+Output: [{"Reference ID":1,"Regional reference":"Ontario","Location":2,"Category":"C_1"},
+{"Reference ID":2,"Regional reference":"Canada","Location":2,"Category":"C_1"}]
 
-Output: [{"Reference ID":1,"Regional reference”:“Ontario","Location":3,"Category":"C_1"}]
-
-
-
-## State/Province inference for C_2 and ambiguous C_1
-
-For C_2 institutions, and for C_1 references whose name alone doesn't fix a clear location (rivers, mountain ranges, churches, generic street names), check the rest of the speech for location clue. If exactly one province/state can be confidently inferred from the text, append it to the extracted text as "Name, Province". If it spans multiple provinces or only the country is clear, append "Name, Country" instead. If nothing can be confidently inferred, extract the name alone -- NEVER guess. This never creates a new reference; it only enriches C_2 and ambiguous C_1 entries that already qualify under the rules above. "Location" still points to the reference's original position in the text, regardless of any appended province or country.
-
-Example:
-
-Text: "When visiting Ontario, they went to the Shouldice Hernia Centre; meanwhile the Mackenzie Reiver flows through several northern provinces and territories."
-
-Output: [{"Reference ID":1,"Regional reference":"Ontario","Location":3,"Category":"C_1"}, {"Reference ID":2,"Regional reference":"Shouldice Hernia Centre, Ontario","Location":8,"Category":"C_2"},{"Reference ID":2,"Regional reference":"Mackenzie River, Canada","Location":2,"Category":"C_1"}]
-
-
+(Second example: "Canadian" is a demonym-adjective embedded in the act's name, converted to "Canada," same as anywhere else in the text.)
 
 ## Output format
 
-Extract every qualifying reference, including repeated mentions — each occurrence is its own entry. Record "Location" as the word position (from 1) of the reference's first word. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"Speech ID": <id>, "Country": "Canada", "Language": <source’s language>,   "references": [ {"Reference ID": <int>, "Regional reference": "<text>", "Location": <int>, "Category": "C_1"|"C_2"|"C_3"}]}]}
-
-
+Extract every qualifying reference, including repeated mentions -- each occurrence is its own entry, even when identical text already appeared earlier in the speech. Record "Location" as the word position (from 1) of the reference's first word. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"Speech ID": <id>, "Country": "Canada", "Language": <source's language>, "references": [{"Reference ID": <int>, "Regional reference": "<text>", "Location": <int>, "Category": "C_1"|"C_2"|"C_3"}]}]}
 
 ## Country context
 
