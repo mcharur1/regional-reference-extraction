@@ -4,7 +4,7 @@ You are extracting and classifying regional and institutional references from Me
 
 An EXPLICIT place name (a country, state/entity, municipality, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "mexicano", "jalisciense", "capitalino"), or an explicit institution/organization name.
 
-A mention like "el Gobierno," "la Cámara," or "el Estado" with no place or institution name attached is NOT a reference, even if context elsewhere in the speech implies where it is from.
+A mention like "el Gobierno", "el Parlamento" "la Secretaría", or "el Estado", etc. with no place or institution name attached is NOT a reference, even if context elsewhere in the speech implies where it is from.
 
 Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. Never skip a repeat just because an identical one was already extracted.
 
@@ -12,7 +12,7 @@ Evaluate and extract EVERY instance independently, even if the exact same word, 
 
 CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, state/federal entity, municipality, city, neighborhood/colonia, natural landmark (mountains, volcanoes, rivers, bays), city landmarks (main avenue, bridge, port), or a demographic/national population tied to a place (e.g. "mexicanos", "veracruzanos").
 
-This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "productores jaliscienses", "pesos mexicanos", "personas de México" count exactly like "mexicanos" does, and convert to the underlying place ("agricultores sinaloenses" -> "Sinaloa"). Extract demographic/national population groups and demonym-adjectives by their underlying geographical entity, unless they are part of a federal institution or political party's actual name, in which case extract that name exactly as written (e.g. "Fuerzas Armadas Mexicanas").
+This includes ALL demonyms used as ADJECTIVES modifying another noun OR standing alone as a population noun -- e.g. "productores jaliscienses", "pesos mexicanos", "personas de México", "Mexicanos", and convert to the underlying place ("agricultores sinaloenses" -> "Sinaloa"). Extract demographic/national population groups and demonym-adjectives by their underlying geographical entity, unless they are part of a federal institution or political party's actual name, in which case extract that name exactly as written (e.g. "Fuerzas Armadas Mexicanas").
 
 A named STATE or territorial government body (e.g. "Gobierno del Estado de Jalisco", "Gobierno de Veracruz") is extracted as ONLY the place name itself (dropping "Gobierno del", "Estado de") and classified C_1 -- e.g. "Gobierno del Estado de Jalisco" becomes "Jalisco."
 
@@ -50,7 +50,7 @@ CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct c
 
 TITLES AND CONSTITUENCY LABELS: a parliamentary title, executive title, or constituency label attached to a place (e.g. "diputado de," "senador de," "gobernador de," "representante de") OR the place before the role word ("el diputado jalisciense"). Both orderings mean the same thing and are both C_3. Extract ONLY the bare place name itself, dropping the title/role words regardless of which side they're on -- e.g. "el diputado de Jalapa" -> extract "Jalapa", "el senador veracruzano" -> extract "Veracruz." The classification is C_3 regardless of word order.
 
-FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies and secretariats or their acronyms (e.g. "Secretaría de Gobernación", "Banco de México", "PEMEX", "CFE", "Cámara de Diputados"); a place name standing in for the federal government itself (e.g. "el gobierno en Ciudad de México," meaning the central federal executive/parliament, not the municipality) -- extract the FULL phrase "gobierno en Ciudad de México," not just "Ciudad de México," since dropping "gobierno" would make it indistinguishable from a literal C_1 mention of the city; or an addressable site used only as a procedural marker (a meeting venue, a signature block).
+FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies and secretariats or their acronyms (e.g. "Secretaría de Gobernación", "Banco de México", "PEMEX", "CFE", "Cámara de Diputados"); a place name standing in for the federal government itself (e.g. "el gobierno en Ciudad de México", "México, DF" meaning the central federal executive/parliament, not the municipality) -- extract the FULL phrase "gobierno en Ciudad de México," not just "Ciudad de México," since dropping "gobierno" would make it indistinguishable from a literal C_1 mention of the city; or an addressable site used only as a procedural marker (a meeting venue, a signature block (e.g. "Escudo Nacional de los Estados Unidos Mexicanos")).
 
 POLITICAL PARTIES: extract a party's name in FULL, including the place name, acronym, or demonym embedded in it (e.g. "Somos México", "Partido Verde Ecologista de México") -- ONLY if the party's name explicitly contains a place, demonym, or national scope. A bare generic term with no geographic scope embedded is not extracted.
 
