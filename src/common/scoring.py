@@ -135,3 +135,50 @@ def score_all(preds, golds):
     }
 
     return {"overall": overall, "by_speech": by_speech}
+
+def score_prescreen_speech(predicted_has_reference, gold_refs):
+    """
+    predicted_has_reference: bool, the prescreen's flag for one speech.
+    gold_refs: list of reference dicts for that speech.
+    """
+    gold_has_reference = len(gold_refs) > 0
+    if predicted_has_reference and gold_has_reference:
+        return "tp"
+    elif predicted_has_reference and not gold_has_reference:
+        return "fp"   # wasted extraction cost -- annoying, not dangerous
+    elif not predicted_has_reference and gold_has_reference:
+        return "fn"   # DANGEROUS: real reference, permanently skipped
+    else:
+        return "tn"
+
+
+def score_prescreen_all(prescreen_flags, gold):
+    """
+    prescreen_flags: {speech_id: bool}
+    gold: {speech_id: [reference, ...]}
+    """
+    common_ids = sorted(set(map(str, prescreen_flags.keys())) & set(map(str, gold.keys())))
+
+    counts = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    fn_speech_ids = []
+
+    for sid in common_ids:
+        outcome = score_prescreen_speech(prescreen_flags[sid], gold.get(sid, []))
+        counts[outcome] += 1
+        if outcome == "fn":
+            fn_speech_ids.append(sid)
+
+    tp, fp, fn, tn = counts["tp"], counts["fp"], counts["fn"], counts["tn"]
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
+
+    return {
+        "total_speeches": len(common_ids),
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "precision": round(precision, 3),
+        "recall": round(recall, 3),   # <-- the metric that matters most here
+        "f1": round(f1, 3),
+        "fn_speech_ids": fn_speech_ids,   # inspect these directly, always
+        "fraction_flagged_true": round((tp + fp) / len(common_ids), 3) if common_ids else 0.0,
+    }
