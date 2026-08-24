@@ -8,6 +8,10 @@ from dotenv import load_dotenv
 
 load_dotenv() # reads the .env file in the project root
 
+### General
+COUNTRY_KEY = "canada"
+SAMPLE_KEY = 1
+
 ### OpenAI
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL")

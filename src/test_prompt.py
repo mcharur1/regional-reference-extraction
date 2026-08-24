@@ -22,10 +22,10 @@ from common.dropbox_utilities import download_file
 # CONFIG -- change these two lines to switch country/sample
 # ---------------------------------------------------------------------------
 
-COUNTRY_KEY = "mexico"      # "canada" | "mexico" | "spain"
-SAMPLE_KEY = 2      # "sample1" | "sample2" | "sample3"
+# COUNTRY_KEY = "mexico"      # "canada" | "mexico" | "spain"
+# SAMPLE_KEY = 2      # "sample1" | "sample2" | "sample3"
 
-RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
+RUN_PREFIX = f"{config.COUNTRY_KEY.lower()}_sample{config.SAMPLE_KEY}"
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
 
 COL_MAP = {

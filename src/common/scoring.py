@@ -1,29 +1,38 @@
 """
-scoring.py – all comparison/scoring logic lives here. Both test_prompt.py (which calls the LLM)
-and validate_predictions.py (which doesn't)) call into these same functions to keep matching consistent.
+scoring.py — reference-level precision/recall/F1
+
+1. Multiset counting  -- each instance is counted, matched,
+   and scored independently, per the extraction rule that every occurrence
+   is its own entry.
+
+Matching is EXACT STRING on (category, extracted_text) --
+no normalization beyond whitespace trimming and case-folding.
+"United States" and "United States of America" are different keys and
+will never match each other; a gold entry with no matching prediction is
+a false negative, a prediction with no matching gold is a false positive.
 """
 
 import json
 import re
-from os import WCONTINUED
+from collections import Counter
 from pathlib import Path
 import pandas as pd
 
-### PARSING - gold-standard file ###
+
+# ---------------------------------------------------------------------------
+# GOLD FILE PARSING (unchanged from before)
+# ---------------------------------------------------------------------------
 
 def parse_gold_field(value):
-    """ Extracts double-quoted entities if present, otherwise falls back
-    to comma-separated strings; NaN/empty -> []."""
     if pd.isna(value) or not str(value).strip():
         return []
     quoted_matches = re.findall(r'"([^"]*)"', str(value))
     if quoted_matches:
         return [m.strip() for m in quoted_matches if m.strip()]
-    return [v.strip() for v in str(value).split(".") if v.strip()]
+    return [v.strip() for v in str(value).split(",") if v.strip()]
+
 
 def get_word_location(text, reference, start_from=0):
-    """1-based word position of a reference inside the text, tracking position state so repeated,
-    identical references resolve to their correct occurrence rather than finding the first match."""
     if not isinstance(text, str) or not reference:
         return -1, start_from
     pos = text.find(reference, start_from)
@@ -34,10 +43,12 @@ def get_word_location(text, reference, start_from=0):
     word_loc = len(text[:pos].split()) + 1
     return word_loc, pos + len(reference)
 
+
 def convert_excel_to_json(excel_path, output_json_path=None, col_map=None,
-                          text_col="text",id_col="idx"):
-    """Converts gold-standard excel file into {speech_id: [reference,...]}, the same format
-    as the output produced by the LLM pipeline so they can be scored with identical logic."""
+                           text_col="text", id_col="idx"):
+    """Converts a gold-standard Excel file into {speech_id: [reference, ...]},
+    using the SAME field names as the current prompt output schema, so gold
+    and predictions are directly comparable with no key mismatch."""
     excel_path = Path(excel_path)
     df = pd.read_excel(excel_path)
 
@@ -55,61 +66,121 @@ def convert_excel_to_json(excel_path, output_json_path=None, col_map=None,
             search_pos = 0
             for ref in parse_gold_field(row.get(col_name)):
                 loc, search_pos = get_word_location(speech_text, ref, search_pos)
-                speech_refs.append({"reference_id": ref_id, "extracted_text": ref, "location": loc, "category": cat})
+                speech_refs.append({
+                    "reference_id": ref_id,
+                    "extracted_text": ref,
+                    "location": loc,
+                    "category": cat,
+                })
                 ref_id += 1
-            results[speech_id] = speech_refs
+        results[speech_id] = speech_refs
 
     if output_json_path:
         with open(output_json_path, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
-        print(f"Saved converted gold-standard to: {output_json_path}")
+        print(f"Saved converted gold JSON to: {output_json_path}")
+
     return results
 
-### SCORING - one speech at a time and aggregated ###
-def _as_tuple_set(refs):
-    """ A reference is treated as a match only if BOTH category and exact extracted text match the gold-standard
-    entry – this is intentionally strict (see note in score_speech)."""
-    return {(r.get("Category"), r.get("Regional reference")) for r in refs}
+
+# ---------------------------------------------------------------------------
+# MULTISET-BASED SCORING (the actual fix)
+# ---------------------------------------------------------------------------
+
+def _to_key(ref):
+    """The exact-match unit: (category, text). Whitespace-trimmed only and
+    case-folding."""
+    text = (ref.get("extracted_text") or "").strip().lower()
+    category = ref.get("category")
+    return (category, text)
+
 
 def score_speech(pred_refs, gold_refs, by_category=True):
-    """Scores one speech, returning tp/fp/fn, precision, recall, f1, a status flag, and (optionally)
-    the same breakdown per C_1/C_2/C_3 category.
+    """
+    Scores one speech using multiset (count-aware) matching.
 
-    Note on matching: this is exact-string matching on (category, text) – it will not count cases where the model
-    reasoned correctly but returned slightly different text (e.g. an enriched "Name, Province" against a bare gold "Name").
-    Treat this as a fast signal, manual review is still required to confirm the model's reasoning is correct."""
-    pred_set, gold_set = _as_tuple_set(pred_refs), _as_tuple_set(gold_refs)
+    Returns tp/fp/fn as INTEGERS (counts), plus three AUDIT LISTS --
+    matched_pairs, extra_predictions (FP), missed_references (FN) -- each
+    entry showing exactly which (category, text) key and how many times,
+    so you can manually recount every number in this function's output
+    directly against the gold and prediction files.
+    """
+    pred_counts = Counter(_to_key(r) for r in pred_refs)
+    gold_counts = Counter(_to_key(r) for r in gold_refs)
 
-    if not pred_set and not gold_set:
-        result = {"status": "no_references_either_side",
-                  "tp": 0, "fp": 0, "fn": 0,
-                  "precision": None, "recall": None, "f1": None}
+    all_keys = set(pred_counts) | set(gold_counts)
+
+    tp = fp = fn = 0
+    matched_pairs, extra_predictions, missed_references = [], [], []
+
+    for key in all_keys:
+        p_count = pred_counts.get(key, 0)
+        g_count = gold_counts.get(key, 0)
+        matched = min(p_count, g_count)
+        surplus_pred = p_count - matched   # over-predicted -> FP
+        surplus_gold = g_count - matched   # under-predicted -> FN
+
+        tp += matched
+        fp += surplus_pred
+        fn += surplus_gold
+
+        if matched:
+            matched_pairs.append({"category": key[0], "text": key[1], "count": matched})
+        if surplus_pred:
+            extra_predictions.append({"category": key[0], "text": key[1], "count": surplus_pred})
+        if surplus_gold:
+            missed_references.append({"category": key[0], "text": key[1], "count": surplus_gold})
+
+    if tp == 0 and fp == 0 and fn == 0:
+        status = "no_references_either_side"
+        precision = recall = f1 = None
     else:
-        tp, fp, fn = len(pred_set & gold_set), len(pred_set - gold_set), len(gold_set - pred_set)
+        status = "evaluated"
         precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
         recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
         f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
-        result = {"status": "evaluated", "tp": tp, "fp": fp, "fn": fn, "precision": round(precision, 3), "recall": round(recall, 3), "f1": round(f1, 3)}
+        precision, recall, f1 = round(precision, 3), round(recall, 3), round(f1, 3)
+
+    result = {
+        "status": status, "tp": tp, "fp": fp, "fn": fn,
+        "precision": precision, "recall": recall, "f1": f1,
+        "matched_pairs": matched_pairs,
+        "extra_predictions": extra_predictions,   # false positives, by key
+        "missed_references": missed_references,   # false negatives, by key
+    }
 
     if by_category:
         result["by_category"] = {}
         for cat in ["C_1", "C_2", "C_3"]:
-            cat_pred = {t for t in pred_set if t[0] == cat}
-            cat_gold = {t for t in gold_set if t[0] == cat}
-            if not cat_pred and not cat_gold:
+            cat_pred = Counter({k: v for k, v in pred_counts.items() if k[0] == cat})
+            cat_gold = Counter({k: v for k, v in gold_counts.items() if k[0] == cat})
+            cat_keys = set(cat_pred) | set(cat_gold)
+
+            c_tp = c_fp = c_fn = 0
+            for key in cat_keys:
+                p_count, g_count = cat_pred.get(key, 0), cat_gold.get(key, 0)
+                matched = min(p_count, g_count)
+                c_tp += matched
+                c_fp += p_count - matched
+                c_fn += g_count - matched
+
+            if c_tp == 0 and c_fp == 0 and c_fn == 0:
                 result["by_category"][cat] = {"status": "no_references_either_side"}
                 continue
-            tp, fp, fn = len(cat_pred & cat_gold), len(cat_pred - cat_gold), len(cat_gold - cat_pred)
-            p = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-            r = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-            f1 = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
-            result["by_category"][cat] = {"status": "evaluated", "tp": tp, "fp": fp, "fn": fn, "precision": round(p, 3), "recall": round(r, 3), "f1": round(f1, 3)}
+            p = c_tp / (c_tp + c_fp) if (c_tp + c_fp) > 0 else 0.0
+            r = c_tp / (c_tp + c_fn) if (c_tp + c_fn) > 0 else 0.0
+            f1c = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
+            result["by_category"][cat] = {
+                "status": "evaluated", "tp": c_tp, "fp": c_fp, "fn": c_fn,
+                "precision": round(p, 3), "recall": round(r, 3), "f1": round(f1c, 3),
+            }
 
     return result
 
+
 def score_all(preds, golds):
-    """Both preds and golds are dictionaries in the form of {speech_id: [reference,...]}, whether they came from the LLM or
-    from convert_excel_to_json. Returns {"overall": {...}, "by_speech": {...}}"""
+    """preds, golds: {speech_id: [reference, ...]}. Returns {"overall": {...},
+    "by_speech": {...}}, aggregated the same multiset way as score_speech."""
     common_ids = sorted(set(map(str, preds.keys())) & set(map(str, golds.keys())))
 
     by_speech = {}
@@ -131,54 +202,35 @@ def score_all(preds, golds):
         "total_speeches_compared": len(common_ids),
         "speeches_evaluated": sum(1 for s in by_speech.values() if s["status"] == "evaluated"),
         "speeches_no_references": sum(1 for s in by_speech.values()
-                                      if s["status"] == "no_references_either_side"),
+                                       if s["status"] == "no_references_either_side"),
     }
-
     return {"overall": overall, "by_speech": by_speech}
 
-def score_prescreen_speech(predicted_has_reference, gold_refs):
+
+# ---------------------------------------------------------------------------
+# MANUAL AUDIT EXPORT — for hand-recounting
+# ---------------------------------------------------------------------------
+
+def export_audit_csv(score_report, output_path):
     """
-    predicted_has_reference: bool, the prescreen's flag for one speech.
-    gold_refs: list of reference dicts for that speech.
+    Flattens EVERY matched/extra/missed entry across every speech into one
+    CSV -- one row per (speech, category, text, outcome). Sort/filter this
+    directly to hand-verify any number in the summary against the raw
+    pairs that produced it.
     """
-    gold_has_reference = len(gold_refs) > 0
-    if predicted_has_reference and gold_has_reference:
-        return "tp"
-    elif predicted_has_reference and not gold_has_reference:
-        return "fp"   # wasted extraction cost -- annoying, not dangerous
-    elif not predicted_has_reference and gold_has_reference:
-        return "fn"   # DANGEROUS: real reference, permanently skipped
-    else:
-        return "tn"
+    rows = []
+    for speech_id, speech_score in score_report["by_speech"].items():
+        for m in speech_score.get("matched_pairs", []):
+            rows.append({"speech_id": speech_id, "outcome": "TP (matched)",
+                         "category": m["category"], "text": m["text"], "count": m["count"]})
+        for e in speech_score.get("extra_predictions", []):
+            rows.append({"speech_id": speech_id, "outcome": "FP (model extra)",
+                         "category": e["category"], "text": e["text"], "count": e["count"]})
+        for miss in speech_score.get("missed_references", []):
+            rows.append({"speech_id": speech_id, "outcome": "FN (model missed)",
+                         "category": miss["category"], "text": miss["text"], "count": miss["count"]})
 
-
-def score_prescreen_all(prescreen_flags, gold):
-    """
-    prescreen_flags: {speech_id: bool}
-    gold: {speech_id: [reference, ...]}
-    """
-    common_ids = sorted(set(map(str, prescreen_flags.keys())) & set(map(str, gold.keys())))
-
-    counts = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
-    fn_speech_ids = []
-
-    for sid in common_ids:
-        outcome = score_prescreen_speech(prescreen_flags[sid], gold.get(sid, []))
-        counts[outcome] += 1
-        if outcome == "fn":
-            fn_speech_ids.append(sid)
-
-    tp, fp, fn, tn = counts["tp"], counts["fp"], counts["fn"], counts["tn"]
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
-
-    return {
-        "total_speeches": len(common_ids),
-        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-        "precision": round(precision, 3),
-        "recall": round(recall, 3),   # <-- the metric that matters most here
-        "f1": round(f1, 3),
-        "fn_speech_ids": fn_speech_ids,   # inspect these directly, always
-        "fraction_flagged_true": round((tp + fp) / len(common_ids), 3) if common_ids else 0.0,
-    }
+    df = pd.DataFrame(rows)
+    df.to_csv(output_path, index=False)
+    print(f"Saved audit trail ({len(df)} rows) to: {output_path}")
+    return df
