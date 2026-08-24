@@ -4,5 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .idea/
-get_dropbox_refresh_token.py
 margie_testing/
