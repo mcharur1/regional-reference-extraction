@@ -11,6 +11,7 @@ Run: python -m src.test_prompt
 
 import sys
 import json
+import time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -22,10 +23,10 @@ from common.dropbox_utilities import download_file
 # CONFIG -- change these two lines to switch country/sample
 # ---------------------------------------------------------------------------
 
-# COUNTRY_KEY = "mexico"      # "canada" | "mexico" | "spain"
-# SAMPLE_KEY = 2      # "sample1" | "sample2" | "sample3"
+COUNTRY_KEY = "canada"      # "canada" | "mexico" | "spain"
+SAMPLE_KEY = 1      # "sample1" | "sample2" | "sample3"
 
-RUN_PREFIX = f"{config.COUNTRY_KEY.lower()}_sample{config.SAMPLE_KEY}"
+RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
 
 COL_MAP = {
@@ -180,3 +181,7 @@ if __name__ == "__main__":
         golds, _ = save_gold_json()
         save_comparison_excel(df, results)
         save_score_report(results, golds)
+
+    elapsed_time = time.perf_counter() - start_time
+    minutes, seconds = divmod(elapsed_time, 60)
+    print(f"\nExecution finished in {int(minutes)}m {seconds:.2f}s (Total: {elapsed_time:.2f} seconds).")
