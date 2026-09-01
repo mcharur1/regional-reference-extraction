@@ -1,0 +1,510 @@
+speech_id,outcome,category,text,count
+1004583,TP (matched),C_1,canada,1
+1004583,TP (matched),C_1,united states,2
+1004583,FN (model missed),C_1,canada,1
+1004583,FN (model missed),C_1,united states,1
+1004583,FN (model missed),C_1,u.s.,1
+1115297,TP (matched),C_1,canada,1
+112533,FP (model extra),C_1,ontario,1
+112533,FP (model extra),C_1,hamilton south east,1
+112533,FN (model missed),C_3,hamilton south east,1
+112533,FN (model missed),C_3,ontario schedule,1
+1157846,TP (matched),C_2,lockheed,1
+1157846,TP (matched),C_1,canada,2
+1157846,FP (model extra),C_1,canada,1
+1157846,FP (model extra),C_2,united states emergency loan guarantee board,1
+1157846,FP (model extra),C_2,lockheed limited,1
+1157846,FN (model missed),C_2,lockheed,1
+1157846,FN (model missed),C_3,government of canada,1
+1157846,FN (model missed),C_1,united states,1
+1197019,FP (model extra),C_3,canadian international development agency,1
+1197019,FN (model missed),C_3,cida,1
+1198772,TP (matched),C_1,united states,1
+1335695,TP (matched),C_3,algoma constituency,1
+1335695,TP (matched),C_1,manitoulin island,1
+1335695,TP (matched),C_2,manitoulin economic development association,1
+1335695,TP (matched),C_1,canada,1
+1335695,TP (matched),C_1,north shore,1
+1335695,TP (matched),C_2,north shore economic development association,1
+1335695,FP (model extra),C_3,department of employment and immigration,1
+1335695,FP (model extra),C_1,great lakes region,1
+1335695,FP (model extra),C_3,small craft harbours branch of the department of fisheries and oceans,1
+1335695,FP (model extra),C_1,central canada,1
+1335695,FN (model missed),C_3,department of fisheries and oceans,1
+1335695,FN (model missed),C_3,federal department of employment and immigration,1
+1335695,FN (model missed),C_3,small craft harbours branch,1
+1335695,FN (model missed),C_1,canada,3
+1335695,FN (model missed),C_2,leda corporations,2
+134059,TP (matched),C_1,ireland,1
+1351234,TP (matched),C_1,ontario,2
+1351234,TP (matched),C_2,government of ontario,1
+1351234,TP (matched),C_1,grey-simcoe,1
+1351234,FP (model extra),C_3,hon. member for simcoe north,1
+1351234,FN (model missed),C_3,hon. member of simcoe north,1
+1355955,TP (matched),C_1,atlantic canada,3
+1362214,TP (matched),C_1,eastern canada,1
+1362214,TP (matched),C_1,surrey,1
+1362214,TP (matched),C_2,vancouver province,1
+1362214,TP (matched),C_1,prince edward island,1
+1362214,TP (matched),C_1,nova scotia,1
+1362214,TP (matched),C_1,canada,2
+1362214,TP (matched),C_1,british columbia,1
+1362214,TP (matched),C_1,united states,1
+1362214,TP (matched),C_3,hon. member for red deer,1
+1362214,TP (matched),C_1,newfoundland,1
+1362214,FP (model extra),C_3,member for broadview-green-wood,1
+1362214,FP (model extra),C_2,carter commission,1
+1362214,FP (model extra),C_1,red deer,1
+1362214,FN (model missed),C_3,member for broadview-greenwood,1
+1362214,FN (model missed),C_3,hon. member for broadview-green-wood (mr. rae),1
+1362214,FN (model missed),C_3,hon. member for red deer (mr. towers),1
+1362214,FN (model missed),C_3,federal government,1
+1362214,FN (model missed),C_1,canada,1
+1362214,FN (model missed),C_3,the hon. member for red,1
+1380018,TP (matched),C_1,canada,1
+1380018,FP (model extra),C_1,canada,1
+1380018,FN (model missed),C_3,canadian charter,1
+1392059,TP (matched),C_1,canada,2
+1392059,TP (matched),C_3,department of external affairs,1
+1392059,TP (matched),C_1,sinai,1
+1425444,TP (matched),C_1,north america,2
+1428905,TP (matched),C_1,canada,2
+1528078,TP (matched),C_1,canada,1
+1528078,FP (model extra),C_2,canada student loans program,4
+1528078,FN (model missed),C_1,canada,4
+1556277,TP (matched),C_3,ctc,2
+1612780,TP (matched),C_2,canadian medical association,1
+1612780,TP (matched),C_2,canadian hospital association,1
+1612780,FP (model extra),C_2,national union of provincial government employees,1
+1612780,FP (model extra),C_2,national health and welfare,1
+1612780,FN (model missed),C_3,national health and welfare,1
+1612780,FN (model missed),C_2,national union of provincial govermnet employees,1
+163126,TP (matched),C_1,canada,2
+1646556,TP (matched),C_1,canada,2
+1646556,TP (matched),C_3,government of canada,1
+1646556,FP (model extra),C_1,united states of america,1
+1646556,FN (model missed),C_1,u.s.,1
+1649285,TP (matched),C_3,hon. member for annapolis valley- hants (mr. nowlan),1
+1657285,TP (matched),C_2,southam news,1
+1657285,TP (matched),C_1,canada,1
+1675422,TP (matched),C_1,canada,5
+1675422,TP (matched),C_3,montreal-sainte-marie,1
+1675422,FN (model missed),C_3,federal government,1
+1675422,FN (model missed),C_1,korea,1
+1675422,FN (model missed),C_3,korea,1
+1697392,TP (matched),C_2,russell county milk committee,2
+1697392,TP (matched),C_3,premier of ontario,1
+1697392,TP (matched),C_3,liberal party in ottawa,1
+1697392,TP (matched),C_3,government in ottawa,1
+1697392,FP (model extra),C_2,liberal government of ontario,1
+1697392,FN (model missed),C_3,liberal government of ontario,1
+1697392,FN (model missed),C_2,russel county milk committee,1
+1697392,FN (model missed),C_1,united states of america,2
+1697392,FN (model missed),C_3,russell county milk committee,1
+1713345,TP (matched),C_1,new brunswick,3
+1717493,TP (matched),C_1,canada,2
+1717493,FP (model extra),C_3,the hon. member for st. john's west,1
+1717493,FN (model missed),C_1,canada,1
+1717493,FN (model missed),C_3,hon. member for st john's west,1
+1732782,TP (matched),C_1,canada,1
+1732782,FP (model extra),C_3,the hon. member for london east,1
+1732782,FN (model missed),C_3,hon. member of london east,1
+1747263,TP (matched),C_1,united states of america,2
+1747263,TP (matched),C_1,eganville,1
+1771518,TP (matched),C_2,burns fry,1
+1771518,TP (matched),C_2,brascan,1
+1771518,TP (matched),C_2,banque nation-ale de canada,1
+1771518,TP (matched),C_1,canada,1
+1771518,TP (matched),C_2,campeau corporation,1
+1771518,TP (matched),C_2,bank of montreal,1
+1771518,TP (matched),C_2,bombardier company,1
+180892,TP (matched),C_1,new zealand,2
+180892,TP (matched),C_1,canada,1
+180892,TP (matched),C_1,australia,4
+180892,TP (matched),C_1,united kingdom,6
+180892,FP (model extra),C_1,canada,1
+180892,FN (model missed),C_1,great britain,1
+180892,FN (model missed),C_3,canadian government,1
+1811312,TP (matched),C_2,royal canadian legion,1
+1811312,TP (matched),C_3,government of canada,1
+1811312,TP (matched),C_1,bras d'or,1
+1811312,TP (matched),C_1,sydney mines,1
+1849319,TP (matched),C_1,quebec,4
+1849319,TP (matched),C_1,canada,3
+1849319,TP (matched),C_2,quebec farmers union,1
+1849319,FP (model extra),C_1,united states,1
+1849319,FP (model extra),C_3,agriculture department,1
+1849319,FN (model missed),C_1,usa,1
+1852790,TP (matched),C_1,nova scotia,1
+1852790,TP (matched),C_1,quebec,4
+1852790,TP (matched),C_1,canada,15
+1852790,TP (matched),C_1,ontario,1
+1852790,TP (matched),C_1,halifax,2
+1852790,FP (model extra),C_1,atlantic provinces,1
+1852790,FP (model extra),C_1,atlantic region,1
+1852790,FP (model extra),C_1,atlantic canada,1
+1852790,FP (model extra),C_3,canada pension plan appeal board,1
+1852790,FP (model extra),C_3,hamilton mountain,1
+1852790,FP (model extra),C_3,winnipeg north,1
+1852790,FP (model extra),C_3,algoma east,1
+1852790,FP (model extra),C_3,canada pension plans,1
+1852790,FN (model missed),C_3,hon. member from algoma east,1
+1852790,FN (model missed),C_3,hon. colleague from hamilton mountain,2
+1852790,FN (model missed),C_3,house of commons,1
+1852790,FN (model missed),C_3,hon. colleague from winnipeg north,1
+1852790,FN (model missed),C_3,national health and welfare,1
+1852790,FN (model missed),C_1,canada,9
+1934234,TP (matched),C_3,ndp premier from b.c.,1
+1934234,TP (matched),C_1,canada,4
+1934234,TP (matched),C_1,china,1
+1934234,TP (matched),C_1,united states,1
+1934234,FP (model extra),C_2,world trade organization,3
+1934234,FP (model extra),C_2,gatt,3
+1934234,FP (model extra),C_3,premier of the ndp government in ontario,1
+1934234,FN (model missed),C_1,canada,1
+1934234,FN (model missed),C_1,united states,1
+1934234,FN (model missed),C_3,ndp government in ontario,1
+1943746,TP (matched),C_2,wall street journal,1
+1943746,TP (matched),C_1,quebec,1
+1943746,TP (matched),C_1,new york,1
+1943746,TP (matched),C_1,canada,5
+1943746,FP (model extra),C_3,bloc quebecois,3
+1943746,FN (model missed),C_1,canada,2
+1980255,TP (matched),C_1,canada,1
+1980255,TP (matched),C_3,member for medicine hat,1
+1980255,TP (matched),C_1,ontario,1
+1980255,TP (matched),C_3,government of canada,1
+1980255,TP (matched),C_1,united states of america,1
+1980255,FP (model extra),C_2,canadian bankers association in vancouver,1
+1980255,FN (model missed),C_3,member for york north,1
+1980255,FN (model missed),C_1,vancouver,1
+1980255,FN (model missed),C_1,canada,5
+1980255,FN (model missed),C_2,canadian bankers association,1
+2015138,TP (matched),C_1,ukraine,1
+2015138,TP (matched),C_1,canada,4
+2015138,TP (matched),C_3,supreme court of canada,1
+2015138,FP (model extra),C_1,"broderick, saskatchewan",1
+2015138,FN (model missed),C_1,saskatchewan,1
+2015138,FN (model missed),C_1,broderick,1
+2015138,FN (model missed),C_1,canada,1
+2054113,TP (matched),C_1,canada,2
+2054113,TP (matched),C_1,ontario,2
+2054113,TP (matched),C_1,burlington,1
+2135422,TP (matched),C_1,saskatchewan,1
+2135422,TP (matched),C_3,member for yorkton—melville,2
+2135422,TP (matched),C_3,canadian wheat board,5
+2135422,TP (matched),C_3,member for timiskaming—cochrane,1
+2135422,TP (matched),C_1,united states,2
+2135422,FN (model missed),C_1,saskatchewan,1
+2135422,FN (model missed),C_1,canadian prairies,1
+2135422,FN (model missed),C_1,rural western canada,1
+2135422,FN (model missed),C_1,western canada,2
+2135422,FN (model missed),C_3,canadian wheat board,3
+2135422,FN (model missed),C_1,canada,1
+2135422,FN (model missed),C_1,united states of america,1
+2136338,TP (matched),C_3,member for repentigny,1
+2163385,TP (matched),C_3,department of public works,2
+2163385,FN (model missed),C_3,department of public works,1
+2178430,FN (model missed),C_3,cmhc,5
+2178430,FN (model missed),C_2,bombardier,1
+2178430,FN (model missed),C_2,groupaction,1
+2178430,FN (model missed),C_3,premier of ontario,1
+2178430,FN (model missed),C_1,leaf rapids,3
+2178430,FN (model missed),C_3,premier in ontario,1
+2178430,FN (model missed),C_1,canada,21
+2178430,FN (model missed),C_1,ontario,1
+2178430,FN (model missed),C_1,manitoba,1
+2178430,FN (model missed),C_2,federation of canadian municipalities,2
+2178430,FN (model missed),C_3,ccra,1
+2265886,TP (matched),C_1,darfur,5
+2265886,TP (matched),C_1,nuba mountains,1
+2265886,FP (model extra),C_2,government in khartoum,1
+2265886,FP (model extra),C_2,un world food program,1
+2265886,FP (model extra),C_2,african union,1
+2265886,FP (model extra),C_2,francophonie,1
+2265886,FP (model extra),C_2,un,1
+2265886,FN (model missed),C_3,government in khartoum,1
+2265886,FN (model missed),C_1,khartoum,1
+2265886,FN (model missed),C_1,africa,1
+2267002,TP (matched),C_3,hon. member for don valley west,1
+2297942,TP (matched),C_2,apec,1
+2297942,TP (matched),C_1,canada,3
+2297942,TP (matched),C_1,china,1
+2297942,TP (matched),C_2,g-8,1
+2297942,FP (model extra),C_2,the united nations,1
+2299046,TP (matched),C_3,bloc québécois,2
+2313204,TP (matched),C_1,canada,2
+2313204,TP (matched),C_1,ontario,1
+2313204,FN (model missed),C_1,ontario,1
+2319229,TP (matched),C_1,canada,1
+2319229,FP (model extra),C_2,u.s. supreme court,1
+2319229,FP (model extra),C_1,montana,1
+2319229,FN (model missed),C_3,u.s. supreme court,1
+2319229,FN (model missed),C_3,authorities in montana,1
+2324404,TP (matched),C_3,standing committee on citizenship and immigration,1
+2338220,TP (matched),C_2,saint john shipbuilding,1
+2338220,TP (matched),C_1,welland canal,1
+2338220,TP (matched),C_1,alberta,1
+2338220,TP (matched),C_1,atlantic provinces,1
+2338220,TP (matched),C_1,new brunswick,1
+2338220,TP (matched),C_1,maritimes,1
+2338220,TP (matched),C_1,newfoundland,1
+2338220,FP (model extra),C_1,welland,1
+2338220,FN (model missed),C_3,colleague from welland,1
+2338220,FN (model missed),C_1,atlantic provinces,1
+2342298,TP (matched),C_1,canada,2
+2342298,TP (matched),C_3,via rail,1
+2342298,TP (matched),C_3,canadian forces,1
+2375993,TP (matched),C_1,canada,2
+2384308,TP (matched),C_1,canada,1
+2384308,TP (matched),C_3,statistics canada,2
+2384308,TP (matched),C_3,prime minister's office,1
+2404249,TP (matched),C_1,canada,3
+2418656,TP (matched),C_1,quebec,1
+2418656,TP (matched),C_3,cbc,1
+2418656,TP (matched),C_2,canadian conference of the arts,1
+2418656,TP (matched),C_1,canada,2
+2418656,TP (matched),C_1,united states,1
+2418656,TP (matched),C_2,union des artistes du québec,1
+2418656,FP (model extra),C_2,world intellectual property organization,1
+2418656,FP (model extra),C_2,canada council for the arts,1
+2418656,FP (model extra),C_1,canada,1
+2418656,FN (model missed),C_3,canadian government,1
+2418656,FN (model missed),C_3,canada council for the arts,1
+2422919,TP (matched),C_1,kyoto,1
+2422919,TP (matched),C_1,china,1
+251488,TP (matched),C_3,income tax appeal board,1
+2549622,TP (matched),C_1,canada,1
+2549622,TP (matched),C_3,standing committee of veterans affairs,1
+2549622,FN (model missed),C_3,veteran affairs,1
+2572822,TP (matched),C_1,canada,1
+2575828,TP (matched),C_1,base gagetown,1
+2575828,FP (model extra),C_1,canadian armed forces,1
+2575828,FN (model missed),C_3,canadian armed forces,1
+2626621,TP (matched),C_1,mauricie,1
+2644195,TP (matched),C_1,canada,2
+2644195,TP (matched),C_2,mental health commission of canada,1
+2656549,TP (matched),C_1,cariboo—prince george,1
+2663590,TP (matched),C_2,grenville castings,1
+2663590,TP (matched),C_2,gm,1
+2663590,TP (matched),C_1,oshawa,1
+2663590,TP (matched),C_1,canada,14
+2663590,TP (matched),C_1,ontario,1
+2663590,TP (matched),C_1,united states,1
+2663590,TP (matched),C_1,brockville,1
+2663590,TP (matched),C_1,toronto,1
+2663590,TP (matched),C_1,peterborough,1
+2663590,TP (matched),C_2,dixie cup plant,1
+2663590,TP (matched),C_1,waterloo,1
+2663590,TP (matched),C_1,yorkton—melville,1
+2663590,TP (matched),C_1,montreal,1
+2663590,TP (matched),C_2,campbell soup company,1
+2663590,TP (matched),C_2,oreo cookie plant,1
+2663590,TP (matched),C_1,brampton,1
+2663590,TP (matched),C_1,perth,1
+2663590,TP (matched),C_2,general electric,1
+2663590,FP (model extra),C_1,united states,1
+2663590,FP (model extra),C_2,proctor & gamble,1
+2663590,FN (model missed),C_1,canada,3
+2663590,FN (model missed),C_1,u.s.,1
+2663590,FN (model missed),C_2,proctor &amp; gamble,1
+2679858,TP (matched),C_1,quebec,1
+2679858,TP (matched),C_1,port colborne,1
+2679858,TP (matched),C_1,welland,1
+2679858,FP (model extra),C_1,"port colborne, ontario",1
+2679858,FN (model missed),C_1,port colborne,1
+2679858,FN (model missed),C_1,ontario,1
+2681578,TP (matched),C_1,canada,3
+268279,TP (matched),C_1,naples,1
+268279,FP (model extra),C_2,the united nations emergency force,1
+268279,FN (model missed),C_2,united nations,1
+2708749,TP (matched),C_3,house of commons,1
+2715825,TP (matched),C_1,canada,2
+2739374,TP (matched),C_1,canada,1
+2739374,FP (model extra),C_1,canada,1
+2739374,FN (model missed),C_3,government in canada,1
+308313,TP (matched),C_1,three rivers,1
+308313,TP (matched),C_1,vancouver,1
+308313,TP (matched),C_1,quebec,1
+308313,TP (matched),C_1,churchill,1
+308313,TP (matched),C_1,sorel,1
+308313,TP (matched),C_1,united states,1
+308313,TP (matched),C_1,united kingdom,1
+308313,TP (matched),C_1,prince rupert,1
+308313,TP (matched),C_1,port colborne,1
+308313,TP (matched),C_3,department of transport,1
+308313,TP (matched),C_1,new westminster,1
+308313,TP (matched),C_1,prescott,1
+308313,TP (matched),C_1,kingston,1
+308313,TP (matched),C_2,c.p.r.,1
+308313,TP (matched),C_1,montreal,4
+308313,TP (matched),C_1,saint john,1
+308313,TP (matched),C_1,halifax,1
+308313,FP (model extra),C_1,st. lawrence river,1
+308313,FP (model extra),C_3,department of transport act,1
+308313,FP (model extra),C_2,canadian wheat board,1
+308313,FP (model extra),C_2,c.n.r.,1
+308313,FP (model extra),C_3,the supreme court of canada,1
+308313,FP (model extra),C_3,the hon. member for prince albert,1
+308313,FP (model extra),C_1,st. lawrence ports,1
+308313,FP (model extra),C_3,the government of canada,1
+308313,FN (model missed),C_1,st. lawrence,8
+308313,FN (model missed),C_3,c.n.r,1
+308313,FN (model missed),C_1,churchill,1
+308313,FN (model missed),C_1,canada,5
+308313,FN (model missed),C_1,united states,2
+308313,FN (model missed),C_1,pacific coast,2
+308313,FN (model missed),C_1,western canada,2
+308313,FN (model missed),C_3,"supreme court of canada, government of canada",1
+308313,FN (model missed),C_3,hon. member for prince albert,1
+308313,FN (model missed),C_3,department of transport,1
+308313,FN (model missed),C_1,montreal,4
+308313,FN (model missed),C_3,canadian wheat board,1
+336011,TP (matched),C_1,quebec city,1
+336011,TP (matched),C_2,hospice saint charles,1
+336011,TP (matched),C_3,hon. member for levis,1
+336011,TP (matched),C_3,department of public works,1
+336011,TP (matched),C_1,quebec,1
+353825,FP (model extra),C_3,the hon. member for laurier,1
+353825,FN (model missed),C_3,hon. member for laurier,1
+360915,TP (matched),C_3,department of justice,1
+362261,TP (matched),C_1,canada,1
+362261,FP (model extra),C_1,the province of british columbia,1
+362261,FN (model missed),C_1,british columbia,1
+392502,TP (matched),C_1,canada,1
+392502,TP (matched),C_1,paris,1
+392502,FP (model extra),C_2,european common market,1
+401207,TP (matched),C_1,ottawa,1
+401207,TP (matched),C_3,department of national defense,1
+452324,TP (matched),C_1,canada,1
+452324,TP (matched),C_3,post office,1
+452324,FP (model extra),C_1,"ottawa, canada",1
+452324,FP (model extra),C_3,department of mines and technical surveys,1
+452324,FP (model extra),C_3,air transport board,2
+452324,FN (model missed),C_1,canada,1
+452324,FN (model missed),C_3,"department of mines and technical surveys, ottawa, canada",1
+452324,FN (model missed),C_3,air transport borad,1
+457247,TP (matched),C_1,quebec,1
+457247,TP (matched),C_3,hon. members for laurier (mr. chevrier),1
+457247,TP (matched),C_1,canada,1
+457247,TP (matched),C_3,kootenay west (mr. herridge),1
+457247,FN (model missed),C_1,canada,1
+497692,TP (matched),C_2,"school of higher commercial studies, montreal",1
+497692,TP (matched),C_1,bretton woods,1
+497692,TP (matched),C_1,canada,4
+497692,TP (matched),C_2,toronto daily star,1
+497692,TP (matched),C_1,united states of america,2
+497692,TP (matched),C_3,bank of canada,1
+497692,FP (model extra),C_1,peace river,1
+497692,FP (model extra),C_3,"the late hon. gerry mcgeer, of vancouver",1
+497692,FN (model missed),C_2,"school of higher commercial studies, montreal",1
+497692,FN (model missed),C_2,international monetary funds,1
+497692,FN (model missed),C_1,canada,2
+497692,FN (model missed),C_3,hon. of vancouver,1
+497692,FN (model missed),C_3,member for peace river,1
+497692,FN (model missed),C_1,united states of america,2
+497692,FN (model missed),C_3,bank of canada,3
+510370,FP (model extra),C_2,beau-chesne,1
+54388,FP (model extra),C_2,yukon council,2
+54388,FN (model missed),C_3,yukon council,2
+559111,TP (matched),C_1,cyprus,3
+559111,TP (matched),C_1,island of cyprus,1
+559111,TP (matched),C_1,new york,1
+559111,TP (matched),C_1,canada,2
+559111,TP (matched),C_1,ireland,1
+559111,TP (matched),C_1,sweden,1
+559111,FP (model extra),C_1,cyprus,3
+559111,FP (model extra),C_2,united nations,4
+559111,FP (model extra),C_1,turkey,1
+559111,FP (model extra),C_1,canada,2
+559111,FN (model missed),C_1,"cyprus,",1
+559111,FN (model missed),C_1,",",10
+559111,FN (model missed),C_3,canadian government,1
+559111,FN (model missed),C_3,the permanent representative of turkey,1
+583424,TP (matched),C_3,house of commons,1
+583424,TP (matched),C_3,r.c.m.p,1
+638132,TP (matched),C_1,canada,3
+638132,FN (model missed),C_1,canada,1
+662984,TP (matched),C_1,halifax,1
+662984,FP (model extra),C_3,h.m.c. dockyard,1
+662984,FN (model missed),C_2,h.m.c. dockyard,1
+706727,TP (matched),C_1,canada,4
+706727,TP (matched),C_1,united states,1
+706727,FP (model extra),C_1,united states of america,1
+706727,FN (model missed),C_1,u.s.,1
+738881,TP (matched),C_1,ac-quitaine,1
+738881,TP (matched),C_1,united states of america,1
+738881,TP (matched),C_1,rainbow lake,1
+738881,TP (matched),C_1,france,2
+738881,FP (model extra),C_3,hon. member for acadia,2
+738881,FP (model extra),C_3,transportation committee,1
+738881,FN (model missed),C_2,the transportation committee,1
+738881,FN (model missed),C_3,hon. member of acadia,3
+740230,TP (matched),C_1,pond inlet,1
+740230,TP (matched),C_3,hon. member for the northwest territories,1
+740230,TP (matched),C_1,victoria island,1
+740230,TP (matched),C_1,pine point,1
+740230,TP (matched),C_1,peel river,1
+740230,TP (matched),C_1,fort macpherson,1
+740230,TP (matched),C_1,hay river,1
+740230,TP (matched),C_3,hon. member for comox-alberni,1
+740230,TP (matched),C_1,churchill,1
+740230,TP (matched),C_1,canada,4
+740230,TP (matched),C_1,frobisher bay,1
+740230,TP (matched),C_1,united states,1
+740230,TP (matched),C_1,clyde river,1
+740230,TP (matched),C_1,newfoundland,1
+740230,TP (matched),C_1,cambridge bay,2
+740230,TP (matched),C_1,arctic,1
+740230,TP (matched),C_1,apex hill,1
+740230,TP (matched),C_1,northwest territories,1
+740230,FP (model extra),C_1,49th parallel,1
+740230,FP (model extra),C_1,eskimo,2
+740230,FP (model extra),C_1,baffin island,1
+740230,FP (model extra),C_1,arctic,1
+740230,FN (model missed),C_1,north america,1
+740230,FN (model missed),C_1,peel river,1
+740230,FN (model missed),C_1,fort macpherson,1
+740230,FN (model missed),C_1,churchill,3
+740230,FN (model missed),C_1,northeast coast of baffin island,1
+740230,FN (model missed),C_1,canada,4
+740230,FN (model missed),C_1,baffin island area,1
+740230,FN (model missed),C_3,company of young canadians,2
+740230,FN (model missed),C_1,cambridge bay,1
+740230,FN (model missed),C_3,the council at frobisher bay,1
+740230,FN (model missed),C_3,department of transport,2
+740230,FN (model missed),C_1,eastern arctic,2
+740230,FN (model missed),C_3,department of indian affairs and northern development,3
+747734,TP (matched),C_1,montreal,1
+747734,TP (matched),C_1,halifax,1
+747734,TP (matched),C_2,air canada,1
+798138,TP (matched),C_1,canada,2
+883283,TP (matched),C_1,newfoundland,1
+883283,TP (matched),C_1,atlantic canada,2
+89062,TP (matched),C_1,russia,1
+89062,TP (matched),C_1,lisbon,4
+89062,TP (matched),C_2,london times,2
+89062,TP (matched),C_1,western europe,1
+89062,TP (matched),C_1,europe,1
+89062,TP (matched),C_1,germany,1
+89062,TP (matched),C_2,nato,6
+89062,FN (model missed),C_2,london times,1
+89062,FN (model missed),C_3,canadian government,1
+89062,FN (model missed),C_1,canada,2
+89062,FN (model missed),C_2,north atlantic coalition,1
+89062,FN (model missed),C_2,nato,1
+89062,FN (model missed),C_1,soviet russia,1
+917547,FP (model extra),C_3,hon. member for matane,1
+917547,FN (model missed),C_3,hon. member for metane,1
+928300,TP (matched),C_3,hon. member for oxford,1
+928300,TP (matched),C_1,western canada,1
+932501,TP (matched),C_3,hon. member for regina east (mr. burton),1
+932501,FP (model extra),C_2,canadian wheat board,1
+932501,FN (model missed),C_3,canadian wheat board,1
+933658,FP (model extra),C_3,the hon. member for compton,1
+933658,FN (model missed),C_3,hon. member for compton,1
+999999,TP (matched),C_3,new south wales representative,1
+999999,TP (matched),C_3,sydney's people party,1
+999999,TP (matched),C_1,parramatta,2
+999999,TP (matched),C_1,sydney,1
+999999,TP (matched),C_2,royal north shore hospital,2

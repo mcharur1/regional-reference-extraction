@@ -1,14 +1,14 @@
 {
   "overall": {
-    "tp": 366,
-    "fp": 162,
-    "fn": 286,
-    "precision": 0.693,
-    "recall": 0.561,
-    "f1": 0.62,
+    "tp": 404,
+    "fp": 109,
+    "fn": 248,
+    "precision": 0.788,
+    "recall": 0.62,
+    "f1": 0.694,
     "total_speeches_compared": 181,
-    "speeches_evaluated": 101,
-    "speeches_no_references": 80
+    "speeches_evaluated": 98,
+    "speeches_no_references": 83
   },
   "by_speech": {
     "1000310": {
@@ -45,20 +45,20 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "united states",
-          "count": 2
+          "text": "canada",
+          "count": 1
         },
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 1
+          "text": "united states",
+          "count": 2
         }
       ],
       "extra_predictions": [],
       "missed_references": [
         {
           "category": "C_1",
-          "text": "u.s.",
+          "text": "canada",
           "count": 1
         },
         {
@@ -68,7 +68,7 @@
         },
         {
           "category": "C_1",
-          "text": "canada",
+          "text": "u.s.",
           "count": 1
         }
       ],
@@ -114,21 +114,15 @@
       }
     },
     "1031886": {
-      "status": "evaluated",
+      "status": "no_references_either_side",
       "tp": 0,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
       "matched_pairs": [],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "parliament",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -138,32 +132,20 @@
           "status": "no_references_either_side"
         },
         "C_3": {
-          "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "status": "no_references_either_side"
         }
       }
     },
     "103192": {
-      "status": "evaluated",
+      "status": "no_references_either_side",
       "tp": 0,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
       "matched_pairs": [],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "federal government",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -173,13 +155,7 @@
           "status": "no_references_either_side"
         },
         "C_3": {
-          "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "status": "no_references_either_side"
         }
       }
     },
@@ -276,12 +252,12 @@
       "extra_predictions": [
         {
           "category": "C_1",
-          "text": "hamilton south east",
+          "text": "ontario",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "ontario",
+          "text": "hamilton south east",
           "count": 1
         }
       ],
@@ -343,13 +319,13 @@
       ],
       "extra_predictions": [
         {
-          "category": "C_2",
-          "text": "united states emergency loan guarantee board",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_2",
+          "text": "united states emergency loan guarantee board",
           "count": 1
         },
         {
@@ -365,13 +341,13 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "united states",
+          "category": "C_3",
+          "text": "government of canada",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "government of canada",
+          "category": "C_1",
+          "text": "united states",
           "count": 1
         }
       ],
@@ -652,23 +628,8 @@
       "f1": 0.5,
       "matched_pairs": [
         {
-          "category": "C_1",
-          "text": "north shore",
-          "count": 1
-        },
-        {
           "category": "C_3",
           "text": "algoma constituency",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "north shore economic development association",
           "count": 1
         },
         {
@@ -680,6 +641,21 @@
           "category": "C_2",
           "text": "manitoulin economic development association",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "north shore",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "north shore economic development association",
+          "count": 1
         }
       ],
       "extra_predictions": [
@@ -690,7 +666,7 @@
         },
         {
           "category": "C_1",
-          "text": "central canada",
+          "text": "great lakes region",
           "count": 1
         },
         {
@@ -700,7 +676,7 @@
         },
         {
           "category": "C_1",
-          "text": "great lakes region",
+          "text": "central canada",
           "count": 1
         }
       ],
@@ -716,14 +692,14 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
-          "count": 3
-        },
-        {
           "category": "C_3",
           "text": "small craft harbours branch",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 3
         },
         {
           "category": "C_2",
@@ -763,36 +739,30 @@
     },
     "134059": {
       "status": "evaluated",
-      "tp": 0,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "matched_pairs": [],
-      "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "the north of ireland",
-          "count": 1
-        }
-      ],
-      "missed_references": [
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_pairs": [
         {
           "category": "C_1",
           "text": "ireland",
           "count": 1
         }
       ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 1,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         "C_2": {
           "status": "no_references_either_side"
@@ -835,6 +805,11 @@
       "f1": 0.8,
       "matched_pairs": [
         {
+          "category": "C_1",
+          "text": "ontario",
+          "count": 2
+        },
+        {
           "category": "C_2",
           "text": "government of ontario",
           "count": 1
@@ -843,11 +818,6 @@
           "category": "C_1",
           "text": "grey-simcoe",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "ontario",
-          "count": 2
         }
       ],
       "extra_predictions": [
@@ -896,42 +866,30 @@
     },
     "1355955": {
       "status": "evaluated",
-      "tp": 1,
-      "fp": 2,
-      "fn": 2,
-      "precision": 0.333,
-      "recall": 0.333,
-      "f1": 0.333,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "matched_pairs": [
         {
           "category": "C_1",
           "text": "atlantic canada",
-          "count": 1
+          "count": 3
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "atlantic canadians",
-          "count": 2
-        }
-      ],
-      "missed_references": [
-        {
-          "category": "C_1",
-          "text": "atlantic canada",
-          "count": 2
-        }
-      ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 1,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.333,
-          "recall": 0.333,
-          "f1": 0.333
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         "C_2": {
           "status": "no_references_either_side"
@@ -943,31 +901,21 @@
     },
     "1362214": {
       "status": "evaluated",
-      "tp": 10,
-      "fp": 4,
-      "fn": 7,
-      "precision": 0.714,
-      "recall": 0.588,
-      "f1": 0.645,
+      "tp": 11,
+      "fp": 3,
+      "fn": 6,
+      "precision": 0.786,
+      "recall": 0.647,
+      "f1": 0.71,
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "nova scotia",
+          "text": "eastern canada",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "prince edward island",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "united states",
+          "text": "surrey",
           "count": 1
         },
         {
@@ -977,34 +925,44 @@
         },
         {
           "category": "C_1",
-          "text": "surrey",
+          "text": "prince edward island",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "eastern canada",
+          "text": "nova scotia",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 2
+        },
+        {
+          "category": "C_1",
+          "text": "british columbia",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "united states",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "hon. member for red deer",
           "count": 1
         },
         {
           "category": "C_1",
           "text": "newfoundland",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "british columbia",
-          "count": 1
         }
       ],
       "extra_predictions": [
         {
           "category": "C_3",
-          "text": "red deer",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "broadview-green-wood",
+          "text": "member for broadview-green-wood",
           "count": 1
         },
         {
@@ -1021,17 +979,12 @@
       "missed_references": [
         {
           "category": "C_3",
-          "text": "hon. member for broadview-green-wood (mr. rae)",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
+          "text": "member for broadview-greenwood",
           "count": 1
         },
         {
           "category": "C_3",
-          "text": "member for broadview-greenwood",
+          "text": "hon. member for broadview-green-wood (mr. rae)",
           "count": 1
         },
         {
@@ -1041,17 +994,17 @@
         },
         {
           "category": "C_3",
-          "text": "hon. member for red deer",
+          "text": "federal government",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         },
         {
           "category": "C_3",
           "text": "the hon. member for red",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "federal government",
           "count": 1
         }
       ],
@@ -1076,12 +1029,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 2,
-          "fn": 6,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 1,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.5,
+          "recall": 0.167,
+          "f1": 0.25
         }
       }
     },
@@ -1141,12 +1094,17 @@
     "1392059": {
       "status": "evaluated",
       "tp": 4,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.8,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.889,
+      "f1": 1.0,
       "matched_pairs": [
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 2
+        },
         {
           "category": "C_3",
           "text": "department of external affairs",
@@ -1156,20 +1114,9 @@
           "category": "C_1",
           "text": "sinai",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 2
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "national defence",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -1187,11 +1134,11 @@
         "C_3": {
           "status": "evaluated",
           "tp": 1,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.5,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.667
+          "f1": 1.0
         }
       }
     },
@@ -1755,13 +1702,13 @@
       ],
       "missed_references": [
         {
-          "category": "C_2",
-          "text": "national union of provincial govermnet employees",
+          "category": "C_3",
+          "text": "national health and welfare",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "national health and welfare",
+          "category": "C_2",
+          "text": "national union of provincial govermnet employees",
           "count": 1
         }
       ],
@@ -1857,14 +1804,14 @@
       "f1": 0.75,
       "matched_pairs": [
         {
-          "category": "C_3",
-          "text": "government of canada",
-          "count": 1
-        },
-        {
           "category": "C_1",
           "text": "canada",
           "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "government of canada",
+          "count": 1
         }
       ],
       "extra_predictions": [
@@ -1907,27 +1854,21 @@
     },
     "1649285": {
       "status": "evaluated",
-      "tp": 0,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "matched_pairs": [],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "hon. member for annapolis valley- hants",
-          "count": 1
-        }
-      ],
-      "missed_references": [
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "matched_pairs": [
         {
           "category": "C_3",
           "text": "hon. member for annapolis valley- hants (mr. nowlan)",
           "count": 1
         }
       ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "no_references_either_side"
@@ -1937,12 +1878,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 1,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
@@ -1979,13 +1920,13 @@
       "f1": 1.0,
       "matched_pairs": [
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_2",
+          "text": "southam news",
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "southam news",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         }
       ],
@@ -2025,26 +1966,26 @@
       "f1": 0.8,
       "matched_pairs": [
         {
-          "category": "C_3",
-          "text": "montreal-sainte-marie",
-          "count": 1
-        },
-        {
           "category": "C_1",
           "text": "canada",
           "count": 5
+        },
+        {
+          "category": "C_3",
+          "text": "montreal-sainte-marie",
+          "count": 1
         }
       ],
       "extra_predictions": [],
       "missed_references": [
         {
-          "category": "C_1",
-          "text": "korea",
+          "category": "C_3",
+          "text": "federal government",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "federal government",
+          "category": "C_1",
+          "text": "korea",
           "count": 1
         },
         {
@@ -2078,21 +2019,15 @@
       }
     },
     "1688400": {
-      "status": "evaluated",
+      "status": "no_references_either_side",
       "tp": 0,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
       "matched_pairs": [],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "the house",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -2102,13 +2037,7 @@
           "status": "no_references_either_side"
         },
         "C_3": {
-          "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "status": "no_references_either_side"
         }
       }
     },
@@ -2128,17 +2057,17 @@
         },
         {
           "category": "C_3",
+          "text": "premier of ontario",
+          "count": 1
+        },
+        {
+          "category": "C_3",
           "text": "liberal party in ottawa",
           "count": 1
         },
         {
           "category": "C_3",
           "text": "government in ottawa",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "premier of ontario",
           "count": 1
         }
       ],
@@ -2152,12 +2081,12 @@
       "missed_references": [
         {
           "category": "C_3",
-          "text": "russell county milk committee",
+          "text": "liberal government of ontario",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "liberal government of ontario",
+          "category": "C_2",
+          "text": "russel county milk committee",
           "count": 1
         },
         {
@@ -2166,8 +2095,8 @@
           "count": 2
         },
         {
-          "category": "C_2",
-          "text": "russel county milk committee",
+          "category": "C_3",
+          "text": "russell county milk committee",
           "count": 1
         }
       ],
@@ -2239,11 +2168,11 @@
     "1717493": {
       "status": "evaluated",
       "tp": 2,
-      "fp": 3,
+      "fp": 1,
       "fn": 2,
-      "precision": 0.4,
+      "precision": 0.667,
       "recall": 0.5,
-      "f1": 0.444,
+      "f1": 0.571,
       "matched_pairs": [
         {
           "category": "C_1",
@@ -2256,27 +2185,17 @@
           "category": "C_3",
           "text": "the hon. member for st. john's west",
           "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "minority liberal government",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "conservative government",
-          "count": 1
         }
       ],
       "missed_references": [
         {
-          "category": "C_3",
-          "text": "hon. member for st john's west",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_3",
+          "text": "hon. member for st john's west",
           "count": 1
         }
       ],
@@ -2296,7 +2215,7 @@
         "C_3": {
           "status": "evaluated",
           "tp": 0,
-          "fp": 3,
+          "fp": 1,
           "fn": 1,
           "precision": 0.0,
           "recall": 0.0,
@@ -2382,42 +2301,35 @@
     },
     "1747263": {
       "status": "evaluated",
-      "tp": 1,
-      "fp": 2,
-      "fn": 2,
-      "precision": 0.333,
-      "recall": 0.333,
-      "f1": 0.333,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "matched_pairs": [
+        {
+          "category": "C_1",
+          "text": "united states of america",
+          "count": 2
+        },
         {
           "category": "C_1",
           "text": "eganville",
           "count": 1
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "united states",
-          "count": 2
-        }
-      ],
-      "missed_references": [
-        {
-          "category": "C_1",
-          "text": "united states of america",
-          "count": 2
-        }
-      ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 1,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.333,
-          "recall": 0.333,
-          "f1": 0.333
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         "C_2": {
           "status": "no_references_either_side"
@@ -2438,12 +2350,27 @@
       "matched_pairs": [
         {
           "category": "C_2",
-          "text": "campeau corporation",
+          "text": "burns fry",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "brascan",
           "count": 1
         },
         {
           "category": "C_2",
           "text": "banque nation-ale de canada",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "campeau corporation",
           "count": 1
         },
         {
@@ -2454,21 +2381,6 @@
         {
           "category": "C_2",
           "text": "bombardier company",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "burns fry",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "brascan",
           "count": 1
         }
       ],
@@ -2509,8 +2421,8 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "united kingdom",
-          "count": 6
+          "text": "new zealand",
+          "count": 2
         },
         {
           "category": "C_1",
@@ -2519,13 +2431,13 @@
         },
         {
           "category": "C_1",
-          "text": "new zealand",
-          "count": 2
+          "text": "australia",
+          "count": 4
         },
         {
           "category": "C_1",
-          "text": "australia",
-          "count": 4
+          "text": "united kingdom",
+          "count": 6
         }
       ],
       "extra_predictions": [
@@ -2574,20 +2486,20 @@
     "1811312": {
       "status": "evaluated",
       "tp": 4,
-      "fp": 2,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.667,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.8,
+      "f1": 1.0,
       "matched_pairs": [
-        {
-          "category": "C_1",
-          "text": "sydney mines",
-          "count": 1
-        },
         {
           "category": "C_2",
           "text": "royal canadian legion",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "government of canada",
           "count": 1
         },
         {
@@ -2596,23 +2508,12 @@
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "government of canada",
+          "category": "C_1",
+          "text": "sydney mines",
           "count": 1
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_2",
-          "text": "army, navy and air force club",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "veterans affairs",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -2627,20 +2528,20 @@
         "C_2": {
           "status": "evaluated",
           "tp": 1,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.5,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.667
+          "f1": 1.0
         },
         "C_3": {
           "status": "evaluated",
           "tp": 1,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.5,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.667
+          "f1": 1.0
         }
       }
     },
@@ -2743,12 +2644,12 @@
     },
     "1852790": {
       "status": "evaluated",
-      "tp": 11,
-      "fp": 20,
-      "fn": 27,
-      "precision": 0.355,
-      "recall": 0.289,
-      "f1": 0.319,
+      "tp": 23,
+      "fp": 8,
+      "fn": 15,
+      "precision": 0.742,
+      "recall": 0.605,
+      "f1": 0.667,
       "matched_pairs": [
         {
           "category": "C_1",
@@ -2757,13 +2658,13 @@
         },
         {
           "category": "C_1",
-          "text": "halifax",
-          "count": 2
+          "text": "quebec",
+          "count": 4
         },
         {
           "category": "C_1",
           "text": "canada",
-          "count": 5
+          "count": 15
         },
         {
           "category": "C_1",
@@ -2772,14 +2673,24 @@
         },
         {
           "category": "C_1",
-          "text": "quebec",
+          "text": "halifax",
           "count": 2
         }
       ],
       "extra_predictions": [
         {
-          "category": "C_3",
-          "text": "winnipeg north",
+          "category": "C_1",
+          "text": "atlantic provinces",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "atlantic region",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "atlantic canada",
           "count": 1
         },
         {
@@ -2794,32 +2705,7 @@
         },
         {
           "category": "C_3",
-          "text": "canada pension",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "atlantic canada",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "quebec pension plan",
-          "count": 2
-        },
-        {
-          "category": "C_3",
-          "text": "canada pension plan",
-          "count": 8
-        },
-        {
-          "category": "C_1",
-          "text": "atlantic region",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "atlantic provinces",
+          "text": "winnipeg north",
           "count": 1
         },
         {
@@ -2830,24 +2716,14 @@
         {
           "category": "C_3",
           "text": "canada pension plans",
-          "count": 2
+          "count": 1
         }
       ],
       "missed_references": [
         {
           "category": "C_3",
-          "text": "hon. colleague from winnipeg north",
-          "count": 1
-        },
-        {
-          "category": "C_3",
           "text": "hon. member from algoma east",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 19
         },
         {
           "category": "C_3",
@@ -2861,38 +2737,37 @@
         },
         {
           "category": "C_3",
+          "text": "hon. colleague from winnipeg north",
+          "count": 1
+        },
+        {
+          "category": "C_3",
           "text": "national health and welfare",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "quebec",
-          "count": 2
+          "text": "canada",
+          "count": 9
         }
       ],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 11,
+          "tp": 23,
           "fp": 3,
-          "fn": 21,
-          "precision": 0.786,
-          "recall": 0.344,
-          "f1": 0.478
+          "fn": 9,
+          "precision": 0.885,
+          "recall": 0.719,
+          "f1": 0.793
         },
         "C_2": {
-          "status": "evaluated",
-          "tp": 0,
-          "fp": 2,
-          "fn": 0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "status": "no_references_either_side"
         },
         "C_3": {
           "status": "evaluated",
           "tp": 0,
-          "fp": 15,
+          "fp": 5,
           "fn": 6,
           "precision": 0.0,
           "recall": 0.0,
@@ -2971,12 +2846,12 @@
     },
     "1934234": {
       "status": "evaluated",
-      "tp": 6,
-      "fp": 8,
-      "fn": 4,
-      "precision": 0.429,
-      "recall": 0.6,
-      "f1": 0.5,
+      "tp": 7,
+      "fp": 7,
+      "fn": 3,
+      "precision": 0.5,
+      "recall": 0.7,
+      "f1": 0.583,
       "matched_pairs": [
         {
           "category": "C_3",
@@ -2992,19 +2867,14 @@
           "category": "C_1",
           "text": "china",
           "count": 1
-        }
-      ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "premier of the ndp government in ontario",
-          "count": 1
         },
         {
           "category": "C_1",
-          "text": "united states of america",
+          "text": "united states",
           "count": 1
-        },
+        }
+      ],
+      "extra_predictions": [
         {
           "category": "C_2",
           "text": "world trade organization",
@@ -3014,6 +2884,11 @@
           "category": "C_2",
           "text": "gatt",
           "count": 3
+        },
+        {
+          "category": "C_3",
+          "text": "premier of the ndp government in ontario",
+          "count": 1
         }
       ],
       "missed_references": [
@@ -3025,7 +2900,7 @@
         {
           "category": "C_1",
           "text": "united states",
-          "count": 2
+          "count": 1
         },
         {
           "category": "C_3",
@@ -3036,12 +2911,12 @@
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 5,
-          "fp": 1,
-          "fn": 3,
-          "precision": 0.833,
-          "recall": 0.625,
-          "f1": 0.714
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.857
         },
         "C_2": {
           "status": "evaluated",
@@ -3065,13 +2940,18 @@
     },
     "1943746": {
       "status": "evaluated",
-      "tp": 6,
-      "fp": 5,
-      "fn": 4,
-      "precision": 0.545,
-      "recall": 0.6,
-      "f1": 0.571,
+      "tp": 8,
+      "fp": 3,
+      "fn": 2,
+      "precision": 0.727,
+      "recall": 0.8,
+      "f1": 0.762,
       "matched_pairs": [
+        {
+          "category": "C_2",
+          "text": "wall street journal",
+          "count": 1
+        },
         {
           "category": "C_1",
           "text": "quebec",
@@ -3079,26 +2959,16 @@
         },
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 4
+          "text": "new york",
+          "count": 1
         },
         {
-          "category": "C_2",
-          "text": "wall street journal",
-          "count": 1
+          "category": "C_1",
+          "text": "canada",
+          "count": 5
         }
       ],
       "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "canadians",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "new york's",
-          "count": 1
-        },
         {
           "category": "C_3",
           "text": "bloc quebecois",
@@ -3108,24 +2978,19 @@
       "missed_references": [
         {
           "category": "C_1",
-          "text": "new york",
-          "count": 1
-        },
-        {
-          "category": "C_1",
           "text": "canada",
-          "count": 3
+          "count": 2
         }
       ],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 5,
-          "fp": 2,
-          "fn": 4,
-          "precision": 0.714,
-          "recall": 0.556,
-          "f1": 0.625
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.778,
+          "f1": 0.875
         },
         "C_2": {
           "status": "evaluated",
@@ -3218,21 +3083,21 @@
     },
     "1980255": {
       "status": "evaluated",
-      "tp": 4,
-      "fp": 2,
-      "fn": 9,
-      "precision": 0.667,
-      "recall": 0.308,
-      "f1": 0.421,
+      "tp": 5,
+      "fp": 1,
+      "fn": 8,
+      "precision": 0.833,
+      "recall": 0.385,
+      "f1": 0.526,
       "matched_pairs": [
-        {
-          "category": "C_3",
-          "text": "member for medicine hat",
-          "count": 1
-        },
         {
           "category": "C_1",
           "text": "canada",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "member for medicine hat",
           "count": 1
         },
         {
@@ -3244,14 +3109,14 @@
           "category": "C_3",
           "text": "government of canada",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "united states of america",
+          "count": 1
         }
       ],
       "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "united states",
-          "count": 1
-        },
         {
           "category": "C_2",
           "text": "canadian bankers association in vancouver",
@@ -3266,18 +3131,13 @@
         },
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 5
-        },
-        {
-          "category": "C_1",
-          "text": "united states of america",
-          "count": 1
-        },
-        {
-          "category": "C_1",
           "text": "vancouver",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 5
         },
         {
           "category": "C_2",
@@ -3288,12 +3148,12 @@
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 2,
-          "fp": 1,
-          "fn": 7,
-          "precision": 0.667,
-          "recall": 0.222,
-          "f1": 0.333
+          "tp": 3,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.333,
+          "f1": 0.5
         },
         "C_2": {
           "status": "evaluated",
@@ -3326,13 +3186,13 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 4
+          "text": "ukraine",
+          "count": 1
         },
         {
           "category": "C_1",
-          "text": "ukraine",
-          "count": 1
+          "text": "canada",
+          "count": 4
         },
         {
           "category": "C_3",
@@ -3350,7 +3210,7 @@
       "missed_references": [
         {
           "category": "C_1",
-          "text": "canada",
+          "text": "saskatchewan",
           "count": 1
         },
         {
@@ -3360,7 +3220,7 @@
         },
         {
           "category": "C_1",
-          "text": "saskatchewan",
+          "text": "canada",
           "count": 1
         }
       ],
@@ -3399,8 +3259,8 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "burlington",
-          "count": 1
+          "text": "canada",
+          "count": 2
         },
         {
           "category": "C_1",
@@ -3409,8 +3269,8 @@
         },
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 2
+          "text": "burlington",
+          "count": 1
         }
       ],
       "extra_predictions": [],
@@ -3481,45 +3341,16 @@
     },
     "2135422": {
       "status": "evaluated",
-      "tp": 8,
-      "fp": 3,
-      "fn": 13,
-      "precision": 0.727,
-      "recall": 0.381,
-      "f1": 0.5,
+      "tp": 11,
+      "fp": 0,
+      "fn": 10,
+      "precision": 1.0,
+      "recall": 0.524,
+      "f1": 0.688,
       "matched_pairs": [
         {
           "category": "C_1",
           "text": "saskatchewan",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "united states",
-          "count": 2
-        },
-        {
-          "category": "C_3",
-          "text": "canadian wheat board",
-          "count": 5
-        }
-      ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "member for yorkton--melville",
-          "count": 2
-        },
-        {
-          "category": "C_3",
-          "text": "member for timiskaming--cochrane",
-          "count": 1
-        }
-      ],
-      "missed_references": [
-        {
-          "category": "C_1",
-          "text": "canadian prairies",
           "count": 1
         },
         {
@@ -3528,14 +3359,47 @@
           "count": 2
         },
         {
+          "category": "C_3",
+          "text": "canadian wheat board",
+          "count": 5
+        },
+        {
+          "category": "C_3",
+          "text": "member for timiskaming—cochrane",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "united states",
+          "count": 2
+        }
+      ],
+      "extra_predictions": [],
+      "missed_references": [
+        {
+          "category": "C_1",
+          "text": "saskatchewan",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canadian prairies",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "rural western canada",
+          "count": 1
+        },
+        {
           "category": "C_1",
           "text": "western canada",
           "count": 2
         },
         {
           "category": "C_3",
-          "text": "member for timiskaming—cochrane",
-          "count": 1
+          "text": "canadian wheat board",
+          "count": 3
         },
         {
           "category": "C_1",
@@ -3546,21 +3410,6 @@
           "category": "C_1",
           "text": "united states of america",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "rural western canada",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "saskatchewan",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "canadian wheat board",
-          "count": 3
         }
       ],
       "by_category": {
@@ -3578,12 +3427,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 5,
-          "fp": 3,
-          "fn": 6,
-          "precision": 0.625,
-          "recall": 0.455,
-          "f1": 0.526
+          "tp": 8,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.727,
+          "f1": 0.842
         }
       }
     },
@@ -3699,7 +3548,22 @@
       "missed_references": [
         {
           "category": "C_3",
-          "text": "premier in ontario",
+          "text": "cmhc",
+          "count": 5
+        },
+        {
+          "category": "C_2",
+          "text": "bombardier",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "groupaction",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "premier of ontario",
           "count": 1
         },
         {
@@ -3709,23 +3573,13 @@
         },
         {
           "category": "C_3",
-          "text": "cmhc",
-          "count": 5
+          "text": "premier in ontario",
+          "count": 1
         },
         {
           "category": "C_1",
           "text": "canada",
           "count": 21
-        },
-        {
-          "category": "C_2",
-          "text": "groupaction",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "bombardier",
-          "count": 1
         },
         {
           "category": "C_1",
@@ -3738,19 +3592,14 @@
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "ccra",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "premier of ontario",
-          "count": 1
-        },
-        {
           "category": "C_2",
           "text": "federation of canadian municipalities",
           "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "ccra",
+          "count": 1
         }
       ],
       "by_category": {
@@ -3809,11 +3658,11 @@
     "2265886": {
       "status": "evaluated",
       "tp": 6,
-      "fp": 6,
+      "fp": 5,
       "fn": 3,
-      "precision": 0.5,
+      "precision": 0.545,
       "recall": 0.667,
-      "f1": 0.571,
+      "f1": 0.6,
       "matched_pairs": [
         {
           "category": "C_1",
@@ -3829,22 +3678,7 @@
       "extra_predictions": [
         {
           "category": "C_2",
-          "text": "francophonie",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "security council resolution 1706",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "un",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "african union",
+          "text": "government in khartoum",
           "count": 1
         },
         {
@@ -3854,7 +3688,17 @@
         },
         {
           "category": "C_2",
-          "text": "government in khartoum",
+          "text": "african union",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "francophonie",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "un",
           "count": 1
         }
       ],
@@ -3888,7 +3732,7 @@
         "C_2": {
           "status": "evaluated",
           "tp": 0,
-          "fp": 6,
+          "fp": 5,
           "fn": 0,
           "precision": 0.0,
           "recall": 0.0,
@@ -3983,13 +3827,13 @@
           "count": 3
         },
         {
-          "category": "C_2",
-          "text": "g-8",
+          "category": "C_1",
+          "text": "china",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "china",
+          "category": "C_2",
+          "text": "g-8",
           "count": 1
         }
       ],
@@ -4123,25 +3967,25 @@
       ],
       "extra_predictions": [
         {
-          "category": "C_1",
-          "text": "montana",
+          "category": "C_2",
+          "text": "u.s. supreme court",
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "u.s. supreme court",
+          "category": "C_1",
+          "text": "montana",
           "count": 1
         }
       ],
       "missed_references": [
         {
           "category": "C_3",
-          "text": "authorities in montana",
+          "text": "u.s. supreme court",
           "count": 1
         },
         {
           "category": "C_3",
-          "text": "u.s. supreme court",
+          "text": "authorities in montana",
           "count": 1
         }
       ],
@@ -4212,16 +4056,31 @@
     },
     "2338220": {
       "status": "evaluated",
-      "tp": 5,
-      "fp": 3,
-      "fn": 4,
-      "precision": 0.625,
-      "recall": 0.556,
-      "f1": 0.588,
+      "tp": 7,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.875,
+      "recall": 0.778,
+      "f1": 0.824,
       "matched_pairs": [
+        {
+          "category": "C_2",
+          "text": "saint john shipbuilding",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "welland canal",
+          "count": 1
+        },
         {
           "category": "C_1",
           "text": "alberta",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "atlantic provinces",
           "count": 1
         },
         {
@@ -4230,32 +4089,17 @@
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "saint john shipbuilding",
+          "category": "C_1",
+          "text": "maritimes",
           "count": 1
         },
         {
           "category": "C_1",
           "text": "newfoundland",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "welland canal",
-          "count": 1
         }
       ],
       "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "the atlantic provinces",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "the maritimes",
-          "count": 1
-        },
         {
           "category": "C_1",
           "text": "welland",
@@ -4264,11 +4108,6 @@
       ],
       "missed_references": [
         {
-          "category": "C_1",
-          "text": "maritimes",
-          "count": 1
-        },
-        {
           "category": "C_3",
           "text": "colleague from welland",
           "count": 1
@@ -4276,18 +4115,18 @@
         {
           "category": "C_1",
           "text": "atlantic provinces",
-          "count": 2
+          "count": 1
         }
       ],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 4,
-          "fp": 3,
-          "fn": 3,
-          "precision": 0.571,
-          "recall": 0.571,
-          "f1": 0.571
+          "tp": 6,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.857,
+          "recall": 0.857,
+          "f1": 0.857
         },
         "C_2": {
           "status": "evaluated",
@@ -4319,6 +4158,11 @@
       "f1": 1.0,
       "matched_pairs": [
         {
+          "category": "C_1",
+          "text": "canada",
+          "count": 2
+        },
+        {
           "category": "C_3",
           "text": "via rail",
           "count": 1
@@ -4327,11 +4171,6 @@
           "category": "C_3",
           "text": "canadian forces",
           "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 2
         }
       ],
       "extra_predictions": [],
@@ -4405,6 +4244,11 @@
       "f1": 1.0,
       "matched_pairs": [
         {
+          "category": "C_1",
+          "text": "canada",
+          "count": 1
+        },
+        {
           "category": "C_3",
           "text": "statistics canada",
           "count": 2
@@ -4412,11 +4256,6 @@
         {
           "category": "C_3",
           "text": "prime minister's office",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
           "count": 1
         }
       ],
@@ -4514,11 +4353,6 @@
       "f1": 0.737,
       "matched_pairs": [
         {
-          "category": "C_2",
-          "text": "canadian conference of the arts",
-          "count": 1
-        },
-        {
           "category": "C_1",
           "text": "quebec",
           "count": 1
@@ -4530,7 +4364,7 @@
         },
         {
           "category": "C_2",
-          "text": "union des artistes du québec",
+          "text": "canadian conference of the arts",
           "count": 1
         },
         {
@@ -4542,12 +4376,17 @@
           "category": "C_1",
           "text": "united states",
           "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "union des artistes du québec",
+          "count": 1
         }
       ],
       "extra_predictions": [
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_2",
+          "text": "world intellectual property organization",
           "count": 1
         },
         {
@@ -4556,20 +4395,20 @@
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "world intellectual property organization",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         }
       ],
       "missed_references": [
         {
           "category": "C_3",
-          "text": "canada council for the arts",
+          "text": "canadian government",
           "count": 1
         },
         {
           "category": "C_3",
-          "text": "canadian government",
+          "text": "canada council for the arts",
           "count": 1
         }
       ],
@@ -4614,12 +4453,12 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "china",
+          "text": "kyoto",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "kyoto",
+          "text": "china",
           "count": 1
         }
       ],
@@ -4711,13 +4550,13 @@
       "f1": 0.8,
       "matched_pairs": [
         {
-          "category": "C_3",
-          "text": "standing committee of veterans affairs",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_3",
+          "text": "standing committee of veterans affairs",
           "count": 1
         }
       ],
@@ -4814,11 +4653,11 @@
     "2575828": {
       "status": "evaluated",
       "tp": 1,
-      "fp": 2,
+      "fp": 1,
       "fn": 1,
-      "precision": 0.333,
+      "precision": 0.5,
       "recall": 0.5,
-      "f1": 0.4,
+      "f1": 0.5,
       "matched_pairs": [
         {
           "category": "C_1",
@@ -4830,11 +4669,6 @@
         {
           "category": "C_1",
           "text": "canadian armed forces",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "national defence",
           "count": 1
         }
       ],
@@ -4861,7 +4695,7 @@
         "C_3": {
           "status": "evaluated",
           "tp": 0,
-          "fp": 1,
+          "fp": 0,
           "fn": 1,
           "precision": 0.0,
           "recall": 0.0,
@@ -5011,12 +4845,27 @@
     "2663590": {
       "status": "evaluated",
       "tp": 31,
-      "fp": 3,
+      "fp": 2,
       "fn": 5,
-      "precision": 0.912,
+      "precision": 0.939,
       "recall": 0.861,
-      "f1": 0.886,
+      "f1": 0.899,
       "matched_pairs": [
+        {
+          "category": "C_2",
+          "text": "grenville castings",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "gm",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "oshawa",
+          "count": 1
+        },
         {
           "category": "C_1",
           "text": "canada",
@@ -5029,62 +4878,7 @@
         },
         {
           "category": "C_1",
-          "text": "perth",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "gm",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "oreo cookie plant",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "toronto",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "montreal",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "brampton",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "waterloo",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "campbell soup company",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "grenville castings",
-          "count": 1
-        },
-        {
-          "category": "C_1",
           "text": "united states",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "oshawa",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "dixie cup plant",
           "count": 1
         },
         {
@@ -5094,12 +4888,52 @@
         },
         {
           "category": "C_1",
-          "text": "yorkton—melville",
+          "text": "toronto",
           "count": 1
         },
         {
           "category": "C_1",
           "text": "peterborough",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "dixie cup plant",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "waterloo",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "yorkton—melville",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "montreal",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "campbell soup company",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "oreo cookie plant",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "brampton",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "perth",
           "count": 1
         },
         {
@@ -5110,18 +4944,13 @@
       ],
       "extra_predictions": [
         {
-          "category": "C_3",
-          "text": "parliamentary budget officer",
+          "category": "C_1",
+          "text": "united states",
           "count": 1
         },
         {
           "category": "C_2",
           "text": "proctor & gamble",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "united states",
           "count": 1
         }
       ],
@@ -5132,13 +4961,13 @@
           "count": 3
         },
         {
-          "category": "C_2",
-          "text": "proctor &amp; gamble",
+          "category": "C_1",
+          "text": "u.s.",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "u.s.",
+          "category": "C_2",
+          "text": "proctor &amp; gamble",
           "count": 1
         }
       ],
@@ -5162,13 +4991,7 @@
           "f1": 0.857
         },
         "C_3": {
-          "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "status": "no_references_either_side"
         }
       }
     },
@@ -5183,12 +5006,12 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "port colborne",
+          "text": "quebec",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "quebec",
+          "text": "port colborne",
           "count": 1
         },
         {
@@ -5348,11 +5171,11 @@
     "2708749": {
       "status": "evaluated",
       "tp": 1,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.5,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.667,
+      "f1": 1.0,
       "matched_pairs": [
         {
           "category": "C_3",
@@ -5360,13 +5183,7 @@
           "count": 1
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "parliament",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -5378,11 +5195,11 @@
         "C_3": {
           "status": "evaluated",
           "tp": 1,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.5,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.667
+          "f1": 1.0
         }
       }
     },
@@ -5500,20 +5317,25 @@
     "308313": {
       "status": "evaluated",
       "tp": 20,
-      "fp": 10,
+      "fp": 8,
       "fn": 29,
-      "precision": 0.667,
+      "precision": 0.714,
       "recall": 0.408,
-      "f1": 0.506,
+      "f1": 0.519,
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "united kingdom",
+          "text": "three rivers",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "halifax",
+          "text": "vancouver",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "quebec",
           "count": 1
         },
         {
@@ -5523,37 +5345,7 @@
         },
         {
           "category": "C_1",
-          "text": "new westminster",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "quebec",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "c.p.r.",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "prescott",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "montreal",
-          "count": 4
-        },
-        {
-          "category": "C_1",
-          "text": "prince rupert",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "department of transport",
+          "text": "sorel",
           "count": 1
         },
         {
@@ -5563,12 +5355,12 @@
         },
         {
           "category": "C_1",
-          "text": "kingston",
+          "text": "united kingdom",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "sorel",
+          "text": "prince rupert",
           "count": 1
         },
         {
@@ -5577,18 +5369,43 @@
           "count": 1
         },
         {
+          "category": "C_3",
+          "text": "department of transport",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "new westminster",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "prescott",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "kingston",
+          "count": 1
+        },
+        {
+          "category": "C_2",
+          "text": "c.p.r.",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "montreal",
+          "count": 4
+        },
+        {
           "category": "C_1",
           "text": "saint john",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "three rivers",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "vancouver",
+          "text": "halifax",
           "count": 1
         }
       ],
@@ -5600,22 +5417,12 @@
         },
         {
           "category": "C_3",
-          "text": "the transport controller",
-          "count": 2
-        },
-        {
-          "category": "C_3",
           "text": "department of transport act",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "the hon. member for prince albert",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "the government of canada",
+          "category": "C_2",
+          "text": "canadian wheat board",
           "count": 1
         },
         {
@@ -5629,41 +5436,26 @@
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "canadian wheat board",
+          "category": "C_3",
+          "text": "the hon. member for prince albert",
           "count": 1
         },
         {
           "category": "C_1",
           "text": "st. lawrence ports",
           "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "the government of canada",
+          "count": 1
         }
       ],
       "missed_references": [
         {
-          "category": "C_3",
-          "text": "supreme court of canada, government of canada",
-          "count": 1
-        },
-        {
           "category": "C_1",
-          "text": "canada",
-          "count": 5
-        },
-        {
-          "category": "C_1",
-          "text": "churchill",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "canadian wheat board",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "montreal",
-          "count": 4
+          "text": "st. lawrence",
+          "count": 8
         },
         {
           "category": "C_3",
@@ -5671,9 +5463,14 @@
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "department of transport",
+          "category": "C_1",
+          "text": "churchill",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 5
         },
         {
           "category": "C_1",
@@ -5686,19 +5483,34 @@
           "count": 2
         },
         {
+          "category": "C_1",
+          "text": "western canada",
+          "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "supreme court of canada, government of canada",
+          "count": 1
+        },
+        {
           "category": "C_3",
           "text": "hon. member for prince albert",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "st. lawrence",
-          "count": 8
+          "category": "C_3",
+          "text": "department of transport",
+          "count": 1
         },
         {
           "category": "C_1",
-          "text": "western canada",
-          "count": 2
+          "text": "montreal",
+          "count": 4
+        },
+        {
+          "category": "C_3",
+          "text": "canadian wheat board",
+          "count": 1
         }
       ],
       "by_category": {
@@ -5723,11 +5535,11 @@
         "C_3": {
           "status": "evaluated",
           "tp": 1,
-          "fp": 6,
+          "fp": 4,
           "fn": 5,
-          "precision": 0.143,
+          "precision": 0.2,
           "recall": 0.167,
-          "f1": 0.154
+          "f1": 0.182
         }
       }
     },
@@ -5769,8 +5581,8 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "quebec",
+          "category": "C_2",
+          "text": "hospice saint charles",
           "count": 1
         },
         {
@@ -5779,13 +5591,13 @@
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "hospice saint charles",
+          "category": "C_3",
+          "text": "department of public works",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "department of public works",
+          "category": "C_1",
+          "text": "quebec",
           "count": 1
         }
       ],
@@ -6070,12 +5882,12 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "paris",
+          "text": "canada",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "canada",
+          "text": "paris",
           "count": 1
         }
       ],
@@ -6113,33 +5925,26 @@
     },
     "401207": {
       "status": "evaluated",
-      "tp": 1,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.5,
-      "recall": 0.5,
-      "f1": 0.5,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "matched_pairs": [
         {
           "category": "C_1",
           "text": "ottawa",
           "count": 1
-        }
-      ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "department of national defence",
-          "count": 1
-        }
-      ],
-      "missed_references": [
+        },
         {
           "category": "C_3",
           "text": "department of national defense",
           "count": 1
         }
       ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "evaluated",
@@ -6155,12 +5960,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 1,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
@@ -6301,13 +6106,13 @@
       ],
       "extra_predictions": [
         {
-          "category": "C_3",
-          "text": "department of mines and technical surveys",
+          "category": "C_1",
+          "text": "ottawa, canada",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "ottawa, canada",
+          "category": "C_3",
+          "text": "department of mines and technical surveys",
           "count": 1
         },
         {
@@ -6318,13 +6123,13 @@
       ],
       "missed_references": [
         {
-          "category": "C_3",
-          "text": "department of mines and technical surveys, ottawa, canada",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
+          "category": "C_3",
+          "text": "department of mines and technical surveys, ottawa, canada",
           "count": 1
         },
         {
@@ -6359,12 +6164,12 @@
     },
     "457247": {
       "status": "evaluated",
-      "tp": 2,
-      "fp": 2,
-      "fn": 3,
-      "precision": 0.5,
-      "recall": 0.4,
-      "f1": 0.444,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.889,
       "matched_pairs": [
         {
           "category": "C_1",
@@ -6372,37 +6177,26 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "canada",
-          "count": 1
-        }
-      ],
-      "extra_predictions": [
-        {
           "category": "C_3",
-          "text": "the hon. members for laurier",
+          "text": "hon. members for laurier (mr. chevrier)",
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "kootenay west",
+          "category": "C_1",
+          "text": "canada",
           "count": 1
-        }
-      ],
-      "missed_references": [
+        },
         {
           "category": "C_3",
           "text": "kootenay west (mr. herridge)",
           "count": 1
-        },
+        }
+      ],
+      "extra_predictions": [],
+      "missed_references": [
         {
           "category": "C_1",
           "text": "canada",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "hon. members for laurier (mr. chevrier)",
           "count": 1
         }
       ],
@@ -6421,33 +6215,38 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
     "497692": {
       "status": "evaluated",
-      "tp": 8,
-      "fp": 4,
-      "fn": 13,
-      "precision": 0.667,
-      "recall": 0.381,
-      "f1": 0.485,
+      "tp": 10,
+      "fp": 2,
+      "fn": 11,
+      "precision": 0.833,
+      "recall": 0.476,
+      "f1": 0.606,
       "matched_pairs": [
         {
-          "category": "C_3",
-          "text": "bank of canada",
+          "category": "C_2",
+          "text": "school of higher commercial studies, montreal",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "bretton woods",
           "count": 1
         },
         {
           "category": "C_1",
           "text": "canada",
-          "count": 3
+          "count": 4
         },
         {
           "category": "C_2",
@@ -6460,8 +6259,8 @@
           "count": 2
         },
         {
-          "category": "C_1",
-          "text": "bretton woods",
+          "category": "C_3",
+          "text": "bank of canada",
           "count": 1
         }
       ],
@@ -6472,18 +6271,8 @@
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "the school of higher commercial studies in montreal",
-          "count": 1
-        },
-        {
           "category": "C_3",
           "text": "the late hon. gerry mcgeer, of vancouver",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canadians",
           "count": 1
         }
       ],
@@ -6491,26 +6280,6 @@
         {
           "category": "C_2",
           "text": "school of higher commercial studies, montreal",
-          "count": 2
-        },
-        {
-          "category": "C_3",
-          "text": "hon. of vancouver",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "bank of canada",
-          "count": 3
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 3
-        },
-        {
-          "category": "C_3",
-          "text": "member for peace river",
           "count": 1
         },
         {
@@ -6520,28 +6289,48 @@
         },
         {
           "category": "C_1",
+          "text": "canada",
+          "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "hon. of vancouver",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "member for peace river",
+          "count": 1
+        },
+        {
+          "category": "C_1",
           "text": "united states of america",
           "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "bank of canada",
+          "count": 3
         }
       ],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 6,
-          "fp": 2,
-          "fn": 5,
-          "precision": 0.75,
-          "recall": 0.545,
-          "f1": 0.632
+          "tp": 7,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.875,
+          "recall": 0.636,
+          "f1": 0.737
         },
         "C_2": {
           "status": "evaluated",
-          "tp": 1,
-          "fp": 1,
-          "fn": 3,
-          "precision": 0.5,
-          "recall": 0.25,
-          "f1": 0.333
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.667
         },
         "C_3": {
           "status": "evaluated",
@@ -6693,13 +6482,13 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "ireland",
-          "count": 1
+          "text": "cyprus",
+          "count": 3
         },
         {
           "category": "C_1",
-          "text": "cyprus",
-          "count": 3
+          "text": "island of cyprus",
+          "count": 1
         },
         {
           "category": "C_1",
@@ -6708,21 +6497,31 @@
         },
         {
           "category": "C_1",
-          "text": "sweden",
-          "count": 1
-        },
-        {
-          "category": "C_1",
           "text": "canada",
           "count": 2
         },
         {
           "category": "C_1",
-          "text": "island of cyprus",
+          "text": "ireland",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "sweden",
           "count": 1
         }
       ],
       "extra_predictions": [
+        {
+          "category": "C_1",
+          "text": "cyprus",
+          "count": 3
+        },
+        {
+          "category": "C_2",
+          "text": "united nations",
+          "count": 4
+        },
         {
           "category": "C_1",
           "text": "turkey",
@@ -6730,18 +6529,8 @@
         },
         {
           "category": "C_1",
-          "text": "cyprus",
-          "count": 3
-        },
-        {
-          "category": "C_1",
           "text": "canada",
           "count": 2
-        },
-        {
-          "category": "C_2",
-          "text": "united nations",
-          "count": 4
         }
       ],
       "missed_references": [
@@ -6751,14 +6540,14 @@
           "count": 1
         },
         {
-          "category": "C_3",
-          "text": "canadian government",
-          "count": 1
-        },
-        {
           "category": "C_1",
           "text": ",",
           "count": 10
+        },
+        {
+          "category": "C_3",
+          "text": "canadian government",
+          "count": 1
         },
         {
           "category": "C_3",
@@ -6821,33 +6610,26 @@
     },
     "583424": {
       "status": "evaluated",
-      "tp": 1,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.5,
-      "recall": 0.5,
-      "f1": 0.5,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "matched_pairs": [
         {
           "category": "C_3",
           "text": "house of commons",
           "count": 1
-        }
-      ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "r.c.m.p.",
-          "count": 1
-        }
-      ],
-      "missed_references": [
+        },
         {
           "category": "C_3",
           "text": "r.c.m.p",
           "count": 1
         }
       ],
+      "extra_predictions": [],
+      "missed_references": [],
       "by_category": {
         "C_1": {
           "status": "no_references_either_side"
@@ -6857,12 +6639,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 1,
-          "fp": 1,
-          "fn": 1,
-          "precision": 0.5,
-          "recall": 0.5,
-          "f1": 0.5
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
@@ -7083,31 +6865,17 @@
     },
     "706727": {
       "status": "evaluated",
-      "tp": 4,
-      "fp": 2,
-      "fn": 2,
-      "precision": 0.667,
-      "recall": 0.667,
-      "f1": 0.667,
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.833,
+      "recall": 0.833,
+      "f1": 0.833,
       "matched_pairs": [
         {
           "category": "C_1",
           "text": "canada",
           "count": 4
-        }
-      ],
-      "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "united states of america",
-          "count": 2
-        }
-      ],
-      "missed_references": [
-        {
-          "category": "C_1",
-          "text": "u.s.",
-          "count": 1
         },
         {
           "category": "C_1",
@@ -7115,15 +6883,29 @@
           "count": 1
         }
       ],
+      "extra_predictions": [
+        {
+          "category": "C_1",
+          "text": "united states of america",
+          "count": 1
+        }
+      ],
+      "missed_references": [
+        {
+          "category": "C_1",
+          "text": "u.s.",
+          "count": 1
+        }
+      ],
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 4,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.667,
-          "recall": 0.667,
-          "f1": 0.667
+          "tp": 5,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.833,
+          "recall": 0.833,
+          "f1": 0.833
         },
         "C_2": {
           "status": "no_references_either_side"
@@ -7135,39 +6917,39 @@
     },
     "738881": {
       "status": "evaluated",
-      "tp": 3,
-      "fp": 5,
-      "fn": 6,
-      "precision": 0.375,
-      "recall": 0.333,
-      "f1": 0.353,
+      "tp": 5,
+      "fp": 3,
+      "fn": 4,
+      "precision": 0.625,
+      "recall": 0.556,
+      "f1": 0.588,
       "matched_pairs": [
-        {
-          "category": "C_1",
-          "text": "france",
-          "count": 2
-        },
         {
           "category": "C_1",
           "text": "ac-quitaine",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "united states of america",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "rainbow lake",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "france",
+          "count": 2
         }
       ],
       "extra_predictions": [
         {
-          "category": "C_1",
-          "text": "rainbow lake area",
-          "count": 1
-        },
-        {
           "category": "C_3",
           "text": "hon. member for acadia",
           "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "united states",
-          "count": 1
         },
         {
           "category": "C_3",
@@ -7182,16 +6964,6 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "rainbow lake",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "united states of america",
-          "count": 1
-        },
-        {
           "category": "C_3",
           "text": "hon. member of acadia",
           "count": 3
@@ -7200,12 +6972,12 @@
       "by_category": {
         "C_1": {
           "status": "evaluated",
-          "tp": 3,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.6,
-          "recall": 0.6,
-          "f1": 0.6
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         "C_2": {
           "status": "evaluated",
@@ -7238,17 +7010,7 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "clyde river",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "canada",
-          "count": 4
-        },
-        {
-          "category": "C_1",
-          "text": "churchill",
+          "text": "pond inlet",
           "count": 1
         },
         {
@@ -7258,62 +7020,12 @@
         },
         {
           "category": "C_1",
-          "text": "northwest territories",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "frobisher bay",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "hon. member for comox-alberni",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "pond inlet",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "fort macpherson",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "arctic",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "united states",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "apex hill",
-          "count": 1
-        },
-        {
-          "category": "C_1",
           "text": "victoria island",
           "count": 1
         },
         {
           "category": "C_1",
-          "text": "hay river",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "cambridge bay",
-          "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "newfoundland",
+          "text": "pine point",
           "count": 1
         },
         {
@@ -7323,16 +7035,71 @@
         },
         {
           "category": "C_1",
-          "text": "pine point",
+          "text": "fort macpherson",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "hay river",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "hon. member for comox-alberni",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "churchill",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 4
+        },
+        {
+          "category": "C_1",
+          "text": "frobisher bay",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "united states",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "clyde river",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "newfoundland",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "cambridge bay",
+          "count": 2
+        },
+        {
+          "category": "C_1",
+          "text": "arctic",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "apex hill",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "northwest territories",
           "count": 1
         }
       ],
       "extra_predictions": [
-        {
-          "category": "C_1",
-          "text": "baffin island",
-          "count": 1
-        },
         {
           "category": "C_1",
           "text": "49th parallel",
@@ -7345,6 +7112,11 @@
         },
         {
           "category": "C_1",
+          "text": "baffin island",
+          "count": 1
+        },
+        {
+          "category": "C_1",
           "text": "arctic",
           "count": 1
         }
@@ -7352,57 +7124,7 @@
       "missed_references": [
         {
           "category": "C_1",
-          "text": "canada",
-          "count": 4
-        },
-        {
-          "category": "C_1",
           "text": "north america",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "churchill",
-          "count": 3
-        },
-        {
-          "category": "C_3",
-          "text": "the council at frobisher bay",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "department of indian affairs and northern development",
-          "count": 3
-        },
-        {
-          "category": "C_3",
-          "text": "company of young canadians",
-          "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "northeast coast of baffin island",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "fort macpherson",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "department of transport",
-          "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "cambridge bay",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "baffin island area",
           "count": 1
         },
         {
@@ -7412,8 +7134,58 @@
         },
         {
           "category": "C_1",
+          "text": "fort macpherson",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "churchill",
+          "count": 3
+        },
+        {
+          "category": "C_1",
+          "text": "northeast coast of baffin island",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "canada",
+          "count": 4
+        },
+        {
+          "category": "C_1",
+          "text": "baffin island area",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "company of young canadians",
+          "count": 2
+        },
+        {
+          "category": "C_1",
+          "text": "cambridge bay",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "the council at frobisher bay",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "department of transport",
+          "count": 2
+        },
+        {
+          "category": "C_1",
           "text": "eastern arctic",
           "count": 2
+        },
+        {
+          "category": "C_3",
+          "text": "department of indian affairs and northern development",
+          "count": 3
         }
       ],
       "by_category": {
@@ -7721,13 +7493,13 @@
       "matched_pairs": [
         {
           "category": "C_1",
-          "text": "atlantic canada",
-          "count": 2
+          "text": "newfoundland",
+          "count": 1
         },
         {
           "category": "C_1",
-          "text": "newfoundland",
-          "count": 1
+          "text": "atlantic canada",
+          "count": 2
         }
       ],
       "extra_predictions": [],
@@ -7761,8 +7533,28 @@
       "matched_pairs": [
         {
           "category": "C_1",
+          "text": "russia",
+          "count": 1
+        },
+        {
+          "category": "C_1",
           "text": "lisbon",
           "count": 4
+        },
+        {
+          "category": "C_2",
+          "text": "london times",
+          "count": 2
+        },
+        {
+          "category": "C_1",
+          "text": "western europe",
+          "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "europe",
+          "count": 1
         },
         {
           "category": "C_1",
@@ -7773,30 +7565,20 @@
           "category": "C_2",
           "text": "nato",
           "count": 6
-        },
-        {
-          "category": "C_1",
-          "text": "europe",
-          "count": 1
-        },
-        {
-          "category": "C_2",
-          "text": "london times",
-          "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "russia",
-          "count": 1
-        },
-        {
-          "category": "C_1",
-          "text": "western europe",
-          "count": 1
         }
       ],
       "extra_predictions": [],
       "missed_references": [
+        {
+          "category": "C_2",
+          "text": "london times",
+          "count": 1
+        },
+        {
+          "category": "C_3",
+          "text": "canadian government",
+          "count": 1
+        },
         {
           "category": "C_1",
           "text": "canada",
@@ -7808,23 +7590,13 @@
           "count": 1
         },
         {
-          "category": "C_1",
-          "text": "soviet russia",
-          "count": 1
-        },
-        {
           "category": "C_2",
           "text": "nato",
           "count": 1
         },
         {
-          "category": "C_2",
-          "text": "london times",
-          "count": 1
-        },
-        {
-          "category": "C_3",
-          "text": "canadian government",
+          "category": "C_1",
+          "text": "soviet russia",
           "count": 1
         }
       ],
@@ -7970,19 +7742,20 @@
     },
     "932501": {
       "status": "evaluated",
-      "tp": 0,
-      "fp": 2,
-      "fn": 2,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "matched_pairs": [],
-      "extra_predictions": [
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "matched_pairs": [
         {
           "category": "C_3",
-          "text": "hon. member for regina east",
+          "text": "hon. member for regina east (mr. burton)",
           "count": 1
-        },
+        }
+      ],
+      "extra_predictions": [
         {
           "category": "C_2",
           "text": "canadian wheat board",
@@ -7990,11 +7763,6 @@
         }
       ],
       "missed_references": [
-        {
-          "category": "C_3",
-          "text": "hon. member for regina east (mr. burton)",
-          "count": 1
-        },
         {
           "category": "C_3",
           "text": "canadian wheat board",
@@ -8016,12 +7784,12 @@
         },
         "C_3": {
           "status": "evaluated",
-          "tp": 0,
-          "fp": 1,
-          "fn": 2,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.667
         }
       }
     },
@@ -8138,16 +7906,26 @@
     "999999": {
       "status": "evaluated",
       "tp": 7,
-      "fp": 1,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.875,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.933,
+      "f1": 1.0,
       "matched_pairs": [
+        {
+          "category": "C_3",
+          "text": "new south wales representative",
+          "count": 1
+        },
         {
           "category": "C_3",
           "text": "sydney's people party",
           "count": 1
+        },
+        {
+          "category": "C_1",
+          "text": "parramatta",
+          "count": 2
         },
         {
           "category": "C_1",
@@ -8158,25 +7936,9 @@
           "category": "C_2",
           "text": "royal north shore hospital",
           "count": 2
-        },
-        {
-          "category": "C_1",
-          "text": "parramatta",
-          "count": 2
-        },
-        {
-          "category": "C_3",
-          "text": "new south wales representative",
-          "count": 1
         }
       ],
-      "extra_predictions": [
-        {
-          "category": "C_3",
-          "text": "parliament",
-          "count": 1
-        }
-      ],
+      "extra_predictions": [],
       "missed_references": [],
       "by_category": {
         "C_1": {
@@ -8200,11 +7962,11 @@
         "C_3": {
           "status": "evaluated",
           "tp": 2,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.667,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.8
+          "f1": 1.0
         }
       }
     }

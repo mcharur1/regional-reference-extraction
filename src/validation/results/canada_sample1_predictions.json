@@ -1,0 +1,822 @@
+{
+  "999999": [
+    {
+      "reference_id": 1,
+      "extracted_text": "New South Wales representative for Sydney's People Party",
+      "location": 3,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "New South Wales",
+      "location": 3,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Sydney",
+      "location": 24,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Parramatta",
+      "location": 26,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Royal North Shore Hospital",
+      "location": 31,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Parramatta",
+      "location": 35,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "Royal North Shore Hospital",
+      "location": 45,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 8,
+      "extracted_text": "Parliament",
+      "location": 64,
+      "category": "C_3"
+    }
+  ],
+  "2054113": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 3,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Ontario",
+      "location": 33,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Ontario",
+      "location": 58,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Burlington",
+      "location": 73,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Canada",
+      "location": 138,
+      "category": "C_1"
+    }
+  ],
+  "134059": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Ireland",
+      "location": 15,
+      "category": "C_1"
+    }
+  ],
+  "1697392": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Russell County Milk Committee",
+      "location": 5,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Premier of Ontario",
+      "location": 15,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Russell County Milk Committee",
+      "location": 27,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "United States of America",
+      "location": 81,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "United States of America",
+      "location": 103,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Government in Ottawa",
+      "location": 186,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "Liberal Government of Ontario",
+      "location": 201,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 8,
+      "extracted_text": "Liberal Party in Ottawa",
+      "location": 211,
+      "category": "C_3"
+    }
+  ],
+  "1881467": [],
+  "497692": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Bank of Canada",
+      "location": 17,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "school of higher commercial studies in Montreal",
+      "location": 56,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Canada",
+      "location": 63,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "United States",
+      "location": 78,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Canada",
+      "location": 123,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "United States",
+      "location": 683,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "Bretton Woods",
+      "location": 674,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 8,
+      "extracted_text": "member for Peace River",
+      "location": 662,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 9,
+      "extracted_text": "Hon. Gerry McGeer, of Vancouver",
+      "location": 379,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 10,
+      "extracted_text": "Toronto daily Star",
+      "location": 392,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 11,
+      "extracted_text": "Bank of Canada",
+      "location": 467,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 12,
+      "extracted_text": "International Monetary Fund",
+      "location": 597,
+      "category": "C_2"
+    }
+  ],
+  "402860": [],
+  "583424": [
+    {
+      "reference_id": 1,
+      "extracted_text": "R.C.M.P.",
+      "location": 24,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "House of Commons",
+      "location": 35,
+      "category": "C_3"
+    }
+  ],
+  "1231782": [],
+  "883283": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Atlantic Canada",
+      "location": 48,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Atlantic Canada",
+      "location": 67,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Newfoundland",
+      "location": 80,
+      "category": "C_1"
+    }
+  ],
+  "944674": [],
+  "402315": [],
+  "1498030": [],
+  "401207": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Ottawa",
+      "location": 15,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Department of National Defence",
+      "location": 18,
+      "category": "C_3"
+    }
+  ],
+  "1717493": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 243,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Hon. Member for St. John's West",
+      "location": 302,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Canada",
+      "location": 336,
+      "category": "C_1"
+    }
+  ],
+  "2575828": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canadian Armed Forces",
+      "location": 9,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Base Gagetown",
+      "location": 28,
+      "category": "C_1"
+    }
+  ],
+  "2270147": [],
+  "268361": [],
+  "738881": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Rainbow Lake area",
+      "location": 55,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "the transportation committee",
+      "location": 92,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "the hon. member for Acadia",
+      "location": 190,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "United States",
+      "location": 214,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Ac-quitaine",
+      "location": 220,
+      "category": "C_1"
+    }
+  ],
+  "815828": [],
+  "2227141": [],
+  "1732782": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 69,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "the Hon. Member for London East",
+      "location": 86,
+      "category": "C_3"
+    }
+  ],
+  "2567229": [],
+  "917547": [
+    {
+      "reference_id": 1,
+      "extracted_text": "The hon. member for Matane",
+      "location": 23,
+      "category": "C_3"
+    }
+  ],
+  "990326": [],
+  "1954157": [],
+  "1404774": [],
+  "2656549": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Cariboo—Prince George",
+      "location": 81,
+      "category": "C_1"
+    }
+  ],
+  "208910": [],
+  "268279": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Naples",
+      "location": 30,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "United Nations",
+      "location": 36,
+      "category": "C_2"
+    }
+  ],
+  "1594697": [],
+  "1438827": [],
+  "2151480": [],
+  "1612780": [
+    {
+      "reference_id": 1,
+      "extracted_text": "National Health and Welfare",
+      "location": 11,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "National Union of Provincial Government Employees",
+      "location": 20,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Canadian Medical Association",
+      "location": 27,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Canadian Hospital Association",
+      "location": 33,
+      "category": "C_2"
+    }
+  ],
+  "2324404": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Standing Committee on Citizenship and Immigration",
+      "location": 40,
+      "category": "C_3"
+    }
+  ],
+  "783009": [],
+  "1980255": [
+    {
+      "reference_id": 1,
+      "extracted_text": "member for Medicine Hat",
+      "location": 93,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Canadian Bankers Association",
+      "location": 148,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Vancouver",
+      "location": 152,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Government of Canada",
+      "location": 156,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "United States",
+      "location": 658,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Ontario",
+      "location": 1679,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "member for York North",
+      "location": 993,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 8,
+      "extracted_text": "Canada",
+      "location": 667,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 9,
+      "extracted_text": "Canada",
+      "location": 1577,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 10,
+      "extracted_text": "Canada",
+      "location": 1774,
+      "category": "C_1"
+    }
+  ],
+  "2342298": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 3,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Canada",
+      "location": 42,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "VIA Rail",
+      "location": 55,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Canadian Forces",
+      "location": 60,
+      "category": "C_3"
+    }
+  ],
+  "1855992": [],
+  "407621": [],
+  "1506314": [],
+  "1355955": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Atlantic Canadians",
+      "location": 10,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Atlantic Canada",
+      "location": 36,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Atlantic Canadians",
+      "location": 49,
+      "category": "C_1"
+    }
+  ],
+  "517173": [],
+  "638132": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 34,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Canada",
+      "location": 58,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Canada",
+      "location": 76,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Canada",
+      "location": 108,
+      "category": "C_1"
+    }
+  ],
+  "2299046": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Bloc Québécois",
+      "location": 85,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Bloc Québécois",
+      "location": 117,
+      "category": "C_3"
+    }
+  ],
+  "1405071": [],
+  "747734": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Air Canada",
+      "location": 15,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Montreal",
+      "location": 18,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Halifax",
+      "location": 20,
+      "category": "C_1"
+    }
+  ],
+  "2715825": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 3,
+      "category": "C_1"
+    }
+  ],
+  "933658": [
+    {
+      "reference_id": 1,
+      "extracted_text": "the hon. member for Compton",
+      "location": 11,
+      "category": "C_3"
+    }
+  ],
+  "1849319": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 22,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Quebec",
+      "location": 55,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Quebec",
+      "location": 98,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Quebec farmers union",
+      "location": 109,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "United States of America",
+      "location": 242,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Canada",
+      "location": 331,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "Quebec",
+      "location": 343,
+      "category": "C_1"
+    }
+  ],
+  "1465005": [],
+  "2549622": [
+    {
+      "reference_id": 1,
+      "extracted_text": "the Minister of Veterans Affairs",
+      "location": 27,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Canada",
+      "location": 40,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Standing Committee of Veterans Affairs",
+      "location": 67,
+      "category": "C_3"
+    }
+  ],
+  "407709": [],
+  "339729": [],
+  "1556277": [
+    {
+      "reference_id": 1,
+      "extracted_text": "CTC",
+      "location": 49,
+      "category": "C_3"
+    }
+  ],
+  "1351234": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Ontario",
+      "location": 22,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Grey-Simcoe",
+      "location": 27,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "member for Simcoe North",
+      "location": 50,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "government of Ontario",
+      "location": 68,
+      "category": "C_2"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Ontario",
+      "location": 70,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Ontario",
+      "location": 89,
+      "category": "C_1"
+    }
+  ],
+  "690086": [],
+  "1197019": [
+    {
+      "reference_id": 1,
+      "extracted_text": "CIDA",
+      "location": 27,
+      "category": "C_3"
+    }
+  ],
+  "2626621": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Mauricie",
+      "location": 57,
+      "category": "C_1"
+    }
+  ],
+  "1675422": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Canada",
+      "location": 79,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Federal Government",
+      "location": 260,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "Montreal-Sainte-Marie",
+      "location": 305,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Canada",
+      "location": 316,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Canada",
+      "location": 495,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 6,
+      "extracted_text": "Canada",
+      "location": 513,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 7,
+      "extracted_text": "Canada",
+      "location": 576,
+      "category": "C_1"
+    }
+  ],
+  "452324": [
+    {
+      "reference_id": 1,
+      "extracted_text": "Department of Mines and Technical Surveys",
+      "location": 125,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 2,
+      "extracted_text": "Post Office",
+      "location": 238,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 3,
+      "extracted_text": "air transport board",
+      "location": 177,
+      "category": "C_3"
+    },
+    {
+      "reference_id": 4,
+      "extracted_text": "Canada",
+      "location": 232,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 5,
+      "extracted_text": "Canada",
+      "location": 286,
+      "category": "C_1"
+    }
+  ]
+}

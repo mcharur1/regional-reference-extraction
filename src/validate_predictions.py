@@ -1,11 +1,12 @@
 import json
 from pathlib import Path
+import test_prompt
 
 # Script directory where the files live
 TEMP_FOLDER = Path(__file__).resolve().parent / "validation" / "results"
 
-pred_path = TEMP_FOLDER / "canada_sample1_predictions.json"
-gold_path = TEMP_FOLDER / "canada_sample1_gold.json"
+pred_path = TEMP_FOLDER / f"{test_prompt.COUNTRY_KEY}_sample{test_prompt.SAMPLE_KEY}_predictions.json"
+gold_path = TEMP_FOLDER / f"{test_prompt.COUNTRY_KEY}_sample{test_prompt.SAMPLE_KEY}_gold.json"
 
 with open(pred_path, "r", encoding="utf-8") as f:
     preds = json.load(f)
