@@ -23,8 +23,8 @@ from common.dropbox_utilities import download_file
 # CONFIG -- change these two lines to switch country/sample
 # ---------------------------------------------------------------------------
 
-COUNTRY_KEY = "canada"      # "canada" | "mexico" | "spain"
-SAMPLE_KEY = 182      # "sample1" | "sample2" | "sample3"
+COUNTRY_KEY = "canada"      # "canada" | "mexico" | "spain" | "switzerland" | "portugal" | "usa.txt" | "Turkey" | "australia"
+SAMPLE_KEY = 180      # int
 
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
@@ -85,22 +85,29 @@ def run_speeches(speeches, verbose=True):
     prompt = api_client.load_prompt(COUNTRY_KEY)
 
     all_results = {}
+    total_calls = 0
+
     for idx, (speech_id, text) in enumerate(speeches, 1):
         if verbose:
             print(f"\n[{idx}/{len(speeches)}] Speech ID: {speech_id}")
 
-        raw, usage = api_client.call_model(prompt, [(speech_id, text)])
-        results = api_client.parse_response(raw)
-        refs = results[0].get("references", []) if results else []
+        refs, call_count, usage_list = api_client.process_speech(prompt, speech_id, text, verbose=verbose)
         all_results[str(speech_id)] = refs
+        total_calls += call_count
 
         if verbose:
-            print(f"  tokens: input={usage.get('input_tokens', 0)} "
-                  f"cached={usage.get('cached_tokens', 0)} output={usage.get('output_tokens', 0)}")
+            total_input = sum(u.get('input_tokens', 0) for u in usage_list)
+            total_cached = sum(u.get('cached_tokens', 0) for u in usage_list)
+            total_output = sum(u.get('output_tokens', 0) for u in usage_list)
+            print(f"  {call_count} call(s) | tokens: input={total_input} "
+                  f"cached={total_cached} output={total_output}")
             for r in refs:
                 print(f"  [{r.get('category')}] {r.get('extracted_text')} (word {r.get('location')})")
             if not refs:
                 print("  (no references extracted)")
+
+    if verbose:
+        print(f"\nTotal API calls for {len(speeches)} speeches: {total_calls}")
 
     return all_results
 
@@ -167,7 +174,8 @@ def save_score_report(preds, golds):
 if __name__ == "__main__":
     start_time = time.perf_counter()
     # TARGET_IDS: None = all speeches, int = one, list = several
-    TARGET_IDS = [999999,134059,1697392,497692,583424,401207,1717493,2575828,738881,1732782,917547,268279,1612780,1980255,1355955,638132,933658,1849319,2549622,1351234,1197019,1675422,452324,1649285,2338220,2418656,1934234,510370,1031886,2163385,1943746,740230,308313,1157846,1688400,353825,1004583,54388,2739374,2265886,662984,2313204,2708749,706727,2319229,932501,180892,1646556,1811312,1362214,1380018,1747263,1392059,2015138,1335695,457247,2679858,2663590,112533,1852790,1528078,559111,392502,2135422,89062,2178430,2297942,362261,103192]
+    #TARGET_IDS = [1980255, 2663590, 740230, 308313, 89062,2418656]
+    TARGET_IDS = [2054113,134059,1697392,497692,583424,883283,401207,1717493,2575828,738881,1732782,917547,2656549,268279,1612780,2324404,1980255,2342298,1355955,638132,2299046,747734,2715825,933658,1849319,2549622,1556277,1351234,1197019,2626621,1675422,452324,1649285,2338220,2418656,1934234,510370,928300,2163385,1943746,740230,308313,1157846,1425444,1657285,353825,1004583,54388,2739374,2265886,662984,2313204,2572822,2708749,706727,2644195,2422919,1771518,2319229,932501,180892,1646556,163126,1811312,1362214,1198772,1380018,1747263,1392059,251488,1713345,798138,2015138,1335695,457247,2679858,2663590,112533,2136338,2404249,2681578,336011,2384308,1852790,2375993,1528078,1115297,559111,360915,2267002,392502,2135422,89062,2178430,2297942,362261,1428905]
     #TARGET_IDS = None
 
     clean_previous_outputs()

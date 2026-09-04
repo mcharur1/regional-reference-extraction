@@ -53,7 +53,10 @@ def reparse_gold():
 
 if __name__ == "__main__":
     preds = load_predictions()
-    gold = reparse_gold()
+    #gold = reparse_gold()
+    gold_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
+    with open(gold_path, "r", encoding="utf-8") as f:
+        gold = json.load(f)
 
     report = scoring.score_all(preds, gold)
 

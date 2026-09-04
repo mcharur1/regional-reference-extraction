@@ -1,53 +1,9 @@
 {
-  "999999": [
-    {
-      "reference_id": 1,
-      "extracted_text": "Sydney",
-      "location": 8,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 2,
-      "extracted_text": "Parramatta",
-      "location": 26,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 3,
-      "extracted_text": "Parramatta",
-      "location": 35,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 4,
-      "extracted_text": "Royal North Shore Hospital",
-      "location": 31,
-      "category": "C_2"
-    },
-    {
-      "reference_id": 5,
-      "extracted_text": "Royal North Shore Hospital",
-      "location": 45,
-      "category": "C_2"
-    },
-    {
-      "reference_id": 6,
-      "extracted_text": "New South Wales representative",
-      "location": 3,
-      "category": "C_3"
-    },
-    {
-      "reference_id": 7,
-      "extracted_text": "Sydney's People Party",
-      "location": 8,
-      "category": "C_3"
-    }
-  ],
   "2054113": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 3,
       "category": "C_1"
     },
     {
@@ -70,8 +26,8 @@
     },
     {
       "reference_id": 5,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 138,
       "category": "C_1"
     }
   ],
@@ -86,14 +42,14 @@
   "1697392": [
     {
       "reference_id": 1,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "American",
+      "location": 81,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "the States",
+      "location": 102,
       "category": "C_1"
     },
     {
@@ -110,7 +66,7 @@
     },
     {
       "reference_id": 5,
-      "extracted_text": "Russel County Milk Committee",
+      "extracted_text": "Russell County Milk Committee",
       "location": -1,
       "category": "C_2"
     },
@@ -136,7 +92,7 @@
       "reference_id": 9,
       "extracted_text": "Liberal Government of Ontario",
       "location": 201,
-      "category": "C_3"
+      "category": "C_2"
     },
     {
       "reference_id": 10,
@@ -145,7 +101,6 @@
       "category": "C_3"
     }
   ],
-  "1881467": [],
   "497692": [
     {
       "reference_id": 1,
@@ -155,56 +110,56 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "Americans",
+      "location": 109,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "United States",
+      "location": 112,
       "category": "C_1"
     },
     {
       "reference_id": 4,
       "extracted_text": "Canada",
-      "location": 97,
+      "location": 122,
       "category": "C_1"
     },
     {
       "reference_id": 5,
       "extracted_text": "Canada",
-      "location": 122,
+      "location": 157,
       "category": "C_1"
     },
     {
       "reference_id": 6,
       "extracted_text": "Canada",
-      "location": 157,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 7,
-      "extracted_text": "Canada",
       "location": 297,
       "category": "C_1"
     },
     {
+      "reference_id": 7,
+      "extracted_text": "Canadians",
+      "location": 570,
+      "category": "C_1"
+    },
+    {
       "reference_id": 8,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "United States",
+      "location": 718,
       "category": "C_1"
     },
     {
       "reference_id": 9,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "American",
+      "location": 765,
       "category": "C_1"
     },
     {
       "reference_id": 10,
-      "extracted_text": "Canada",
-      "location": 383,
+      "extracted_text": "Canadians",
+      "location": 853,
       "category": "C_1"
     },
     {
@@ -221,9 +176,9 @@
     },
     {
       "reference_id": 13,
-      "extracted_text": "School of higher commercial studies, Montreal",
+      "extracted_text": "Montreal",
       "location": -1,
-      "category": "C_2"
+      "category": "C_1"
     },
     {
       "reference_id": 14,
@@ -233,7 +188,7 @@
     },
     {
       "reference_id": 15,
-      "extracted_text": "International Monetary Funds",
+      "extracted_text": "International Monetary Fund",
       "location": -1,
       "category": "C_2"
     },
@@ -257,7 +212,7 @@
     },
     {
       "reference_id": 19,
-      "extracted_text": "the late hon. gerry mcgeer, of vancouver",
+      "extracted_text": "hon. gerry mcgeer, of vancouver",
       "location": -1,
       "category": "C_3"
     },
@@ -274,11 +229,10 @@
       "category": "C_3"
     }
   ],
-  "402860": [],
   "583424": [
     {
       "reference_id": 1,
-      "extracted_text": "R.C.M.P",
+      "extracted_text": "R.C.M.P.",
       "location": 24,
       "category": "C_3"
     },
@@ -289,7 +243,6 @@
       "category": "C_3"
     }
   ],
-  "1231782": [],
   "883283": [
     {
       "reference_id": 1,
@@ -310,9 +263,6 @@
       "category": "C_1"
     }
   ],
-  "944674": [],
-  "402315": [],
-  "1498030": [],
   "401207": [
     {
       "reference_id": 1,
@@ -322,7 +272,7 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Department of National Defense",
+      "extracted_text": "Department of National Defence",
       "location": -1,
       "category": "C_3"
     }
@@ -330,8 +280,8 @@
   "1717493": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 336,
+      "extracted_text": "Canadian",
+      "location": 243,
       "category": "C_1"
     },
     {
@@ -342,8 +292,8 @@
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 336,
+      "extracted_text": "Canadian",
+      "location": 382,
       "category": "C_1"
     },
     {
@@ -367,8 +317,6 @@
       "category": "C_3"
     }
   ],
-  "2270147": [],
-  "268361": [],
   "738881": [
     {
       "reference_id": 1,
@@ -378,19 +326,19 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "France",
-      "location": -1,
+      "extracted_text": "French",
+      "location": 128,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "United States",
+      "location": 214,
       "category": "C_1"
     },
     {
       "reference_id": 4,
-      "extracted_text": "France",
+      "extracted_text": "French",
       "location": -1,
       "category": "C_1"
     },
@@ -402,9 +350,9 @@
     },
     {
       "reference_id": 6,
-      "extracted_text": "the transportation committee",
+      "extracted_text": "transportation committee",
       "location": 91,
-      "category": "C_2"
+      "category": "C_3"
     },
     {
       "reference_id": 7,
@@ -425,8 +373,6 @@
       "category": "C_3"
     }
   ],
-  "815828": [],
-  "2227141": [],
   "1732782": [
     {
       "reference_id": 1,
@@ -441,7 +387,6 @@
       "category": "C_3"
     }
   ],
-  "2567229": [],
   "917547": [
     {
       "reference_id": 1,
@@ -450,9 +395,6 @@
       "category": "C_3"
     }
   ],
-  "990326": [],
-  "1954157": [],
-  "1404774": [],
   "2656549": [
     {
       "reference_id": 1,
@@ -461,7 +403,6 @@
       "category": "C_1"
     }
   ],
-  "208910": [],
   "268279": [
     {
       "reference_id": 1,
@@ -476,9 +417,6 @@
       "category": "C_2"
     }
   ],
-  "1594697": [],
-  "1438827": [],
-  "2151480": [],
   "1612780": [
     {
       "reference_id": 1,
@@ -507,42 +445,41 @@
       "category": "C_3"
     }
   ],
-  "783009": [],
   "1980255": [
     {
       "reference_id": 1,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "United States",
+      "location": 658,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 158,
+      "extracted_text": "Canadian",
+      "location": 667,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 1543,
+      "extracted_text": "Canadians",
+      "location": 682,
       "category": "C_1"
     },
     {
       "reference_id": 4,
       "extracted_text": "Canada",
-      "location": 158,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 5,
-      "extracted_text": "Canada",
       "location": 1543,
       "category": "C_1"
     },
     {
+      "reference_id": 5,
+      "extracted_text": "Canadian",
+      "location": 1584,
+      "category": "C_1"
+    },
+    {
       "reference_id": 6,
-      "extracted_text": "Canada",
-      "location": 158,
+      "extracted_text": "Canadians",
+      "location": 1667,
       "category": "C_1"
     },
     {
@@ -553,8 +490,8 @@
     },
     {
       "reference_id": 8,
-      "extracted_text": "Canada",
-      "location": 158,
+      "extracted_text": "Canadians",
+      "location": 1781,
       "category": "C_1"
     },
     {
@@ -580,19 +517,25 @@
       "extracted_text": "member for Medicine Hat",
       "location": 93,
       "category": "C_3"
+    },
+    {
+      "reference_id": 13,
+      "extracted_text": "the Atlantic",
+      "location": -1,
+      "category": "C_1"
     }
   ],
   "2342298": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 3,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 42,
       "category": "C_1"
     },
     {
@@ -608,14 +551,11 @@
       "category": "C_3"
     }
   ],
-  "1855992": [],
-  "407621": [],
-  "1506314": [],
   "1355955": [
     {
       "reference_id": 1,
-      "extracted_text": "Atlantic Canada",
-      "location": 36,
+      "extracted_text": "Atlantic Canadians",
+      "location": 10,
       "category": "C_1"
     },
     {
@@ -626,12 +566,11 @@
     },
     {
       "reference_id": 3,
-      "extracted_text": "Atlantic Canada",
-      "location": 36,
+      "extracted_text": "Atlantic Canadians",
+      "location": 49,
       "category": "C_1"
     }
   ],
-  "517173": [],
   "638132": [
     {
       "reference_id": 1,
@@ -672,7 +611,6 @@
       "category": "C_3"
     }
   ],
-  "1405071": [],
   "747734": [
     {
       "reference_id": 1,
@@ -696,14 +634,14 @@
   "2715825": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 3,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 35,
       "category": "C_1"
     }
   ],
@@ -718,26 +656,26 @@
   "1849319": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 260,
+      "extracted_text": "Canadian",
+      "location": 22,
       "category": "C_1"
     },
     {
       "reference_id": 2,
       "extracted_text": "Quebec",
-      "location": 343,
+      "location": 55,
       "category": "C_1"
     },
     {
       "reference_id": 3,
       "extracted_text": "Quebec",
-      "location": 55,
+      "location": 98,
       "category": "C_1"
     },
     {
       "reference_id": 4,
       "extracted_text": "Quebec",
-      "location": 98,
+      "location": 109,
       "category": "C_1"
     },
     {
@@ -777,13 +715,12 @@
       "category": "C_3"
     }
   ],
-  "1465005": [],
   "2549622": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
-      "category": "C_1"
+      "extracted_text": "Canadian Forces",
+      "location": 40,
+      "category": "C_3"
     },
     {
       "reference_id": 2,
@@ -792,8 +729,6 @@
       "category": "C_3"
     }
   ],
-  "407709": [],
-  "339729": [],
   "1556277": [
     {
       "reference_id": 1,
@@ -840,18 +775,11 @@
       "category": "C_3"
     }
   ],
-  "690086": [],
   "1197019": [
     {
       "reference_id": 1,
       "extracted_text": "CIDA",
       "location": 27,
-      "category": "C_3"
-    },
-    {
-      "reference_id": 2,
-      "extracted_text": "canadian international development agency",
-      "location": -1,
       "category": "C_3"
     }
   ],
@@ -866,32 +794,32 @@
   "1675422": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 575,
+      "extracted_text": "Canadian",
+      "location": 79,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 575,
+      "extracted_text": "Canadians",
+      "location": 315,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Korea",
+      "extracted_text": "Korean",
       "location": 431,
       "category": "C_1"
     },
     {
       "reference_id": 4,
-      "extracted_text": "Canada",
-      "location": 575,
+      "extracted_text": "Canadians",
+      "location": 494,
       "category": "C_1"
     },
     {
       "reference_id": 5,
-      "extracted_text": "Canada",
-      "location": 575,
+      "extracted_text": "Canadian",
+      "location": 511,
       "category": "C_1"
     },
     {
@@ -916,7 +844,7 @@
   "452324": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
+      "extracted_text": "Canadian Aviation",
       "location": 132,
       "category": "C_1"
     },
@@ -945,7 +873,6 @@
       "category": "C_3"
     }
   ],
-  "759670": [],
   "1649285": [
     {
       "reference_id": 1,
@@ -1049,44 +976,46 @@
     },
     {
       "reference_id": 7,
-      "extracted_text": ",",
-      "location": 352,
+      "extracted_text": "Canadian Conference of the Arts",
+      "location": 347,
       "category": "C_2"
     },
     {
       "reference_id": 8,
-      "extracted_text": ",",
-      "location": 365,
+      "extracted_text": "world intellectual property organization",
+      "location": -1,
       "category": "C_2"
     },
     {
       "reference_id": 9,
-      "extracted_text": "Canadian government",
-      "location": 27,
-      "category": "C_3"
+      "extracted_text": "Canada Council for the Arts",
+      "location": 720,
+      "category": "C_2"
     },
     {
       "reference_id": 10,
       "extracted_text": "CBC",
       "location": 729,
       "category": "C_3"
+    },
+    {
+      "reference_id": 11,
+      "extracted_text": "Canadian Government",
+      "location": -1,
+      "category": "C_3"
     }
   ],
-  "328885": [],
-  "1343252": [],
-  "98487": [],
-  "2612376": [],
   "1934234": [
     {
       "reference_id": 1,
-      "extracted_text": "United States",
-      "location": -1,
+      "extracted_text": "Americans",
+      "location": 15,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "United States",
-      "location": -1,
+      "extracted_text": "Americans",
+      "location": 25,
       "category": "C_1"
     },
     {
@@ -1115,14 +1044,14 @@
     },
     {
       "reference_id": 7,
-      "extracted_text": "Canada",
-      "location": 184,
+      "extracted_text": "Canadian",
+      "location": 370,
       "category": "C_1"
     },
     {
       "reference_id": 8,
-      "extracted_text": "Canada",
-      "location": 252,
+      "extracted_text": "Canadian",
+      "location": 403,
       "category": "C_1"
     },
     {
@@ -1196,7 +1125,6 @@
       "category": "C_3"
     }
   ],
-  "1031886": [],
   "2163385": [
     {
       "reference_id": 1,
@@ -1217,7 +1145,6 @@
       "category": "C_3"
     }
   ],
-  "650131": [],
   "1943746": [
     {
       "reference_id": 1,
@@ -1227,14 +1154,14 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 83,
+      "extracted_text": "Canadians",
+      "location": 68,
       "category": "C_1"
     },
     {
       "reference_id": 3,
       "extracted_text": "Canada",
-      "location": 213,
+      "location": 83,
       "category": "C_1"
     },
     {
@@ -1263,14 +1190,14 @@
     },
     {
       "reference_id": 8,
-      "extracted_text": "Canada",
-      "location": 33,
+      "extracted_text": "Canadians",
+      "location": 254,
       "category": "C_1"
     },
     {
       "reference_id": 9,
       "extracted_text": "Quebec",
-      "location": 43,
+      "location": 286,
       "category": "C_1"
     },
     {
@@ -1307,8 +1234,8 @@
   "740230": [
     {
       "reference_id": 1,
-      "extracted_text": "Arctic",
-      "location": 66,
+      "extracted_text": "eastern Arctic",
+      "location": 65,
       "category": "C_1"
     },
     {
@@ -1325,13 +1252,13 @@
     },
     {
       "reference_id": 4,
-      "extracted_text": "Arctic",
-      "location": 100,
+      "extracted_text": "eastern Arctic",
+      "location": 99,
       "category": "C_1"
     },
     {
       "reference_id": 5,
-      "extracted_text": "Baffin island area",
+      "extracted_text": "Baffin island",
       "location": 110,
       "category": "C_1"
     },
@@ -1403,68 +1330,68 @@
     },
     {
       "reference_id": 17,
+      "extracted_text": "Fort MacPherson on the Peel river",
+      "location": 997,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 18,
       "extracted_text": "Fort MacPherson",
       "location": 913,
       "category": "C_1"
     },
     {
-      "reference_id": 18,
+      "reference_id": 19,
       "extracted_text": "Peel river",
       "location": 938,
       "category": "C_1"
     },
     {
-      "reference_id": 19,
-      "extracted_text": "Fort MacPherson",
-      "location": 997,
-      "category": "C_1"
-    },
-    {
       "reference_id": 20,
-      "extracted_text": "Peel river",
-      "location": 1001,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 21,
-      "extracted_text": "North America",
+      "extracted_text": "North American Indian",
       "location": 1123,
       "category": "C_1"
     },
     {
-      "reference_id": 22,
+      "reference_id": 21,
       "extracted_text": "Churchill",
       "location": 1162,
       "category": "C_1"
     },
     {
-      "reference_id": 23,
+      "reference_id": 22,
       "extracted_text": "Canada",
       "location": 1255,
       "category": "C_1"
     },
     {
-      "reference_id": 24,
+      "reference_id": 23,
       "extracted_text": "Churchill",
       "location": 1283,
       "category": "C_1"
     },
     {
-      "reference_id": 25,
+      "reference_id": 24,
       "extracted_text": "Canada",
       "location": 1343,
       "category": "C_1"
     },
     {
-      "reference_id": 26,
+      "reference_id": 25,
       "extracted_text": "Churchill",
       "location": 1411,
       "category": "C_1"
     },
     {
+      "reference_id": 26,
+      "extracted_text": "Indians of Canada",
+      "location": 1433,
+      "category": "C_1"
+    },
+    {
       "reference_id": 27,
-      "extracted_text": "Canada",
-      "location": 1435,
+      "extracted_text": "Canadians",
+      "location": 1453,
       "category": "C_1"
     },
     {
@@ -1475,120 +1402,102 @@
     },
     {
       "reference_id": 29,
-      "extracted_text": "Canada",
-      "location": 2078,
+      "extracted_text": "Canadians",
+      "location": 1576,
       "category": "C_1"
     },
     {
       "reference_id": 30,
-      "extracted_text": "Canada",
-      "location": 1255,
+      "extracted_text": "Churchill",
+      "location": 1635,
       "category": "C_1"
     },
     {
       "reference_id": 31,
-      "extracted_text": "Churchill",
-      "location": 1283,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 32,
       "extracted_text": "Pine Point",
       "location": 1779,
       "category": "C_1"
     },
     {
-      "reference_id": 33,
+      "reference_id": 32,
       "extracted_text": "Hay River",
       "location": 1915,
       "category": "C_1"
     },
     {
-      "reference_id": 34,
+      "reference_id": 33,
       "extracted_text": "Canada",
       "location": 2078,
       "category": "C_1"
     },
     {
-      "reference_id": 35,
-      "extracted_text": "Canada",
-      "location": 1255,
+      "reference_id": 34,
+      "extracted_text": "Canadians",
+      "location": 2087,
       "category": "C_1"
     },
     {
-      "reference_id": 36,
+      "reference_id": 35,
       "extracted_text": "49th parallel",
       "location": 2125,
       "category": "C_1"
     },
     {
-      "reference_id": 37,
-      "extracted_text": "eskimo",
-      "location": -1,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 38,
-      "extracted_text": "eskimo",
-      "location": -1,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 39,
+      "reference_id": 36,
       "extracted_text": "Department of Transport",
       "location": 411,
       "category": "C_3"
     },
     {
-      "reference_id": 40,
+      "reference_id": 37,
       "extracted_text": "Department of Indian Affairs and Northern Development",
       "location": 418,
       "category": "C_3"
     },
     {
-      "reference_id": 41,
+      "reference_id": 38,
       "extracted_text": "Department of Transport",
       "location": 434,
       "category": "C_3"
     },
     {
-      "reference_id": 42,
+      "reference_id": 39,
       "extracted_text": "Department of Indian Affairs and Northern Development",
       "location": 447,
       "category": "C_3"
     },
     {
-      "reference_id": 43,
+      "reference_id": 40,
       "extracted_text": "Department of Indian Affairs and Northern Development",
       "location": 469,
       "category": "C_3"
     },
     {
-      "reference_id": 44,
+      "reference_id": 41,
       "extracted_text": "The council at Frobisher Bay",
       "location": 599,
       "category": "C_3"
     },
     {
-      "reference_id": 45,
+      "reference_id": 42,
       "extracted_text": "hon. member for the Northwest Territories",
       "location": 641,
       "category": "C_3"
     },
     {
-      "reference_id": 46,
+      "reference_id": 43,
       "extracted_text": "hon. member for Comox-Alberni",
       "location": 954,
       "category": "C_3"
     },
     {
-      "reference_id": 47,
+      "reference_id": 44,
       "extracted_text": "Company of Young Canadians",
       "location": 1419,
       "category": "C_3"
     },
     {
-      "reference_id": 48,
+      "reference_id": 45,
       "extracted_text": "Company of Young Canadians",
       "location": 1491,
       "category": "C_3"
@@ -1633,7 +1542,7 @@
     },
     {
       "reference_id": 7,
-      "extracted_text": "St. Lawrence ports",
+      "extracted_text": "St. Lawrence",
       "location": 778,
       "category": "C_1"
     },
@@ -1651,7 +1560,7 @@
     },
     {
       "reference_id": 10,
-      "extracted_text": "St. Lawrence ports",
+      "extracted_text": "St. Lawrence",
       "location": 825,
       "category": "C_1"
     },
@@ -1729,7 +1638,7 @@
     },
     {
       "reference_id": 23,
-      "extracted_text": "St. Lawrence ports",
+      "extracted_text": "St. Lawrence",
       "location": 975,
       "category": "C_1"
     },
@@ -1747,7 +1656,7 @@
     },
     {
       "reference_id": 26,
-      "extracted_text": "St. Lawrence ports",
+      "extracted_text": "St. Lawrence",
       "location": 1090,
       "category": "C_1"
     },
@@ -1777,32 +1686,32 @@
     },
     {
       "reference_id": 31,
-      "extracted_text": "St. Lawrence ports",
-      "location": 1359,
+      "extracted_text": "St. Lawrence",
+      "location": 1324,
       "category": "C_1"
     },
     {
       "reference_id": 32,
       "extracted_text": "United States",
-      "location": 1605,
+      "location": 1336,
       "category": "C_1"
     },
     {
       "reference_id": 33,
       "extracted_text": "Montreal",
-      "location": 935,
+      "location": 1356,
       "category": "C_1"
     },
     {
       "reference_id": 34,
       "extracted_text": "St. Lawrence",
-      "location": 975,
+      "location": 1359,
       "category": "C_1"
     },
     {
       "reference_id": 35,
       "extracted_text": "Montreal",
-      "location": 995,
+      "location": 1390,
       "category": "C_1"
     },
     {
@@ -1825,20 +1734,20 @@
     },
     {
       "reference_id": 39,
-      "extracted_text": "Canada",
-      "location": 1620,
+      "extracted_text": "Canadian",
+      "location": 1597,
       "category": "C_1"
     },
     {
       "reference_id": 40,
       "extracted_text": "United States",
-      "location": 1336,
+      "location": 1605,
       "category": "C_1"
     },
     {
       "reference_id": 41,
       "extracted_text": "United States",
-      "location": 1605,
+      "location": 1615,
       "category": "C_1"
     },
     {
@@ -1849,70 +1758,64 @@
     },
     {
       "reference_id": 43,
-      "extracted_text": "St. Lawrence",
-      "location": 778,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 44,
       "extracted_text": "C.P.R.",
       "location": 1583,
       "category": "C_2"
     },
     {
+      "reference_id": 44,
+      "extracted_text": "C.N.R.",
+      "location": 1581,
+      "category": "C_2"
+    },
+    {
       "reference_id": 45,
-      "extracted_text": "canadian wheat board",
-      "location": -1,
-      "category": "C_2"
-    },
-    {
-      "reference_id": 46,
-      "extracted_text": "c.n.r",
-      "location": -1,
-      "category": "C_2"
-    },
-    {
-      "reference_id": 47,
       "extracted_text": "the hon. member for prince albert",
       "location": -1,
       "category": "C_3"
     },
     {
-      "reference_id": 48,
+      "reference_id": 46,
       "extracted_text": "Supreme Court of Canada",
       "location": 246,
       "category": "C_3"
     },
     {
-      "reference_id": 49,
+      "reference_id": 47,
       "extracted_text": "government of Canada",
       "location": 545,
       "category": "C_3"
     },
     {
-      "reference_id": 50,
+      "reference_id": 48,
       "extracted_text": "Department of Transport",
       "location": 885,
       "category": "C_3"
     },
     {
-      "reference_id": 51,
+      "reference_id": 49,
       "extracted_text": "Department of Transport",
       "location": 1370,
       "category": "C_3"
+    },
+    {
+      "reference_id": 50,
+      "extracted_text": "canadian wheat board",
+      "location": -1,
+      "category": "C_2"
     }
   ],
   "1157846": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 191,
+      "extracted_text": "Canadian",
+      "location": 85,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 191,
+      "extracted_text": "Canadian",
+      "location": 139,
       "category": "C_1"
     },
     {
@@ -1943,23 +1846,22 @@
   "1425444": [
     {
       "reference_id": 1,
-      "extracted_text": "North America",
+      "extracted_text": "North American",
       "location": 28,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "North America",
+      "extracted_text": "North American",
       "location": 34,
       "category": "C_1"
     }
   ],
-  "1688400": [],
   "1657285": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 75,
       "category": "C_1"
     },
     {
@@ -1969,8 +1871,6 @@
       "category": "C_2"
     }
   ],
-  "1623733": [],
-  "77367": [],
   "353825": [
     {
       "reference_id": 1,
@@ -1979,9 +1879,6 @@
       "category": "C_3"
     }
   ],
-  "1540514": [],
-  "1974000": [],
-  "103537": [],
   "1004583": [
     {
       "reference_id": 1,
@@ -2037,19 +1934,17 @@
   "2739374": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 51,
+      "extracted_text": "Canadians",
+      "location": 104,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "government in Canada",
-      "location": 49,
+      "extracted_text": "Government in Canada",
+      "location": -1,
       "category": "C_3"
     }
   ],
-  "7554": [],
-  "132457": [],
   "2265886": [
     {
       "reference_id": 1,
@@ -2065,7 +1960,7 @@
     },
     {
       "reference_id": 3,
-      "extracted_text": "Darfur",
+      "extracted_text": "Darfuris",
       "location": 173,
       "category": "C_1"
     },
@@ -2113,13 +2008,11 @@
     },
     {
       "reference_id": 11,
-      "extracted_text": "UN",
+      "extracted_text": "United Nations",
       "location": 106,
       "category": "C_2"
     }
   ],
-  "2394971": [],
-  "1207770": [],
   "662984": [
     {
       "reference_id": 1,
@@ -2131,11 +2024,9 @@
       "reference_id": 2,
       "extracted_text": "H.M.C. Dockyard",
       "location": 12,
-      "category": "C_3"
+      "category": "C_2"
     }
   ],
-  "1007787": [],
-  "370065": [],
   "2313204": [
     {
       "reference_id": 1,
@@ -2145,14 +2036,14 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 77,
+      "extracted_text": "Canadians",
+      "location": 73,
       "category": "C_1"
     },
     {
       "reference_id": 3,
       "extracted_text": "Ontario",
-      "location": 32,
+      "location": 75,
       "category": "C_1"
     },
     {
@@ -2165,14 +2056,11 @@
   "2572822": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 104,
       "category": "C_1"
     }
   ],
-  "578923": [],
-  "1491807": [],
-  "862762": [],
   "2708749": [
     {
       "reference_id": 1,
@@ -2184,8 +2072,8 @@
   "706727": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 30,
+      "extracted_text": "Canadian",
+      "location": 5,
       "category": "C_1"
     },
     {
@@ -2202,14 +2090,14 @@
     },
     {
       "reference_id": 4,
-      "extracted_text": "Canada",
-      "location": 30,
+      "extracted_text": "Canadians",
+      "location": 68,
       "category": "C_1"
     },
     {
       "reference_id": 5,
-      "extracted_text": "Canada",
-      "location": 30,
+      "extracted_text": "Canadians",
+      "location": 68,
       "category": "C_1"
     },
     {
@@ -2228,8 +2116,8 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 22,
+      "extracted_text": "Canadians",
+      "location": 64,
       "category": "C_1"
     },
     {
@@ -2300,8 +2188,8 @@
   "2319229": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadian",
+      "location": 50,
       "category": "C_1"
     },
     {
@@ -2317,8 +2205,6 @@
       "category": "C_2"
     }
   ],
-  "1096723": [],
-  "1575014": [],
   "932501": [
     {
       "reference_id": 1,
@@ -2333,7 +2219,6 @@
       "category": "C_3"
     }
   ],
-  "366476": [],
   "180892": [
     {
       "reference_id": 1,
@@ -2367,8 +2252,8 @@
     },
     {
       "reference_id": 6,
-      "extracted_text": "Great Britain",
-      "location": -1,
+      "extracted_text": "British",
+      "location": 150,
       "category": "C_1"
     },
     {
@@ -2421,22 +2306,22 @@
     },
     {
       "reference_id": 15,
-      "extracted_text": "Canadian government",
-      "location": 4,
+      "extracted_text": "Canadian Government",
+      "location": -1,
       "category": "C_3"
     }
   ],
   "1646556": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 24,
+      "extracted_text": "Canadians",
+      "location": 41,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "U.S.",
+      "location": 58,
       "category": "C_1"
     },
     {
@@ -2585,7 +2470,7 @@
     },
     {
       "reference_id": 16,
-      "extracted_text": "The hon. member for Red",
+      "extracted_text": "The hon. member for Red Deer",
       "location": 859,
       "category": "C_3"
     },
@@ -2604,18 +2489,17 @@
       "category": "C_1"
     }
   ],
-  "908058": [],
   "1380018": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 41,
+      "extracted_text": "Canadian",
+      "location": -1,
       "category": "C_1"
     },
     {
       "reference_id": 2,
       "extracted_text": "Canada",
-      "location": 116,
+      "location": 41,
       "category": "C_1"
     }
   ],
@@ -2628,20 +2512,17 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "United States of America",
+      "extracted_text": "Americans",
       "location": -1,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "United States of America",
+      "extracted_text": "Americans",
       "location": -1,
       "category": "C_1"
     }
   ],
-  "1746057": [],
-  "1946299": [],
-  "1845138": [],
   "1392059": [
     {
       "reference_id": 1,
@@ -2668,7 +2549,6 @@
       "category": "C_3"
     }
   ],
-  "345722": [],
   "251488": [
     {
       "reference_id": 1,
@@ -2711,7 +2591,6 @@
       "category": "C_1"
     }
   ],
-  "1591192": [],
   "2015138": [
     {
       "reference_id": 1,
@@ -2721,38 +2600,38 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadian",
+      "location": 60,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadian",
+      "location": 105,
       "category": "C_1"
     },
     {
       "reference_id": 4,
-      "extracted_text": "Ukraine",
-      "location": -1,
+      "extracted_text": "Ukrainian",
+      "location": 107,
       "category": "C_1"
     },
     {
       "reference_id": 5,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadians",
+      "location": 119,
       "category": "C_1"
     },
     {
       "reference_id": 6,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadians",
+      "location": 144,
       "category": "C_1"
     },
     {
       "reference_id": 7,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadian",
+      "location": 162,
       "category": "C_1"
     },
     {
@@ -2848,12 +2727,11 @@
       "category": "C_3"
     }
   ],
-  "670209": [],
   "457247": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 30,
       "category": "C_1"
     },
     {
@@ -2864,8 +2742,8 @@
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadian",
+      "location": 92,
       "category": "C_1"
     },
     {
@@ -2910,26 +2788,26 @@
   "2663590": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 81,
+      "extracted_text": "Canadians",
+      "location": 53,
       "category": "C_1"
     },
     {
       "reference_id": 2,
       "extracted_text": "Canada",
-      "location": 293,
+      "location": 81,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 439,
+      "extracted_text": "Canadians",
+      "location": 82,
       "category": "C_1"
     },
     {
       "reference_id": 4,
-      "extracted_text": "Canada",
-      "location": 924,
+      "extracted_text": "Canadian",
+      "location": 129,
       "category": "C_1"
     },
     {
@@ -2945,12 +2823,6 @@
       "category": "C_1"
     },
     {
-      "reference_id": 7,
-      "extracted_text": "Peterborough",
-      "location": 209,
-      "category": "C_1"
-    },
-    {
       "reference_id": 8,
       "extracted_text": "Toronto",
       "location": 221,
@@ -2958,178 +2830,153 @@
     },
     {
       "reference_id": 9,
-      "extracted_text": "Brockville",
-      "location": 233,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 10,
-      "extracted_text": "Perth",
-      "location": 243,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 11,
-      "extracted_text": "Brampton",
-      "location": 254,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 12,
       "extracted_text": "Waterloo",
       "location": 266,
       "category": "C_1"
     },
     {
-      "reference_id": 13,
-      "extracted_text": "Montreal",
-      "location": 278,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 14,
+      "reference_id": 10,
       "extracted_text": "Canada",
       "location": 293,
       "category": "C_1"
     },
     {
-      "reference_id": 15,
+      "reference_id": 11,
       "extracted_text": "Yorkton—Melville",
       "location": 306,
       "category": "C_1"
     },
     {
-      "reference_id": 16,
+      "reference_id": 12,
       "extracted_text": "Canada",
       "location": 439,
       "category": "C_1"
     },
     {
+      "reference_id": 13,
+      "extracted_text": "Canadian",
+      "location": 452,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 14,
+      "extracted_text": "the U.S.",
+      "location": 687,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 15,
+      "extracted_text": "Canadians",
+      "location": 795,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 16,
+      "extracted_text": "Canadians",
+      "location": 818,
+      "category": "C_1"
+    },
+    {
       "reference_id": 17,
-      "extracted_text": "Canada",
-      "location": 924,
+      "extracted_text": "Canadian",
+      "location": 838,
       "category": "C_1"
     },
     {
       "reference_id": 18,
-      "extracted_text": "United States",
-      "location": 1104,
+      "extracted_text": "Canada",
+      "location": 924,
       "category": "C_1"
     },
     {
       "reference_id": 19,
       "extracted_text": "Canada",
-      "location": 1171,
+      "location": 978,
       "category": "C_1"
     },
     {
       "reference_id": 20,
       "extracted_text": "Canada",
-      "location": 1218,
+      "location": 1036,
       "category": "C_1"
     },
     {
       "reference_id": 21,
-      "extracted_text": "Canada",
-      "location": 81,
+      "extracted_text": "Canadian",
+      "location": 1098,
       "category": "C_1"
     },
     {
       "reference_id": 22,
-      "extracted_text": "Canada",
-      "location": 293,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 23,
-      "extracted_text": "Canada",
-      "location": 439,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 24,
-      "extracted_text": "Canada",
-      "location": 924,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 25,
-      "extracted_text": "Canada",
-      "location": 978,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 26,
       "extracted_text": "United States",
       "location": 1104,
       "category": "C_1"
     },
     {
-      "reference_id": 27,
+      "reference_id": 23,
       "extracted_text": "Canada",
       "location": 1171,
       "category": "C_1"
     },
     {
-      "reference_id": 28,
+      "reference_id": 24,
       "extracted_text": "Canada",
       "location": 1218,
       "category": "C_1"
     },
     {
-      "reference_id": 29,
-      "extracted_text": "Canada",
-      "location": 81,
+      "reference_id": 25,
+      "extracted_text": "Canadians",
+      "location": 1297,
       "category": "C_1"
     },
     {
-      "reference_id": 30,
+      "reference_id": 26,
       "extracted_text": "GM",
       "location": 145,
       "category": "C_2"
     },
     {
-      "reference_id": 31,
-      "extracted_text": "General Electric",
+      "reference_id": 27,
+      "extracted_text": "General Electric in Peterborough",
       "location": 206,
       "category": "C_2"
     },
     {
-      "reference_id": 32,
-      "extracted_text": "Campbell soup company",
+      "reference_id": 28,
+      "extracted_text": "Campbell soup company in Toronto",
       "location": 217,
       "category": "C_2"
     },
     {
-      "reference_id": 33,
-      "extracted_text": "Proctor & Gamble",
+      "reference_id": 29,
+      "extracted_text": "Proctor & Gamble in Brockville",
       "location": -1,
       "category": "C_2"
     },
     {
-      "reference_id": 34,
-      "extracted_text": "Grenville Castings",
+      "reference_id": 30,
+      "extracted_text": "Grenville Castings in Perth",
       "location": 240,
       "category": "C_2"
     },
     {
-      "reference_id": 35,
-      "extracted_text": "Dixie cup plant",
+      "reference_id": 31,
+      "extracted_text": "Dixie cup plant in Brampton",
       "location": 250,
       "category": "C_2"
     },
     {
-      "reference_id": 36,
-      "extracted_text": "Oreo cookie plant",
+      "reference_id": 32,
+      "extracted_text": "Oreo cookie plant in Montreal",
       "location": 274,
       "category": "C_2"
     }
   ],
-  "695405": [],
   "112533": [
     {
       "reference_id": 1,
-      "extracted_text": "Ontario schedule",
+      "extracted_text": "Ontario",
       "location": 7,
       "category": "C_1"
     },
@@ -3140,8 +2987,6 @@
       "category": "C_1"
     }
   ],
-  "1321932": [],
-  "285683": [],
   "2136338": [
     {
       "reference_id": 1,
@@ -3150,24 +2995,23 @@
       "category": "C_3"
     }
   ],
-  "1581663": [],
   "2404249": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 16,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 21,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 93,
       "category": "C_1"
     }
   ],
@@ -3180,14 +3024,14 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadians",
+      "location": 57,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 35,
+      "extracted_text": "Canadians",
+      "location": 70,
       "category": "C_1"
     }
   ],
@@ -3223,14 +3067,11 @@
       "category": "C_3"
     }
   ],
-  "1445614": [],
-  "852966": [],
-  "1000310": [],
   "2384308": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 31,
+      "extracted_text": "Canadians",
+      "location": 139,
       "category": "C_1"
     },
     {
@@ -3252,11 +3093,10 @@
       "category": "C_3"
     }
   ],
-  "352528": [],
   "1852790": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
+      "extracted_text": "Canadian",
       "location": 58,
       "category": "C_1"
     },
@@ -3280,92 +3120,92 @@
     },
     {
       "reference_id": 5,
-      "extracted_text": "Canada",
-      "location": 363,
+      "extracted_text": "Canadian",
+      "location": 104,
       "category": "C_1"
     },
     {
       "reference_id": 6,
       "extracted_text": "Quebec",
-      "location": 82,
+      "location": 169,
       "category": "C_1"
     },
     {
       "reference_id": 7,
       "extracted_text": "Quebec",
-      "location": 89,
+      "location": 173,
       "category": "C_1"
     },
     {
       "reference_id": 8,
-      "extracted_text": "Canada",
-      "location": 363,
+      "extracted_text": "Canadian",
+      "location": 286,
       "category": "C_1"
     },
     {
       "reference_id": 9,
       "extracted_text": "Canada",
-      "location": 606,
+      "location": 363,
       "category": "C_1"
     },
     {
       "reference_id": 10,
-      "extracted_text": "Canada",
-      "location": 680,
+      "extracted_text": "Canadian",
+      "location": 493,
       "category": "C_1"
     },
     {
       "reference_id": 11,
       "extracted_text": "Canada",
-      "location": 686,
+      "location": 606,
       "category": "C_1"
     },
     {
       "reference_id": 12,
-      "extracted_text": "Canada",
-      "location": 872,
+      "extracted_text": "Canadians",
+      "location": 617,
       "category": "C_1"
     },
     {
       "reference_id": 13,
       "extracted_text": "Canada",
-      "location": 901,
+      "location": 680,
       "category": "C_1"
     },
     {
       "reference_id": 14,
       "extracted_text": "Canada",
-      "location": 995,
+      "location": 686,
       "category": "C_1"
     },
     {
       "reference_id": 15,
       "extracted_text": "Halifax",
-      "location": 2444,
+      "location": 773,
       "category": "C_1"
     },
     {
       "reference_id": 16,
       "extracted_text": "Canada",
-      "location": 2477,
+      "location": 872,
       "category": "C_1"
     },
     {
       "reference_id": 17,
       "extracted_text": "Canada",
-      "location": 2606,
+      "location": 901,
       "category": "C_1"
     },
     {
       "reference_id": 18,
       "extracted_text": "Canada",
-      "location": 58,
+      "location": 995,
       "category": "C_1"
     },
     {
       "reference_id": 19,
       "extracted_text": "Canada",
-      "location": 67,
+      "location": 1081,
       "category": "C_1"
     },
     {
@@ -3412,83 +3252,88 @@
     },
     {
       "reference_id": 27,
-      "extracted_text": "Canada",
-      "location": 2247,
+      "extracted_text": "Canadians",
+      "location": 2244,
       "category": "C_1"
     },
     {
       "reference_id": 28,
       "extracted_text": "Canada",
-      "location": 2477,
+      "location": 2247,
       "category": "C_1"
     },
     {
       "reference_id": 29,
       "extracted_text": "Halifax",
-      "location": 773,
+      "location": 2444,
       "category": "C_1"
     },
     {
       "reference_id": 30,
       "extracted_text": "Canada",
-      "location": 872,
+      "location": 2477,
       "category": "C_1"
     },
     {
       "reference_id": 31,
-      "extracted_text": "Canada",
-      "location": 901,
+      "extracted_text": "Canadians",
+      "location": 2594,
       "category": "C_1"
     },
     {
       "reference_id": 32,
+      "extracted_text": "Canada",
+      "location": 2606,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 33,
       "extracted_text": "National Health and Welfare",
       "location": 1298,
       "category": "C_3"
     },
     {
-      "reference_id": 33,
+      "reference_id": 34,
       "extracted_text": "hon. member from Algoma East",
       "location": 1518,
       "category": "C_3"
     },
     {
-      "reference_id": 34,
+      "reference_id": 35,
       "extracted_text": "hon. colleague from Hamilton Mountain",
       "location": 1831,
       "category": "C_3"
     },
     {
-      "reference_id": 35,
+      "reference_id": 36,
       "extracted_text": "House of Commons",
       "location": 2281,
       "category": "C_3"
     },
     {
-      "reference_id": 36,
+      "reference_id": 37,
       "extracted_text": "hon. colleague from Winnipeg North",
       "location": 2517,
       "category": "C_3"
     },
     {
-      "reference_id": 37,
+      "reference_id": 38,
       "extracted_text": "hon. colleague from Hamilton Mountain",
       "location": 2532,
       "category": "C_3"
     },
     {
-      "reference_id": 38,
+      "reference_id": 39,
       "extracted_text": "Canada Pension Plan Appeal Board",
       "location": 901,
       "category": "C_3"
     }
   ],
-  "528327": [],
   "2375993": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 192,
+      "extracted_text": "Canadians",
+      "location": 53,
       "category": "C_1"
     },
     {
@@ -3498,7 +3343,6 @@
       "category": "C_1"
     }
   ],
-  "1218662": [],
   "1528078": [
     {
       "reference_id": 1,
@@ -3510,31 +3354,27 @@
       "reference_id": 2,
       "extracted_text": "canada student loans program",
       "location": -1,
-      "category": "C_2"
+      "category": "C_3"
     },
     {
       "reference_id": 3,
       "extracted_text": "canada student loans program",
       "location": -1,
-      "category": "C_2"
+      "category": "C_3"
     },
     {
       "reference_id": 4,
       "extracted_text": "canada student loans program",
       "location": -1,
-      "category": "C_2"
+      "category": "C_3"
     },
     {
       "reference_id": 5,
       "extracted_text": "canada student loans program",
       "location": -1,
-      "category": "C_2"
+      "category": "C_3"
     }
   ],
-  "410990": [],
-  "1235517": [],
-  "1482841": [],
-  "1568889": [],
   "1115297": [
     {
       "reference_id": 1,
@@ -3594,80 +3434,80 @@
     },
     {
       "reference_id": 9,
-      "extracted_text": "Canada",
-      "location": 566,
+      "extracted_text": "Canadian",
+      "location": 357,
       "category": "C_1"
     },
     {
       "reference_id": 10,
       "extracted_text": "Cyprus",
-      "location": 616,
+      "location": 364,
       "category": "C_1"
     },
     {
       "reference_id": 11,
       "extracted_text": "Cyprus",
-      "location": 655,
+      "location": 475,
       "category": "C_1"
     },
     {
       "reference_id": 12,
       "extracted_text": "Cyprus",
-      "location": 817,
+      "location": 537,
       "category": "C_1"
     },
     {
       "reference_id": 13,
       "extracted_text": "Canada",
-      "location": 853,
+      "location": 566,
       "category": "C_1"
     },
     {
       "reference_id": 14,
       "extracted_text": "island of Cyprus",
-      "location": 42,
+      "location": 614,
       "category": "C_1"
     },
     {
       "reference_id": 15,
-      "extracted_text": "Canada",
-      "location": 272,
+      "extracted_text": "Canadian",
+      "location": 645,
       "category": "C_1"
     },
     {
       "reference_id": 16,
       "extracted_text": "Cyprus",
-      "location": 351,
+      "location": 655,
       "category": "C_1"
     },
     {
       "reference_id": 17,
       "extracted_text": "Cyprus",
-      "location": 364,
+      "location": 817,
       "category": "C_1"
     },
     {
       "reference_id": 18,
       "extracted_text": "Canada",
-      "location": 566,
+      "location": 853,
       "category": "C_1"
     },
     {
       "reference_id": 19,
       "extracted_text": "Canada",
-      "location": 853,
+      "location": 869,
       "category": "C_1"
     },
     {
       "reference_id": 20,
       "extracted_text": "Canada",
-      "location": 869,
+      "location": 903,
       "category": "C_1"
     },
     {
       "reference_id": 21,
       "extracted_text": "Canada",
-      "location": 903,
+      "location": 906,
       "category": "C_1"
     },
     {
@@ -3702,13 +3542,11 @@
     },
     {
       "reference_id": 27,
-      "extracted_text": "Canadian government",
-      "location": 690,
+      "extracted_text": "Canadian Government",
+      "location": -1,
       "category": "C_3"
     }
   ],
-  "251734": [],
-  "133376": [],
   "360915": [
     {
       "reference_id": 1,
@@ -3772,8 +3610,8 @@
     },
     {
       "reference_id": 5,
-      "extracted_text": "United States of America",
-      "location": -1,
+      "extracted_text": "Americans",
+      "location": 1000,
       "category": "C_1"
     },
     {
@@ -3802,8 +3640,8 @@
     },
     {
       "reference_id": 10,
-      "extracted_text": "Canada",
-      "location": 733,
+      "extracted_text": "Canadian",
+      "location": 1605,
       "category": "C_1"
     },
     {
@@ -3882,169 +3720,172 @@
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 353,
+      "extracted_text": "Lisbon",
+      "location": 67,
       "category": "C_1"
     },
     {
       "reference_id": 3,
+      "extracted_text": "Canadian",
+      "location": 100,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 4,
       "extracted_text": "Soviet Russia",
       "location": 164,
       "category": "C_1"
     },
     {
-      "reference_id": 4,
+      "reference_id": 5,
       "extracted_text": "Lisbon",
       "location": 301,
       "category": "C_1"
     },
     {
-      "reference_id": 5,
+      "reference_id": 6,
       "extracted_text": "western Europe",
       "location": 311,
       "category": "C_1"
     },
     {
-      "reference_id": 6,
+      "reference_id": 7,
       "extracted_text": "Germany",
       "location": 324,
       "category": "C_1"
     },
     {
-      "reference_id": 7,
+      "reference_id": 8,
+      "extracted_text": "Kremlin",
+      "location": 345,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 9,
       "extracted_text": "Canada",
       "location": 353,
       "category": "C_1"
     },
     {
-      "reference_id": 8,
+      "reference_id": 10,
       "extracted_text": "Lisbon",
       "location": 362,
       "category": "C_1"
     },
     {
-      "reference_id": 9,
+      "reference_id": 11,
       "extracted_text": "Europe",
       "location": 478,
       "category": "C_1"
     },
     {
-      "reference_id": 10,
-      "extracted_text": "Russia",
+      "reference_id": 12,
+      "extracted_text": "Russian",
       "location": 552,
       "category": "C_1"
     },
     {
-      "reference_id": 11,
-      "extracted_text": "Lisbon",
-      "location": 39,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 12,
+      "reference_id": 13,
       "extracted_text": "London Times",
       "location": 34,
       "category": "C_2"
     },
     {
-      "reference_id": 13,
+      "reference_id": 14,
       "extracted_text": "London Times",
       "location": 59,
       "category": "C_2"
     },
     {
-      "reference_id": 14,
+      "reference_id": 15,
       "extracted_text": "London Times",
       "location": 85,
       "category": "C_2"
     },
     {
-      "reference_id": 15,
+      "reference_id": 16,
       "extracted_text": "NATO",
       "location": 191,
       "category": "C_2"
     },
     {
-      "reference_id": 16,
+      "reference_id": 17,
       "extracted_text": "NATO",
       "location": 195,
       "category": "C_2"
     },
     {
-      "reference_id": 17,
+      "reference_id": 18,
       "extracted_text": "NATO",
       "location": 278,
       "category": "C_2"
     },
     {
-      "reference_id": 18,
+      "reference_id": 19,
       "extracted_text": "NATO",
       "location": 383,
       "category": "C_2"
     },
     {
-      "reference_id": 19,
+      "reference_id": 20,
       "extracted_text": "NATO",
       "location": 427,
       "category": "C_2"
     },
     {
-      "reference_id": 20,
+      "reference_id": 21,
       "extracted_text": "NATO",
       "location": 494,
       "category": "C_2"
     },
     {
-      "reference_id": 21,
+      "reference_id": 22,
       "extracted_text": "North Atlantic coalition",
       "location": 529,
       "category": "C_2"
     },
     {
-      "reference_id": 22,
+      "reference_id": 23,
       "extracted_text": "NATO",
       "location": 538,
       "category": "C_2"
     },
     {
-      "reference_id": 23,
-      "extracted_text": "Canadian government",
-      "location": 100,
+      "reference_id": 24,
+      "extracted_text": "Canadian Government",
+      "location": -1,
       "category": "C_3"
     }
   ],
-  "1491809": [],
-  "670153": [],
-  "833084": [],
   "2178430": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": 653,
+      "extracted_text": "Canadians",
+      "location": 518,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": 666,
+      "extracted_text": "Canadians",
+      "location": 592,
       "category": "C_1"
     },
     {
       "reference_id": 3,
-      "extracted_text": "Canada",
-      "location": 1003,
+      "extracted_text": "Canadians",
+      "location": 601,
       "category": "C_1"
     },
     {
       "reference_id": 4,
       "extracted_text": "Canada",
-      "location": 1142,
+      "location": 653,
       "category": "C_1"
     },
     {
       "reference_id": 5,
       "extracted_text": "Canada",
-      "location": 1278,
+      "location": 666,
       "category": "C_1"
     },
     {
@@ -4055,86 +3896,86 @@
     },
     {
       "reference_id": 7,
-      "extracted_text": "Canada",
-      "location": 1003,
+      "extracted_text": "Canadians",
+      "location": 824,
       "category": "C_1"
     },
     {
       "reference_id": 8,
-      "extracted_text": "Canada",
-      "location": 1142,
+      "extracted_text": "Canadians",
+      "location": 986,
       "category": "C_1"
     },
     {
       "reference_id": 9,
       "extracted_text": "Canada",
-      "location": 1278,
+      "location": 1003,
       "category": "C_1"
     },
     {
       "reference_id": 10,
-      "extracted_text": "Canada",
-      "location": 1466,
+      "extracted_text": "Canadians",
+      "location": 1096,
       "category": "C_1"
     },
     {
       "reference_id": 11,
       "extracted_text": "Canada",
-      "location": 2443,
+      "location": 1142,
       "category": "C_1"
     },
     {
       "reference_id": 12,
-      "extracted_text": "Canada",
-      "location": 2548,
+      "extracted_text": "Canadians",
+      "location": 1150,
       "category": "C_1"
     },
     {
       "reference_id": 13,
-      "extracted_text": "Leaf Rapids",
+      "extracted_text": "Leaf Rapids, Manitoba",
       "location": 1159,
       "category": "C_1"
     },
     {
       "reference_id": 14,
-      "extracted_text": "Manitoba",
-      "location": 1161,
-      "category": "C_1"
-    },
-    {
-      "reference_id": 15,
       "extracted_text": "Leaf Rapids",
       "location": 1244,
       "category": "C_1"
     },
     {
-      "reference_id": 16,
+      "reference_id": 15,
       "extracted_text": "Canada",
       "location": 1278,
       "category": "C_1"
     },
     {
-      "reference_id": 17,
+      "reference_id": 16,
       "extracted_text": "Leaf Rapids",
       "location": 1292,
       "category": "C_1"
     },
     {
-      "reference_id": 18,
+      "reference_id": 17,
       "extracted_text": "Canada",
       "location": 1466,
       "category": "C_1"
     },
     {
-      "reference_id": 19,
+      "reference_id": 18,
       "extracted_text": "Canada",
       "location": 2443,
       "category": "C_1"
     },
     {
-      "reference_id": 20,
+      "reference_id": 19,
       "extracted_text": "Canada",
       "location": 2548,
+      "category": "C_1"
+    },
+    {
+      "reference_id": 20,
+      "extracted_text": "Canadian",
+      "location": 2622,
       "category": "C_1"
     },
     {
@@ -4145,8 +3986,8 @@
     },
     {
       "reference_id": 22,
-      "extracted_text": "Canada",
-      "location": 3318,
+      "extracted_text": "Canadian",
+      "location": 3330,
       "category": "C_1"
     },
     {
@@ -4163,14 +4004,14 @@
     },
     {
       "reference_id": 25,
-      "extracted_text": "Canada",
-      "location": 1003,
+      "extracted_text": "Canadians",
+      "location": 824,
       "category": "C_1"
     },
     {
       "reference_id": 26,
-      "extracted_text": "Canada",
-      "location": 1142,
+      "extracted_text": "Canadians",
+      "location": 986,
       "category": "C_1"
     },
     {
@@ -4246,9 +4087,6 @@
       "category": "C_3"
     }
   ],
-  "1650794": [],
-  "18600": [],
-  "211004": [],
   "2297942": [
     {
       "reference_id": 1,
@@ -4310,16 +4148,15 @@
   "1428905": [
     {
       "reference_id": 1,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadians",
+      "location": 89,
       "category": "C_1"
     },
     {
       "reference_id": 2,
-      "extracted_text": "Canada",
-      "location": -1,
+      "extracted_text": "Canadian",
+      "location": 91,
       "category": "C_1"
     }
-  ],
-  "103192": []
+  ]
 }
