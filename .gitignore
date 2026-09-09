@@ -6,3 +6,5 @@ __pycache__/
 .idea/
 margie_testing/
 temp_output/
+src/temp_output
+src/validation
