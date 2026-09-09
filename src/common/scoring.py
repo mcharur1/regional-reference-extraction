@@ -1,15 +1,11 @@
 """
 scoring.py — reference-level precision/recall/F1
 
-1. Multiset counting  -- each instance is counted, matched,
-   and scored independently, per the extraction rule that every occurrence
-   is its own entry.
-
-Matching is EXACT STRING on (category, extracted_text) --
-no normalization beyond whitespace trimming and case-folding.
-"United States" and "United States of America" are different keys and
-will never match each other; a gold entry with no matching prediction is
-a false negative, a prediction with no matching gold is a false positive.
+Match: EXACT STRING on (category, extracted_text) -- "United States" != "United States of America"
+Normalization: beyond strip() and lower().
+TP: perfect match between gold and prediction.
+FN: gold entry with no matching prediction. Lower recall (often lower precision if wrongly spelled).
+FP: prediction with no matching gold. Lower precision (often lower recall if wrongly spelled).
 """
 
 import json
@@ -18,10 +14,7 @@ from collections import Counter
 from pathlib import Path
 import pandas as pd
 
-
-# ---------------------------------------------------------------------------
-# GOLD FILE PARSING (unchanged from before)
-# ---------------------------------------------------------------------------
+#### Gold file parsing
 
 def parse_gold_field(value):
     if pd.isna(value) or not str(value).strip():
@@ -46,9 +39,6 @@ def get_word_location(text, reference, start_from=0):
 
 def convert_excel_to_json(excel_path, output_json_path=None, col_map=None,
                            text_col="text", id_col="idx"):
-    """Converts a gold-standard Excel file into {speech_id: [reference, ...]},
-    using the SAME field names as the current prompt output schema, so gold
-    and predictions are directly comparable with no key mismatch."""
     excel_path = Path(excel_path)
     df = pd.read_excel(excel_path)
 
@@ -83,28 +73,15 @@ def convert_excel_to_json(excel_path, output_json_path=None, col_map=None,
     return results
 
 
-# ---------------------------------------------------------------------------
-# MULTISET-BASED SCORING (the actual fix)
-# ---------------------------------------------------------------------------
+### Scoring
 
 def _to_key(ref):
-    """The exact-match unit: (category, text). Whitespace-trimmed only and
-    case-folding."""
     text = (ref.get("extracted_text") or "").strip().lower()
     category = ref.get("category")
     return (category, text)
 
 
 def score_speech(pred_refs, gold_refs, by_category=True):
-    """
-    Scores one speech using multiset (count-aware) matching.
-
-    Returns tp/fp/fn as INTEGERS (counts), plus three AUDIT LISTS --
-    matched_pairs, extra_predictions (FP), missed_references (FN) -- each
-    entry showing exactly which (category, text) key and how many times,
-    so you can manually recount every number in this function's output
-    directly against the gold and prediction files.
-    """
     pred_counts = Counter(_to_key(r) for r in pred_refs)
     gold_counts = Counter(_to_key(r) for r in gold_refs)
 
@@ -179,8 +156,6 @@ def score_speech(pred_refs, gold_refs, by_category=True):
 
 
 def score_all(preds, golds):
-    """preds, golds: {speech_id: [reference, ...]}. Returns {"overall": {...},
-    "by_speech": {...}}, aggregated the same multiset way as score_speech."""
     common_ids = sorted(set(map(str, preds.keys())) & set(map(str, golds.keys())))
 
     by_speech = {}
@@ -207,16 +182,11 @@ def score_all(preds, golds):
     return {"overall": overall, "by_speech": by_speech}
 
 
-# ---------------------------------------------------------------------------
-# MANUAL AUDIT EXPORT — for hand-recounting
-# ---------------------------------------------------------------------------
+### TP FP FN Audit
 
 def export_audit_csv(score_report, output_path):
     """
-    Flattens EVERY matched/extra/missed entry across every speech into one
-    CSV -- one row per (speech, category, text, outcome). Sort/filter this
-    directly to hand-verify any number in the summary against the raw
-    pairs that produced it.
+    Check pairs of gold and prediction that match and which ones created FP or FN.
     """
     rows = []
     for speech_id, speech_score in score_report["by_speech"].items():

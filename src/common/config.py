@@ -8,20 +8,28 @@ from dotenv import load_dotenv
 
 load_dotenv() # reads the .env file in the project root
 
+### Country
+COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
+
 ### OpenAI
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+api_key_var = f"{COUNTRY.upper()}_API_KEY"
+OPENAI_API_KEY = os.getenv(api_key_var)
 OPENAI_MODEL = os.getenv("OPENAI_MODEL")
 
-### Dropbox
+### Dropbox Config
 DROPBOX_APP_KEY = os.getenv("DROPBOX_APP_KEY")
 DROPBOX_APP_SECRET = os.getenv("DROPBOX_APP_SECRET")
 DROPBOX_REFRESH_TOKEN = os.getenv("DROPBOX_REFRESH_TOKEN")
-DROPBOX_VALIDATION_FOLDER = os.getenv("DROPBOX_VALIDATION_FOLDER", "/gold_standard")
-DROPBOX_CORPUS_FOLDER = os.getenv("DROPBOX_CORPUS_FOLDER", "/input")
-DROPBOX_OUTPUT_FOLDER = os.getenv("DROPBOX_OUTPUT_FOLDER", "/output")
+
+### Dropbox Paths
+DROPBOX_COUNTRY_FOLDER = f"/{COUNTRY}"
+DROPBOX_LOGS_FOLDER = f"/{COUNTRY}/logs"
+DROPBOX_TEMP_OUTPUT_FOLDER = f"/{COUNTRY}/temp_output"
+DROPBOX_BATCH_INPUT_FOLDER = f"/{COUNTRY}/batch_input"
+DROPBOX_BATCH_OUTPUT_FOLDER = f"/{COUNTRY}/batch_output"
 
 ### Validation Paths
-VALIDATION_RESULTS_FOLDER = Path(__file__).resolve().parent.parent / "validation" / "results"
+VALIDATION_RESULTS_FOLDER = Path(__file__).resolve().parent.parent / "validation" / "results" / COUNTRY
 VALIDATION_RESULTS_FOLDER.mkdir(parents=True, exist_ok=True)
 
 ### Temporary Paths
@@ -40,3 +48,13 @@ def check_config():
             f"Missing required .env values: {', '.join(missing)}. "
             f"Copy .env.exampole to .env and fill the values in"
         )
+
+def timestamped_dropbox_path(base_folder, country_key, filename):
+    """Every non-overwriting upload should go through this, so the
+    country-subfolder + never-overwrite rule is enforced in ONE place,
+    not re-implemented per script."""
+    from datetime import datetime, timezone
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    stem, ext = filename.rsplit(".", 1) if "." in filename else (filename, "")
+    ts_filename = f"{run_id}_{filename}"
+    return f"{base_folder}/{country_key}/{ts_filename}"
