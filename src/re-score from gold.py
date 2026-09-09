@@ -14,9 +14,10 @@ import json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from common import config, scoring
+from common import config, scoring, test_prompt.load_speeches
 
-COUNTRY_KEY = "canada"
+RUN_ID = "" ## THIS MUST BE SET MANUALLY
+COUNTRY_KEY = config.COUNTRY
 SAMPLE_KEY = 181
 RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}"
 
@@ -53,7 +54,7 @@ def reparse_gold():
 
 if __name__ == "__main__":
     preds = load_predictions()
-    #gold = reparse_gold()
+    gold = reparse_gold()
     gold_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
     with open(gold_path, "r", encoding="utf-8") as f:
         gold = json.load(f)

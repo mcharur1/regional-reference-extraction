@@ -113,6 +113,12 @@ def _save_and_upload(local_path, dropbox_filename, run_id):
     upload_file(local_path, dropbox_path)
     return dropbox_path
 
+def save_gold_excel_copy(run_id):
+    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_gold.xlsx"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    src_file = config.LOCAL_TEMP_FOLDER / GOLD_FILE
+    path.write_bytes(src_file.read_bytes())
+    _save_and_upload(path, path.name, run_id)
 
 def save_predictions_json(results, run_id):
     path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_predictions.json"
@@ -194,6 +200,7 @@ if __name__ == "__main__":
         golds, _ = save_gold_json(run_id)
         save_comparison_excel(df, results, run_id)
         save_score_report(results, golds, run_id)
+        save_gold_excel_copy(run_id)
 
     elapsed_time = time.perf_counter() - start_time
     minutes, seconds = divmod(elapsed_time, 60)
