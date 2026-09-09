@@ -5,3 +5,4 @@ __pycache__/
 .env
 .idea/
 margie_testing/
+temp_output/
