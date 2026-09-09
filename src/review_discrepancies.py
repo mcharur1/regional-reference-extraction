@@ -25,9 +25,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from common import config, scoring
 
-COUNTRY_KEY = "canada"
-SAMPLE_KEY = 181
-RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}"
+RUN_ID = ""
+COUNTRY_KEY = config.COUNTRY
+SAMPLE_KEY = 180
+RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
 
 NEAR_MATCH_THRESHOLD = 0.5   # similarity ratio above this gets flagged for your eyes
 
@@ -42,9 +43,9 @@ def load_data():
     before reviewing."""
     global _gold, _preds, _reviewed_path, _reviewed
 
-    gold_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
-    pred_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_predictions.json"
-    _reviewed_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_review_log.json"
+    gold_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_gold.json"
+    pred_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_predictions.json"
+    _reviewed_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_review_log.json"
 
     with open(gold_path, "r", encoding="utf-8") as f:
         _gold = json.load(f)

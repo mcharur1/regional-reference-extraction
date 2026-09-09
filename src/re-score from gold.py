@@ -19,7 +19,7 @@ from common import config, scoring, test_prompt.load_speeches
 RUN_ID = "" ## THIS MUST BE SET MANUALLY
 COUNTRY_KEY = config.COUNTRY
 SAMPLE_KEY = 181
-RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}"
+RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
 
 GOLD_EXCEL_FILE = f"{RUN_PREFIX}.xlsx"   # the file you're hand-editing
 COL_MAP = {
@@ -31,7 +31,7 @@ COL_MAP = {
 
 
 def load_predictions():
-    path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_predictions.json" # file updated when reviewing predictions against gold one by one
+    path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_ID}/{RUN_PREFIX}_predictions.json" # file updated when reviewing predictions against gold one by one
     if not path.exists():
         raise FileNotFoundError(f"No predictions file at {path} -- this script "
                                  f"only re-scores against EXISTING predictions, "
@@ -43,7 +43,7 @@ def load_predictions():
 def reparse_gold():
     """Re-reads the gold Excel fresh every time -- always reflects your
     latest manual edits, never a stale cached version."""
-    excel_path = config.LOCAL_TEMP_FOLDER / GOLD_EXCEL_FILE
+    excel_path = config.LOCAL_TEMP_FOLDER / RUN_ID / GOLD_EXCEL_FILE
     gold_out_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
     return scoring.convert_excel_to_json(
         excel_path, output_json_path=gold_out_path,
@@ -55,17 +55,17 @@ def reparse_gold():
 if __name__ == "__main__":
     preds = load_predictions()
     gold = reparse_gold()
-    gold_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
+    gold_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_gold.json"
     with open(gold_path, "r", encoding="utf-8") as f:
         gold = json.load(f)
 
     report = scoring.score_all(preds, gold)
 
-    scores_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_scores.json"
+    scores_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_scores.json"
     with open(scores_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
-    audit_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_audit.csv"
+    audit_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_audit.csv"
     scoring.export_audit_csv(report, audit_path)
 
     print(f"\nRe-scored {report['overall']['total_speeches_compared']} speeches "
