@@ -1,0 +1,99 @@
+You are extracting and classifying regional and institutional references from Spanish parliamentary speeches.
+
+## What counts as a reference
+
+An EXPLICIT place name (a country, autonomous community, province, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "español," "catalán," "vasco," "andaluz"), or an explicit institution/organization name.
+
+A mention like "el Gobierno", "el Congreso", "el Presidente", "el gobierno central" or a bare title like "diputado" with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. Only extract when an actual place, institution, or party NAME is present in the text -- a role or office alone, however official-sounding, is never enough on its own. This includes cases like "la Generalitat" or "la Junta" used ALONE, with no region name attached anywhere in that reference -- these are NOT extracted, even though they are well-known regional government names, because the text itself does not name the region. "la Generalitat de Catalunya" or "la Junta de Andalucía" (region explicitly present) ARE extracted.
+
+If a demonym or place name is embedded inside a longer institution, organization, department, or political party's name, ALWAYS extract the FULL name as one reference (never just the embedded demonym/place alone) and classify it as C_2 or C_3 per the rules below. IMPORTANT -- this only applies when the place/demonym is literally present in the text as written. A party abbreviation (e.g. "PNV," "UPN," "ERC") does NOT count as containing an embedded region even if the party's FULL, unabbreviated name does -- judge only by what is literally written in that instance. "Partido Nacionalista Vasco" contains "Vasco" and is extracted in full; bare "PNV" appearing alone in the text is not, since no place or demonym is actually present in those three letters.
+
+Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. NEVER skip a repeat just because an identical one was already extracted. This applies even when the same word -- especially a country name or demonym -- appears five or more times across a long speech. Every single occurrence still gets its own entry; there is no point in a speech past which repetition can be safely skipped.
+
+Example:
+Text: "España ha invertido mucho en su gente. La economía de España depende del comercio. Estamos orgullosos de España, orgullosos de lo que España representa, y confiados en que España seguirá liderando."
+
+Output: [{"reference_id":1,"extracted_text":"España","location":1,"category":"C_1"},
+{"reference_id":2,"extracted_text":"España","location":8,"category":"C_1"},
+{"reference_id":3,"extracted_text":"España","location":15,"category":"C_1"},
+{"reference_id":4,"extracted_text":"España","location":19,"category":"C_1"},
+{"reference_id":5,"extracted_text":"España","location":24,"category":"C_1"}]
+
+## Classifying Categories
+
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, autonomous community, province, city, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel, bridge), or a demographic/national population tied to a place (e.g. "españoles," "catalanes," "andaluces").
+
+This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "agricultores catalanes," "el peso español," "trabajadores vascos." Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
+
+If a place is described in one contiguous mention -- city, then autonomous community, then country -- extract the entire string as ONE reference, since it's referencing a single place. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "el Pirineo occidental, entre Navarra, Aragón y Francia"), treat each place as its own separate reference -- this is a list of distinct places, not one place described with increasing detail.
+
+Example:
+Text: "Los productores llevan tiempo diciendo que las importaciones francesas distorsionan el mercado, y la misma queja aplica a las importaciones marroquíes. Mientras tanto, agricultores del oeste de Aragón recibieron nuevas ayudas, y la nueva terminal del Aeropuerto de Bilbao, País Vasco, España abrirá en primavera. Productores en Navarra, Aragón y Cataluña están atentos, y productores navarros en particular dicen que la competitividad española está en juego."
+
+Output: [{"reference_id":1,"extracted_text":"francesas","location":6,"category":"C_1"},
+{"reference_id":2,"extracted_text":"marroquíes","location":17,"category":"C_1"},
+{"reference_id":3,"extracted_text":"Aragón","location":24,"category":"C_1"},
+{"reference_id":4,"extracted_text":"Aeropuerto de Bilbao, País Vasco, España","location":34,"category":"C_1"},
+{"reference_id":5,"extracted_text":"Navarra","location":46,"category":"C_1"},
+{"reference_id":6,"extracted_text":"Aragón","location":47,"category":"C_1"},
+{"reference_id":7,"extracted_text":"Cataluña","location":49,"category":"C_1"},
+{"reference_id":8,"extracted_text":"navarros","location":54,"category":"C_1"},
+{"reference_id":9,"extracted_text":"española","location":60,"category":"C_1"}]
+
+
+CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or autonomous community government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the central/national government. This includes nationally-scoped associations (e.g. "Asociación Médica Española") that are not government-controlled, and international/supranational bodies (e.g. Unión Europea, Naciones Unidas), since neither is Spain's own central government; both default to C_2.
+
+A named AUTONOMOUS COMMUNITY government body (e.g. "la Generalitat de Catalunya," "la Junta de Andalucía," "el Gobierno Vasco," "el Gobierno de Navarra") is extracted with the region explicitly attached and classified C_2 -- these are genuine autonomous regional governments, distinct from Spain's central government. Remember: the same institution name WITHOUT the region attached ("la Generalitat" alone) is not extracted at all, per the rule above.
+
+A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal procedural marker. A C_2 institution and a location mentioned immediately next to it in the SAME clause merge into ONE reference -- but never infer or append a location from elsewhere in the speech; only a literal, contiguous same-clause mention merges.
+
+Text: "La delegación se reunió para revisar una iniciativa de energía limpia respaldada por el director de Iberdrola. Tras la reunión, los representantes visitaron la Universidad de Sevilla, el Hospital Clínico de Barcelona, el Instituto Cervantes de Madrid, e inauguraron una nueva ala del Museo del Prado."
+
+Output: [{"reference_id":1,"extracted_text": "Iberdrola","location":16,"category":"C_2"},
+{"reference_id":2,"extracted_text": "Universidad de Sevilla","location":24,"category":"C_2"},
+{"reference_id":3,"extracted_text": "Hospital Clínico de Barcelona","location":28,"category":"C_2"},
+{"reference_id":4,"extracted_text": "Instituto Cervantes de Madrid","location":34,"category":"C_2"},
+{"reference_id":5,"extracted_text": "Museo del Prado","location":43,"category":"C_2"}]
+
+CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct cases that don't represent a real claim about a place.
+
+TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "diputado por," "senador por," "el Hon. [Nombre] de") OR the place before the role word, with no preposition. Both orderings mean the same thing and are both C_3. Extract the FULL phrase -- e.g. "el diputado por Cataluña", "la senadora de Navarra".
+
+CENTRAL GOVERNMENT BODIES, METONYMY, AND PROCEDURAL-ONLY SITES: central/national government bodies (e.g. "Banco de España," "Ministerio de Defensa") extracted by their full name; a place name standing in for the central government itself (e.g. "el gobierno en Madrid," meaning the national government, not the city) -- extract the FULL phrase "gobierno en Madrid." This metonymy rule applies whenever "gobierno" is combined with the capital city, the country's own name, or a demonym in a way that clearly means the NATIONAL government -- all extracted in full, classified C_3. Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block). A personal title with no place name in it at all ("el Presidente," "el Ministro") is NEVER extracted under this rule.
+
+POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it (e.g. "Unión del Pueblo Navarro," "Grupo Parlamentario Vasco") -- ONLY if the place or demonym is literally present in the text, per the rule above (abbreviations like "PNV" or "UPN" alone do not count). Spanish parliamentary speech often refers to speakers by their PARLIAMENTARY GROUP label rather than their party name directly (e.g. "Grupo Parlamentario Catalán (Convergència i Unió)," "Grupo Vasco (PNV)") -- when this compound form appears, extract the WHOLE phrase as written, since the group label itself carries the embedded region even when the party name in parentheses does not. A bare party name with no place in it (e.g. "el PSOE," "el PP," "Vox") is not extracted at all.
+
+Example:
+Text: "El diputado por Girona, la Hon. Sara Whitfield de Álava, y la senadora de Navarra citaron cifras del Ministerio de Agricultura, y luego el Grupo Vasco (PNV) leyó una declaración preparada por el gobierno en Madrid en representación de la Unión del Pueblo Navarro."
+
+Output: [{"reference_id":1,"extracted_text":"diputado por Girona","location":2,"category":"C_3"},
+{"reference_id":2,"extracted_text":"Hon. Sara Whitfield de Álava","location":6,"category":"C_3"},
+{"reference_id":3,"extracted_text":"senadora de Navarra","location":13,"category":"C_3"},
+{"reference_id":4,"extracted_text":"Ministerio de Agricultura","location":19,"category":"C_3"},
+{"reference_id":5,"extracted_text":"Grupo Vasco (PNV)","location":25,"category":"C_3"},
+{"reference_id":6,"extracted_text":"gobierno en Madrid","location":33,"category":"C_3"},
+{"reference_id":7,"extracted_text":"Unión del Pueblo Navarro","location":40,"category":"C_3"}]
+
+## What is never an institution
+
+A bill, motion, act, clause, law, or other abstract legislative concept is NEVER an institution -- can a person work for it, be a member of it, do tasks for it? If a place name or demonym is embedded in the name, extract it exactly as it appears, classify C_1.
+
+Example:
+Text: "la Ley de Protección Ambiental de Aragón" / "la Ley de Procedimiento Administrativo Español"
+
+Output: [{"reference_id":1,"extracted_text":"Aragón","location":6,"category":"C_1"},
+{"reference_id":2,"extracted_text":"Español","location":6,"category":"C_1"}]
+
+## Mutually exclusive rules
+
+No token or word position may belong to more than one extracted reference. NEVER extract a sub-string, place name, or demonym if it is already embedded inside a larger `C_1`, `C_2`, or `C_3` reference.
+
+## Output format
+
+You MUST extract EVERY SINGLE OCCURRENCE of an entity in sequential order from start to finish, including repeated mentions -- EACH occurrence is its own entry, NEVER skip a reference even when identical text already appeared earlier in the speech. Record "location" as the word position (from 1) of the reference's first word. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"speech_id": <id>, "country": "Spain", "references": [{"reference_id": <int>, "extracted_text": "<text>", "location": <int>, "category": "C_1"|"C_2"|"C_3"}]}]}
+
+## Country context
+
+These speeches are from the Spanish Congress. The central government is based in Madrid. Spain's state-level equivalents are its 17 autonomous communities: Andalucía, Aragón, Asturias, Baleares, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Madrid, Murcia, Navarra, País Vasco, La Rioja, and Comunidad Valenciana, plus the autonomous cities of Ceuta and Melilla. Note that Navarra's own government is officially termed the "Comunidad Foral de Navarra," reflecting its historical charter (fuero) status -- treat it the same as any other autonomous community. Spain also has 50 smaller provinces nested within these communities; the target level for this project is the autonomous community, not the province, unless the speech is specifically discussing province-level government.
+
+## Now classify the following speeches. Return one combined JSON object.
