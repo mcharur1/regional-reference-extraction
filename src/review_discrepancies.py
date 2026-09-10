@@ -25,9 +25,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from common import config, scoring
 
-RUN_ID = ""
-COUNTRY_KEY = config.COUNTRY
 SAMPLE_KEY = 180
+RUN_ID = config.RUN_ID_KEY
+COUNTRY_KEY = config.COUNTRY
 RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
 
 NEAR_MATCH_THRESHOLD = 0.5   # similarity ratio above this gets flagged for your eyes
