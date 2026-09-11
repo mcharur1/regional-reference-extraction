@@ -707,6 +707,6 @@ For interactive review, use `src/review.ipynb` between steps 2 and 4.
 
 ---
 
-## In one sentence
+## Main Goal
 
-**Test a prompt → review the disagreements → correct local gold/predictions if appropriate → rescore without calling the LLM → archive the reviewed version → analyze the runs.**
+**Arrive to a prompt that, after your human review, reaches a recall and precision of at least 90%. When such prompt is ready, commit ONLY the <country>.txt file to the main branch. NO OTHER FILES should be changed when merging a branch to main.**
