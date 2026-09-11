@@ -8,6 +8,9 @@ from dotenv import load_dotenv
 
 load_dotenv() # reads the .env file in the project root
 
+### Run ID (for reviewing logs)
+RUN_ID_KEY = "20260910_132638" # UPDATE THIS MANUALLY FOR REVIEWING SPECIFIC RUN
+
 ### Country
 COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
 
@@ -58,3 +61,26 @@ def timestamped_dropbox_path(base_folder, country_key, filename):
     stem, ext = filename.rsplit(".", 1) if "." in filename else (filename, "")
     ts_filename = f"{run_id}_{filename}"
     return f"{base_folder}/{country_key}/{ts_filename}"
+
+def local_run_dir(country_key, run_id):
+    """src/validation/results/{country}/{run_id}/"""
+    base = Path(__file__).resolve().parent.parent  # common/ -> src/
+    d = base / "validation" / "results" / country_key / run_id
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+def local_run_logs_dir(country_key, run_id):
+    d = local_run_dir(country_key, run_id) / "logs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+def dropbox_run_dir(country_key, run_id):
+    return f"/{country_key}/temp_output/{run_id}"
+
+def dropbox_run_logs_dir(country_key, run_id):
+    return f"{dropbox_run_dir(country_key, run_id)}/logs"
+
+def dropbox_country_root(country_key):
+    """Where the LIVE/master gold Excel lives -- separate from any
+    per-run snapshot, which is a frozen copy taken at run start."""
+    return f"/{country_key}"

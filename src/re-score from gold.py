@@ -1,75 +1,72 @@
 """
 src/rescore_from_gold.py
 
-Re-parses the gold-standard EXCEL file fresh (after you've hand-corrected
-entries following manual review) and re-scores it against the EXISTING
-prediction file already saved on disk -- NO LLM call, no cost, no wait.
+Re-scores hand-edited LOCAL gold.json and predictions.json for a given
+run_id -- NO LLM call, NO Dropbox interaction (that's upload_changes_to_dropbox.py's
+job). The output OVERWRITES on every call, so you can iterate freely while
+reviewing -- but the run's ORIGINAL scores.json is never touched, so you
+always have both to compare.
 
-Run every time you edit the gold Excel and want updated scores:
-    python -m src.rescore_from_gold
+Run: python -m src.rescore_from_gold
 """
 
-import sys
-import json
+import sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from common import config, scoring, test_prompt.load_speeches
+from common import config, scoring
 
-RUN_ID = "" ## THIS MUST BE SET MANUALLY
 COUNTRY_KEY = config.COUNTRY
-SAMPLE_KEY = 181
-RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
-
-GOLD_EXCEL_FILE = f"{RUN_PREFIX}.xlsx"   # the file you're hand-editing
-COL_MAP = {
-    "id": "idx", "text": "text",
-    "gold_c1": "Regional References (state, city, minicipality, parishes...)",
-    "gold_c2": "Institutional Refereces (schools, museums, factories...)",
-    "gold_c3": "Parliamentary Procedural or Government Bodies",
-}
+SAMPLE_KEY = 180
+RUN_ID = "20260911_092027"   # <-- set to the run you're reviewing
+RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
 
 
-def load_predictions():
-    path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_ID}/{RUN_PREFIX}_predictions.json" # file updated when reviewing predictions against gold one by one
-    if not path.exists():
-        raise FileNotFoundError(f"No predictions file at {path} -- this script "
-                                 f"only re-scores against EXISTING predictions, "
-                                 f"it never calls the model.")
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def reparse_gold():
-    """Re-reads the gold Excel fresh every time -- always reflects your
-    latest manual edits, never a stale cached version."""
-    excel_path = config.LOCAL_TEMP_FOLDER / RUN_ID / GOLD_EXCEL_FILE
-    gold_out_path = config.VALIDATION_RESULTS_FOLDER / f"{RUN_PREFIX}_gold.json"
-    return scoring.convert_excel_to_json(
-        excel_path, output_json_path=gold_out_path,
-        col_map={"C_1": COL_MAP["gold_c1"], "C_2": COL_MAP["gold_c2"], "C_3": COL_MAP["gold_c3"]},
-        id_col=COL_MAP["id"], text_col=COL_MAP["text"],
-    )
+def filestem():
+    return f"{RUN_PREFIX}_{RUN_ID}"
 
 
 if __name__ == "__main__":
-    preds = load_predictions()
-    gold = reparse_gold()
-    gold_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_gold.json"
+    run_dir = config.local_run_dir(COUNTRY_KEY, RUN_ID)
+    stem = filestem()
+
+    gold_path = run_dir / f"{stem}_gold.json"
+    pred_path = run_dir / f"{stem}_predictions.json"
+    original_scores_path = run_dir / f"{stem}_scores.json"       # never touched
+    rescored_path = run_dir / f"{stem}_rescored.json"            # overwritten each run
+    audit_path = run_dir / f"{stem}_rescored_audit.csv"          # overwritten each run
+
+    if not gold_path.exists() or not pred_path.exists():
+        raise FileNotFoundError(
+            f"Expected both {gold_path.name} and {pred_path.name} in {run_dir} -- "
+            f"run test_prompt.py for this run_id first, then hand-edit these two files."
+        )
+
     with open(gold_path, "r", encoding="utf-8") as f:
-        gold = json.load(f)
+        golds = json.load(f)
+    with open(pred_path, "r", encoding="utf-8") as f:
+        preds = json.load(f)
 
-    report = scoring.score_all(preds, gold)
+    report = scoring.score_all(preds, golds)
 
-    scores_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_scores.json"
-    with open(scores_path, "w", encoding="utf-8") as f:
+    with open(rescored_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
-    audit_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_audit.csv"
     scoring.export_audit_csv(report, audit_path)
 
-    print(f"\nRe-scored {report['overall']['total_speeches_compared']} speeches "
-          f"against your latest gold file (no LLM call).")
+    print(f"Re-scored {report['overall']['total_speeches_compared']} speeches "
+          f"for run {RUN_ID} (from your hand-edited local files).")
     print(f"precision={report['overall']['precision']} recall={report['overall']['recall']} "
           f"f1={report['overall']['f1']}")
-    print(f"Saved: {scores_path}\nSaved: {audit_path}")
+
+    if original_scores_path.exists():
+        with open(original_scores_path, "r", encoding="utf-8") as f:
+            original = json.load(f)
+        o = original["overall"]
+        print(f"\nOriginal (unmodified) scores for comparison: "
+              f"precision={o['precision']} recall={o['recall']} f1={o['f1']}")
+    else:
+        print(f"\n(No original {original_scores_path.name} found to compare against.)")
+
+    print(f"\nSaved (overwritten): {rescored_path.name}, {audit_path.name}")
+    print(f"Untouched: {original_scores_path.name}")

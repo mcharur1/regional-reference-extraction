@@ -1,61 +1,70 @@
 """
 src/test_prompt.py
 
-Runs the LLM against a chosen country/sample's gold-standard speeches,
-scores the result, and saves everything to validation/results/ AND
-Dropbox. Every run starts from a clean slate FOR THAT country+sample ONLY.
+Runs the LLM against a chosen country/sample's gold-standard speeches.
+run_id is generated ONCE at the very start, before anything else -- this
+is what lets the gold file be snapshotted at true run start, not
+after-the-fact.
 
 Run: python -m src.test_prompt
 """
 
-import sys
-import json
-import time
+import sys, json, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import pandas as pd
+from datetime import datetime, timezone
 from common import config, api_client, scoring
 from common.dropbox_utilities import download_file, upload_file
 from common.run_logger import RunLogger
 
-### Configuration
-
 COUNTRY_KEY = config.COUNTRY
 SAMPLE_KEY = 180
-
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
 
 COL_MAP = {
-    "id": "idx",
-    "text": "text",
+    "id": "idx", "text": "text",
     "gold_c1": "Regional References (state, city, minicipality, parishes...)",
     "gold_c2": "Institutional Refereces (schools, museums, factories...)",
     "gold_c3": "Parliamentary Procedural or Government Bodies",
 }
 
 
-### Clean previous gold file
-
-def clean_previous_outputs():
-    removed = []
-    for path in config.VALIDATION_RESULTS_FOLDER.glob(f"{RUN_PREFIX}_*"):
-        path.unlink()
-        removed.append(path.name)
-    if removed:
-        print(f"Cleared {len(removed)} previous file(s) for '{RUN_PREFIX}': {removed}")
+def new_run_id():
+    return datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 
-# Load gold speeches from Dropbox
+def filestem(run_id):
+    """The shared {country}{sample}{run_id} prefix used in every filename."""
+    return f"{RUN_PREFIX}_{run_id}"
 
-def load_speeches():
-    local_path = config.LOCAL_TEMP_FOLDER / GOLD_FILE
-    dropbox_path = f"{config.DROPBOX_COUNTRY_FOLDER}/{GOLD_FILE}"
-    download_file(dropbox_path, local_path)   # always overwrites local_path
-    df = pd.read_excel(local_path)
+
+# ---------------------------------------------------------------------------
+# GOLD FILE -- download the LIVE master, then snapshot a frozen copy into
+# this run's own folder (local + Dropbox), so the run always has a
+# traceable, permanent record of exactly what gold state it used.
+# ---------------------------------------------------------------------------
+
+def load_and_snapshot_gold(run_id):
+    live_local_path = config.LOCAL_TEMP_FOLDER / GOLD_FILE
+    live_dropbox_path = f"{config.dropbox_country_root(COUNTRY_KEY)}/{GOLD_FILE}"
+    download_file(live_dropbox_path, live_local_path)  # always fresh, overwrites local cache
+
+    df = pd.read_excel(live_local_path)
     print(f"Loaded {len(df)} speeches for {RUN_PREFIX} (fresh from Dropbox). "
           f"Columns: {list(df.columns)}")
+
+    # Snapshot: a frozen, run-specific copy -- never touched again after this
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
+    snapshot_path = run_dir / f"{filestem(run_id)}_gold.xlsx"
+    df.to_excel(snapshot_path, index=False)
+
+    dropbox_snapshot_path = f"{config.dropbox_run_dir(COUNTRY_KEY, run_id)}/{snapshot_path.name}"
+    upload_file(snapshot_path, dropbox_snapshot_path)
+    print(f"Snapshotted gold file for this run: {snapshot_path.name}")
+
     return df
 
 
@@ -67,17 +76,18 @@ def get_speeches(df, speech_ids=None):
     return list(zip(df[COL_MAP["id"]], df[COL_MAP["text"]]))
 
 
-### Run the LLM
+# ---------------------------------------------------------------------------
+# RUN THE LLM
+# ---------------------------------------------------------------------------
 
-def run_speeches(speeches, verbose=True):
+def run_speeches(speeches, run_id, verbose=True):
     config.check_config()
     prompt = api_client.load_prompt(COUNTRY_KEY)
 
-    logger = RunLogger(COUNTRY_KEY, run_type="test")
+    logger = RunLogger(COUNTRY_KEY, run_type="test", run_id=run_id)
     logger.set_prompt(prompt)
 
     all_results = {}
-
     for idx, (speech_id, text) in enumerate(speeches, 1):
         word_count = len(text.split())
         token = logger.start_speech(speech_id, word_count)
@@ -103,47 +113,43 @@ def run_speeches(speeches, verbose=True):
                 print("  (no references extracted)")
 
     logger.finalize(upload=True)
-    return all_results, logger.run_id
+    return all_results
 
 
-### Save results (locally and remote to Dropbox) by run_id
+# ---------------------------------------------------------------------------
+# SAVE -- everything into this run's dedicated local + Dropbox folder
+# ---------------------------------------------------------------------------
 
-def _save_and_upload(local_path, dropbox_filename, run_id):
-    dropbox_path = f"{config.DROPBOX_TEMP_OUTPUT_FOLDER}/{run_id}/{dropbox_filename}"
+def _save_and_upload(local_path, run_id, filename):
+    dropbox_path = f"{config.dropbox_run_dir(COUNTRY_KEY, run_id)}/{filename}"
     upload_file(local_path, dropbox_path)
-    return dropbox_path
 
-def save_gold_excel_copy(run_id):
-    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_gold.xlsx"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    src_file = config.LOCAL_TEMP_FOLDER / GOLD_FILE
-    path.write_bytes(src_file.read_bytes())
-    _save_and_upload(path, path.name, run_id)
 
 def save_predictions_json(results, run_id):
-    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_predictions.json"
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
+    path = run_dir / f"{filestem(run_id)}_predictions.json"
     with open(path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
     print(f"Saved predictions: {path.name}")
-    _save_and_upload(path, path.name, run_id)
+    _save_and_upload(path, run_id, path.name)
     return path
 
 
 def save_gold_json(run_id):
-    """Bug fix: run_id is now an actual parameter, not an undefined bare
-    name. Also now uploaded to Dropbox like every other output."""
-    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_gold.json"
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
+    gold_excel = run_dir / f"{filestem(run_id)}_gold.xlsx"  # the snapshot, not the live master
+    path = run_dir / f"{filestem(run_id)}_gold.json"
     golds = scoring.convert_excel_to_json(
-        config.LOCAL_TEMP_FOLDER / GOLD_FILE, output_json_path=path, col_map={
+        gold_excel, output_json_path=path, col_map={
             "C_1": COL_MAP["gold_c1"], "C_2": COL_MAP["gold_c2"], "C_3": COL_MAP["gold_c3"],
         }, id_col=COL_MAP["id"], text_col=COL_MAP["text"],
     )
     print(f"Saved gold: {path.name}")
-    _save_and_upload(path, path.name, run_id)
+    _save_and_upload(path, run_id, path.name)
     return golds, path
 
 
-def save_comparison_excel(df, results, run_id):
+def save_comparison_csv(df, results, run_id):
     formatted = {}
     for speech_id, refs in results.items():
         for cat in ["C_1", "C_2", "C_3"]:
@@ -158,19 +164,21 @@ def save_comparison_excel(df, results, run_id):
     df_copy[COL_MAP["id"]] = df_copy[COL_MAP["id"]].astype(str)
     merged = df_copy.merge(preds_df, on=COL_MAP["id"], how="left")
 
-    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_comparison.xlsx"
-    merged.to_excel(path, index=False)
-    print(f"Saved comparison Excel: {path.name}")
-    _save_and_upload(path, path.name, run_id)
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
+    path = run_dir / f"{filestem(run_id)}_comparison.csv"
+    merged.to_csv(path, index=False)
+    print(f"Saved comparison: {path.name}")
+    _save_and_upload(path, run_id, path.name)
 
 
 def save_score_report(preds, golds, run_id):
     report = scoring.score_all(preds, golds)
-    path = config.VALIDATION_RESULTS_FOLDER / run_id / f"{RUN_PREFIX}_{run_id}_scores.json"
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
+    path = run_dir / f"{filestem(run_id)}_scores.json"
     with open(path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
     print(f"Saved score report: {path.name}")
-    _save_and_upload(path, path.name, run_id)
+    _save_and_upload(path, run_id, path.name)
 
     print(f"Overall: precision={report['overall']['precision']} "
           f"recall={report['overall']['recall']} f1={report['overall']['f1']} | "
@@ -179,29 +187,29 @@ def save_score_report(preds, golds, run_id):
     return report
 
 
-#### Main
+# ---------------------------------------------------------------------------
+# MAIN
+# ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
     start_time = time.perf_counter()
-    #TARGET_IDS = [int,int]     # Run several speech id
-    #TARGET_IDS = None          # Run all speeches
-    TARGET_IDS = 134059         # Run a single speech
+    run_id = new_run_id()   # generated FIRST -- everything else keys off this
+    print(f"Run ID: {run_id}")
 
-    # clean_previous_outputs()   # uncomment to clear this country+sample's prior local files
+    TARGET_IDS = 134059
 
-    df = load_speeches()
+    df = load_and_snapshot_gold(run_id)   # gold archived at true run start
     speeches = get_speeches(df, speech_ids=TARGET_IDS)
 
     if not speeches:
         print("No speeches matched TARGET_IDS.")
     else:
-        results, run_id = run_speeches(speeches)
+        results = run_speeches(speeches, run_id)
         save_predictions_json(results, run_id)
         golds, _ = save_gold_json(run_id)
-        save_comparison_excel(df, results, run_id)
+        save_comparison_csv(df, results, run_id)
         save_score_report(results, golds, run_id)
-        save_gold_excel_copy(run_id)
 
     elapsed_time = time.perf_counter() - start_time
     minutes, seconds = divmod(elapsed_time, 60)
-    print(f"\nExecution finished in {int(minutes)}m {seconds:.2f}s (Total: {elapsed_time:.2f} seconds).")
+    print(f"\nExecution finished in {int(minutes)}m {seconds:.2f}s.")

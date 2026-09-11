@@ -26,11 +26,11 @@ LOG_FIELDS = [
 
 
 class RunLogger:
-    def __init__(self, country_key, run_type="test"):
+    def __init__(self, country_key, run_type="test", run_id=None):
         self.country_key = country_key
         self.run_type = run_type
         self.run_start = datetime.now(timezone.utc)
-        self.run_id = self.run_start.strftime("%Y%m%d_%H%M%S")  # sortable, unique
+        self.run_id = run_id or self.run_start.strftime("%Y%m%d_%H%M%S")
         self.speech_rows = []
         self.prompt_hash = None
 
@@ -108,10 +108,10 @@ class RunLogger:
             summary["avg_cost_per_speech_usd"] = round(
                 summary["total_estimated_cost_usd"] / summary["total_speeches"], 6)
 
-        local_dir = config.VALIDATION_RESULTS_FOLDER / self.run_id / "logs"
-        local_dir.mkdir(parents=True, exist_ok=True)
-
+        local_dir = config.local_run_logs_dir(self.country_key, self.run_id)
         summary_path = local_dir / f"{self.run_id}_run_summary.json"
+        csv_path = local_dir / f"{self.run_id}_speech_log.csv"
+
         with open(summary_path, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2, ensure_ascii=False)
 
@@ -128,7 +128,8 @@ class RunLogger:
         print(f"Saved: {summary_path.name}, {csv_path.name}")
 
         if upload:
-            upload_file(summary_path, f"{config.DROPBOX_TEMP_OUTPUT_FOLDER}/{self.run_id}/logs/{summary_path.name}")
-            upload_file(csv_path, f"{config.DROPBOX_TEMP_OUTPUT_FOLDER}/{self.run_id}/logs/{csv_path.name}")
+            dropbox_dir = config.dropbox_run_logs_dir(self.country_key, self.run_id)
+            upload_file(summary_path, f"{dropbox_dir}/{summary_path.name}")
+            upload_file(csv_path, f"{dropbox_dir}/{csv_path.name}")
 
         return summary
