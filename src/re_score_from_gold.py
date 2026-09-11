@@ -1,5 +1,5 @@
 """
-src/rescore_from_gold.py
+src/re_score_from_gold.py
 
 Re-scores hand-edited LOCAL gold.json and predictions.json for a given
 run_id -- NO LLM call, NO Dropbox interaction (that's upload_changes_to_dropbox.py's
