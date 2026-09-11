@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import config, scoring
 
 SAMPLE_KEY = 180
-RUN_ID = config.RUN_ID_KEY
+RUN_ID = "20260911_095144"
 COUNTRY_KEY = config.COUNTRY
 RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
 
@@ -38,14 +38,17 @@ _reviewed_path = None
 _reviewed = {}
 
 
-def load_data():
+def load_data(run_id=RUN_ID):
     """Loads gold and predictions from validation/results/. Call once
     before reviewing."""
     global _gold, _preds, _reviewed_path, _reviewed
 
-    gold_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_gold.json"
-    pred_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_predictions.json"
-    _reviewed_path = config.VALIDATION_RESULTS_FOLDER / RUN_ID / f"{RUN_PREFIX}_review_log.json"
+    run_prefix = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{run_id}"
+    run_dir = config.local_run_dir(COUNTRY_KEY, run_id) if hasattr(config, "local_run_dir") else (config.VALIDATION_RESULTS_FOLDER / run_id)
+
+    gold_path = run_dir / f"{run_prefix}_gold.json"
+    pred_path = run_dir / f"{run_prefix}_predictions.json"
+    _reviewed_path = run_dir / f"{run_prefix}_review_log.json"
 
     with open(gold_path, "r", encoding="utf-8") as f:
         _gold = json.load(f)
@@ -57,7 +60,7 @@ def load_data():
         with open(_reviewed_path, "r", encoding="utf-8") as f:
             _reviewed = json.load(f)
 
-    print(f"Loaded {len(_gold)} gold speeches, {len(_preds)} predicted speeches.")
+    print(f"Loaded {len(_gold)} gold speeches, {len(_preds)} predicted speeches for run {run_id}.")
     print(f"{len(_reviewed)} already marked reviewed.")
 
 

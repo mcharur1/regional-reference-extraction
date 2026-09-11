@@ -5,7 +5,7 @@ Pulls one run's (or every run's) logs, scores, and predictions from its
 dedicated Dropbox run folder and merges them into one per-speech dataset.
 
 Usage:
-    python -m src.analyze_run
+    python -m src.analyze_run -- the latest
     python -m src.analyze_run --run-id 20260910_091500
     python -m src.analyze_run --all-runs
 """

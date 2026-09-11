@@ -192,11 +192,14 @@ def save_score_report(preds, golds, run_id):
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    start_time = time.perf_counter()
+    start_time = time.perf_counter() # Generates UTC timestamp
     run_id = new_run_id()   # generated FIRST -- everything else keys off this
     print(f"Run ID: {run_id}")
 
-    TARGET_IDS = 134059
+    #TARGET_IDS = 11111 # Run a single speech with id 1111
+    #TARGET_IDS = None # Run all speeches in file
+    TARGET_IDS = [134059,497692] ### UPDATE
+
 
     df = load_and_snapshot_gold(run_id)   # gold archived at true run start
     speeches = get_speeches(df, speech_ids=TARGET_IDS)
