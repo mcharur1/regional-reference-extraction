@@ -8,3 +8,4 @@ margie_testing/
 temp_output/
 src/temp_output/*
 src/validation/results/*
+.DS_Store
