@@ -433,16 +433,12 @@ Here's exactly what to do:
    git commit -m "Final prompt for <your-country> — 90%+ precision/recall"
    git push origin country/<your-country>
    ```
-2. **Email Margarita** (don't worry about GitHub or pull requests — she'll
-   take care of that from her end) with:
+2. **Email Margarita** with:
    - Your country
    - Final precision and recall numbers
    - Confirmation that you ran the three commands above successfully
-   - (Optional but helpful) the `run_id` of the full sample test you're
-     quoting
-
-That's it — that email is your official handoff. Margarita will review
-your branch and merge it into the main project herself.
+   - The `run_id` of the full sample test you're quoting
+   - Wait for next steps
 
 ---
 
