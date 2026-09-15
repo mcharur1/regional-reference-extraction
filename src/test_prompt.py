@@ -80,20 +80,23 @@ def get_speeches(df, speech_ids=None):
 # RUN THE LLM
 # ---------------------------------------------------------------------------
 
-def run_speeches(speeches, run_id, verbose=True):
+def run_speeches(speeches, run_id, prompt_text=None, verbose=True, progress_callback=None):
     config.check_config()
-    prompt = api_client.load_prompt(COUNTRY_KEY)
+    # NEW: allow an edited, unsaved prompt to override the on-disk file.
+    # Old behavior (load from prompts/<country>.txt) is preserved when prompt_text is None.
+    prompt = prompt_text if prompt_text is not None else api_client.load_prompt(COUNTRY_KEY)
 
     logger = RunLogger(COUNTRY_KEY, run_type="test", run_id=run_id)
     logger.set_prompt(prompt)
 
     all_results = {}
+    total = len(speeches)
     for idx, (speech_id, text) in enumerate(speeches, 1):
         word_count = len(text.split())
         token = logger.start_speech(speech_id, word_count)
 
         if verbose:
-            print(f"\n[{idx}/{len(speeches)}] Speech ID: {speech_id} ({word_count} words)")
+            print(f"\n[{idx}/{total}] Speech ID: {speech_id} ({word_count} words)")
 
         refs, call_count, usage_list = api_client.process_speech(prompt, speech_id, text, verbose=verbose)
         all_results[str(speech_id)] = refs
@@ -105,6 +108,10 @@ def run_speeches(speeches, run_id, verbose=True):
             chunk_word_counts = [len(c[0].split()) for c in chunks]
 
         logger.end_speech(token, chunk_word_counts, usage_list, len(refs))
+
+        # NEW: let a caller (the UI) observe progress without changing return semantics.
+        if progress_callback:
+            progress_callback(idx, total, speech_id, refs)
 
         if verbose:
             for r in refs:

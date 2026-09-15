@@ -79,7 +79,20 @@ class RunLogger:
             "estimated_cost_usd": round(cost, 6),
         }
         self.speech_rows.append(row)
+        self._flush_local_partial()  # NEW — cheap, makes a crash mid-run non-catastrophic
         return row
+
+    def _flush_local_partial(self):
+        """Rewrites the per-speech CSV after every speech so a crash mid-run
+        leaves a valid, inspectable partial log instead of nothing at all.
+        Does NOT touch Dropbox — that still only happens in finalize()."""
+        local_dir = config.local_run_logs_dir(self.country_key, self.run_id)
+        csv_path = local_dir / f"{self.run_id}_speech_log.csv"
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=LOG_FIELDS)
+            writer.writeheader()
+            writer.writerows(self.speech_rows)
+
 
     def finalize(self, upload=True):
         """Writes the run summary + per-speech CSV locally, uploads both to

@@ -23,7 +23,7 @@ Output: [{"reference_id":1,"extracted_text":"Canada","location":1,"category":"C_
 
 CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, province, city, county, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel, bridge), or a demographic/national population tied to a place (e.g. "Canadians," "Albertans").
 
-This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "Canadian players," "Canadian Dollars," "Albertan farmers." Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
+This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "Canadian players," "Canadian Dollars," "Albertan farmers", "Canadian owned territory". Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
 
 If a place is described in one contiguous mention -- city, then province, then country (e.g. "Lions Gate Bridge, Vancouver, British Columbia, Canada") -- extract the entire string as ONE reference, since it's referencing a single place. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "the border region between Alberta, Saskatchewan, and Montana"), treat each place as its own separate reference.
 

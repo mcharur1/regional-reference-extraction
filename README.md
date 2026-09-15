@@ -1,712 +1,517 @@
-# Regional Reference Extraction - Configuration
+# Regional Reference Extraction — Prompt-Tuning Workbench
 
-## Overview and Status
+## 1. What this project is
 
-Extracting and classifying regional/institutional references from parliamentary speeches across 8 countries, using GPT-5 nano. Canada is finalized (90% precision, 89.4% recall). Each other country is  being tested and tuned independently.
-
-## Setup (do this once, on your own machine)
-
-1. Contact **Margarita** to get access to Github and Dropbox.
-
-1. Clone the repo, then check out YOUR country's branch:
-```
-git clone https://github.com/mcharur1/regional-reference-extraction.git
-cd regional-reference-extraction
-git checkout country/<your-country> 
-```
-2. Create your virtual environment and install dependencies:
-```
-python -m venv .venv
-source .venv/bin/activate # .venv\Scripts\Activate.ps1 on Windows
-pip install -r requirements.txt
-```
-3. Copy `.env.example` to `.env` and fill in your OWN values:
-   - `OPENAI_API_KEY` — ask **Margarita** for country-specific API key. Each country uses a separate key/account so testing budgets and rate limits stay independent.
-   - Dropbox credentials — shared team Dropbox app, ask **Margarita** for the app key/secret/refresh token.
-
-4. Confirm access works:
-```
-python -c "from common.dropbox_utilities import list_files; from common import config; list_files(config.DROPBOX_LOGS_FOLDER)"
-```
-
-
-# Regional Reference Extraction – User Manual
-
-This repository contains the tools used to test an extraction prompt against a gold-standard speech sample, review disagreements, optionally correct the local gold/prediction files, rescore the run, archive the reviewed files to Dropbox, and analyze run performance and cost.
-
-The intended workflow is:
-
-```text
-1. test_prompt.py
-       ↓
-2. review_discrepancies.py
-       ↓
-3. review.ipynb
-       ↓
-4. re-score from gold.py
-       ↓
-5. upload_changes_to_dropbox.py
-       ↓
-6. analyze_run.py
-```
-
-The important concept is the **run ID**. A run ID identifies one complete prompt test and ties together its gold snapshot, predictions, scores, logs, and later review files.
-
----
-
-## Before you start
-
-The installation/configuration steps are documented above. This portion of the guide assumes that the project is already installed and that the required environment variables and Dropbox/OpenAI access are working.
-
-Before running a workflow, make sure you know:
-
-- which `COUNTRY` you are testing (configured in `src/common/config.py`)
-- which sample you are testing (`SAMPLE_KEY` in the scripts)
-- which prompt file will be used (`prompts/<COUNTRY>.txt`)
-- which speech IDs you want to test
-- which **run ID** you are reviewing when you get to the review/rescoring steps
-
-> **Important:** several scripts currently keep `SAMPLE_KEY` and/or `RUN_ID` as constants near the top of the file. Update these values before running the script for a different sample/run.
-
----
-
-# 1. Run a prompt test with `test_prompt.py`
-
-## What this does
-
-`test_prompt.py` is the starting point for a new test run. It:
-
-1. Creates a new UTC run ID.
-2. Downloads the current master gold Excel file from Dropbox.
-3. Saves a **frozen snapshot of the gold file** for this run.
-4. Runs the configured OpenAI prompt against the selected speeches.
-5. Handles long speeches by chunking them automatically.
-6. Saves the model predictions, gold JSON, comparison CSV, and original score report.
-7. Writes per-run/per-speech logs containing timing, token usage, number of API calls, references extracted, and estimated cost.
-8. Uploads the run outputs and logs to the run's Dropbox folder.
-
-The gold snapshot is important: the run can always be traced back to the exact gold data that was used when the test started.
-
-## What you need to edit
-
-Open `src/test_prompt.py` and look near the bottom within `main` for:
-
-```python
-#TARGET_IDS = 11111 # Run a single speech with id 1111
-#TARGET_IDS = None # Run all speeches in file
-TARGET_IDS = [134059,497692] ### UPDATE
-```
-
-Choose one of these patterns:
-
-### Test selected speeches
-
-```python
-TARGET_IDS = [134059, 497692]
-```
-
-### Test one speech
-
-```python
-TARGET_IDS = [134059]
-```
-
-### Test the entire sample
-
-```python
-TARGET_IDS = None
-```
-
-For prompt testing, it is usually safest to start with a small list of speech IDs before running the full sample.
-
-## Run it
-
-From the repository's parent directory:
-
-```bash
-python -m src.test_prompt
-```
-
-The script prints the generated **run ID** near the beginning. Save that value; you will need it for the review and rescoring steps.
-
-Example:
-
-```text
-Run ID: 20260911_095144
-```
-
-## What gets created
-
-For a run such as `20260911_095144`, the local run directory is approximately:
-
-```text
-src/validation/results/<COUNTRY>/20260911_095144/
-├── <country>_sample<SAMPLE>_<RUN_ID>_gold.xlsx
-├── <country>_sample<SAMPLE>_<RUN_ID>_gold.json
-├── <country>_sample<SAMPLE>_<RUN_ID>_predictions.json
-├── <country>_sample<SAMPLE>_<RUN_ID>_comparison.csv
-├── <country>_sample<SAMPLE>_<RUN_ID>_scores.json
-└── logs/
-    ├── <RUN_ID>_run_summary.json
-    └── <RUN_ID>_speech_log.csv
-```
-
-The same run data is also uploaded to Dropbox under the run-specific folder.
-
-## How scoring works at this stage
-
-The original score is based on an **exact match of `(category, extracted_text)`**, after trimming whitespace and normalizing case. For example, two references with different wording do not count as the same reference even if they are semantically similar.
-
-The main metrics are:
-
-- **TP (true positive):** gold and model contain the same reference.
-- **FP (false positive):** the model predicted a reference that is not in gold.
-- **FN (false negative):** gold contains a reference that the model missed.
-- **Precision:** how many model predictions were correct.
-- **Recall:** how many gold references were found.
-- **F1:** balance of precision and recall.
-
-The three extraction categories are:
+We extract and classify regional/institutional references from parliamentary
+speeches across 8 countries (Canada, USA, Australia, Spain, Mexico,
+Switzerland, Portugal, Turkey) using OpenAI's GPT-5 nano. Every reference
+found in a speech gets classified into one of three categories:
 
 | Category | Meaning |
 |---|---|
-| `C_1` | Regional reference |
-| `C_2` | Institutional reference |
-| `C_3` | Parliamentary procedural / government body |
+| `C_1` | **Regional Reference** — a substantive geographic claim |
+| `C_2` | **Institutional Reference** — a named institution/organization tied to a place |
+| `C_3` | **Parliamentary Procedural / Government Body** — titles, federal metonymy, political parties (excluded from the final research metric) |
+
+Canada's prompt is finalized (90% precision, 89.4% recall). Each of the
+other 7 countries is being independently tuned by one Research Assistant
+(RA), working in their own git branch with their own OpenAI API key, using
+the tool described in this README.
+
+**Main goal:** get every country's prompt to **at least 90% precision and
+90% recall**, the same way Canada's was reached.
 
 ---
 
-# 2. Review discrepancies with `review_discrepancies.py`
+## 2. What changed (read this even if you used this repo before)
 
-## What this does
+This repo used to be a set of command-line scripts run directly with
+`python -m src.something`, with `RUN_ID` and `TARGET_IDS` hand-edited inside
+files before every run. **That workflow is gone.**
 
-`review_discrepancies.py` is a **review aid**, not an automatic correction tool.
+Everything is now done through a **browser-based app**, run locally via
+Docker. You will almost never touch a terminal again except for the
+one-time setup below and the final "hand it off to Margarita" step at the
+very end.
 
-It loads the gold and prediction JSON files for one run and shows, speech by speech:
-
-- ✓ **MATCH** – exact gold/prediction match
-- ✗ **MISSED (FN)** – present in gold but not predicted
-- + **EXTRA (FP)** – predicted but not in gold
-- ⚠ **POSSIBLE NEAR-MATCH** – an FN and FP in the same category that look similar enough to deserve human review
-
-The near-match detection is deliberately conservative assistance only. It does **not** change the score or decide whether two strings should count as equivalent. The reviewer makes that decision.
-
-## Set the run ID
-
-At the top of `src/review_discrepancies.py`, update:
-
-```python
-RUN_ID = "20260911_095144"
-```
-
-to the run you want to review.
-
-## Terminal usage
-
-The module can be started directly:
-
-```bash
-python -m src.review_discrepancies
-```
-
-This loads the configured run and opens the next unreviewed speech in the terminal output.
-
-The module also exposes functions that are convenient from Python/Jupyter:
-
-```python
-from src.review_discrepancies import *
-
-load_data("20260911_095144")
-review_speech(497692)
-review_next()
-list_unreviewed()
-mark_reviewed(497692, "Near-match wording confirmed as equivalent")
-```
-
-### Useful commands
-
-`review_speech(<speech_id>)`  
-Review one specific speech.
-
-`review_next()`  
-Show the next speech that has not yet been marked reviewed.
-
-`list_unreviewed()`  
-Return the speech IDs that are still unreviewed.
-
-`mark_reviewed(<speech_id>, "note")`  
-Record that the speech has been reviewed and optionally save a note.
-
-Review progress is saved immediately in:
-
-```text
-<country>_sample<SAMPLE>_<RUN_ID>_review_log.json
-```
-
-This means you can stop and continue reviewing later without losing which speeches have already been checked.
-
-> **Important:** marking a speech as reviewed does not modify the gold data, predictions, or score. It only records review progress.
+The underlying Python logic (`src/common/*`, `src/test_prompt.py`,
+`src/review_discrepancies.py`, `src/rescore_from_gold.py`, etc.) still
+exists and still does the real work — the app is a wrapper around it, not
+a replacement for it.
 
 ---
 
-# 3. Use `review.ipynb` for interactive review
+## 3. How the pieces fit together
 
-For most users, `review.ipynb` is the easiest interface for the review stage.
-
-## Open the notebook
-
-Open `src/review.ipynb` in Jupyter/VS Code and make sure the notebook is using the project's Python environment.
-
-The first cell imports the review functions and loads the selected run:
-
-```python
-from src.review_discrepancies import (
-    load_data,
-    review_speech,
-    review_next,
-    mark_reviewed,
-    list_unreviewed
-)
-
-load_data("20260911_095144")  # CHANGE THE RUN ID HERE
-```
-
-Replace the run ID with the run you created in step 1.
-
-## Recommended review workflow
-
-### Start with the next unreviewed speech
-
-```python
-review_next()
-```
-
-### Jump to a specific speech
-
-```python
-review_speech(497692)
-```
-
-### Record the review decision
-
-```python
-mark_reviewed(497692, "Near-match wording confirmed as equivalent")
-```
-
-Then continue with:
-
-```python
-review_next()
-```
-
-Repeat until `list_unreviewed()` is empty.
-
-## What to look for
-
-The purpose of the review is to decide whether an apparent discrepancy is a genuine extraction error or a gold/model wording issue that should be corrected in the local files before rescoring.
-
-Pay particular attention to **POSSIBLE NEAR-MATCH** pairs. These are intentionally surfaced because exact-string scoring can turn a very small wording difference into one FN + one FP.
-
-Do not change the score manually. The next step recomputes it from the edited JSON files.
+- **Docker** packages the whole app (Python + all dependencies + the
+  browser UI) so it runs identically on any RA's Windows or Mac machine.
+- **Streamlit** is the browser UI framework — it's what shows up at
+  `localhost:8501`.
+- **Your git branch** (`country/<yourcountry>`) holds two files that
+  matter for the final handoff: `prompts/<country>.txt` (the actual
+  prompt) and `prompts/<country>_changelog.json` (your saved-version
+  history with notes). Everything else in the repo is shared code you
+  don't need to touch.
+- **Dropbox** is the team's shared remote storage — the 180-speech gold
+  standard sample lives there, and full-sample test runs automatically
+  archive their results there too.
+- **Your own machine's disk** is where everything else lives while
+  you're actively working — quick tests, review edits, etc. This is all
+  visible under `src/validation/results/<country>/` if you're curious,
+  but you should never need to open those files directly.
 
 ---
 
-# 4. Re-score from the reviewed gold/predictions with `re-score from gold.py`
+## 4. One-time setup (do this once, on your own machine)
 
-## What this does
+1. **Contact Margarita** to get:
+   - GitHub access
+   - Your country-specific OpenAI API key
+   - The shared Dropbox app credentials
 
-This script recalculates the scores from the **local** `gold.json` and `predictions.json` files.
+2. **Install two programs**, if you don't already have them:
+   - **Git** — [git-scm.com](https://git-scm.com/downloads)
+   - **Docker Desktop** — [docker.com](https://www.docker.com/products/docker-desktop/) — after installing, open it once and leave it running in the background. This is what actually runs the app.
 
-It does **not**:
+3. **Open a terminal** (Terminal on Mac, PowerShell/Command Prompt on
+   Windows) and paste these commands one at a time, replacing
+   `<your-country>` with your actual country (e.g. `aus`, `mex`, `che`,
+   `esp`, `por`, `tur`, `usa`):
+   ```bash
+   git clone https://github.com/mcharur1/regional-reference-extraction.git
+   cd regional-reference-extraction
+   git checkout country/<your-country>
+   ```
 
-- call the OpenAI API
-- download anything from Dropbox
-- upload anything to Dropbox
-- overwrite the original run score
+4. **Create your `.env` file**: copy `.env.example` to a new file named
+   `.env` in the same folder, then fill in:
+   - `OPENAI_API_KEY` → the key Margarita gave you for your country
+   - `OPENAI_MODEL` → as provided (leave as-is unless told otherwise)
+   - `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN` →
+     the shared Dropbox credentials Margarita gave you
 
-Instead it creates/overwrites a separate reviewed score report and audit CSV.
+5. **Build and start the app** (still in that same terminal):
+   ```bash
+   docker compose up --build
+   ```
+   The first time, this takes a few minutes — it's downloading and
+   installing everything. Leave this terminal window open.
 
-## Before running it
+6. **Open your browser** and go to:
+   ```
+   http://localhost:8501
+   ```
+   You should see the workbench, with your country's name in the sidebar.
 
-If your review resulted in actual data corrections, edit the local run's:
-
-```text
-<country>_sample<SAMPLE>_<RUN_ID>_gold.json
-<country>_sample<SAMPLE>_<RUN_ID>_predictions.json
-```
-
-Save those files in the run directory.
-
-The script then scores exactly what is currently in those local JSON files.
-
-## Set the run ID
-
-Open `src/re-score from gold.py` and update:
-
-```python
-RUN_ID = "20260911_095144"
-```
-
-## Run it
-
-Because the current filename contains spaces, run it directly as a file:
-
-```bash
-python "src/re-score from gold.py"
-```
-
-## Outputs
-
-The script writes:
-
-```text
-<country>_sample<SAMPLE>_<RUN_ID>_rescored.json
-<country>_sample<SAMPLE>_<RUN_ID>_rescored_audit.csv
-```
-
-The original file:
-
-```text
-<country>_sample<SAMPLE>_<RUN_ID>_scores.json
-```
-
-is intentionally left untouched.
-
-The terminal output also shows the new precision, recall, and F1, followed by the original unmodified score when it is available.
-
-### Why there are two score files
-
-This is intentional and important for reproducibility:
-
-```text
-scores.json      = original score immediately after the LLM run
-rescored.json    = score after manual review/corrections
-```
-
-You can therefore compare the original run against the reviewed result instead of losing the initial measurement.
+That's it — setup is done. You will not need to repeat any of this unless
+Margarita tells you the app itself has been updated.
 
 ---
 
-# 5. Upload reviewed files with `upload_changes_to_dropbox.py`
+## 5. Starting the app (every day you work on this)
 
-## What this does
+1. Make sure Docker Desktop is open (it can just be sitting in the
+   background/system tray — you don't need to click into it).
+2. In a terminal, `cd` into the `regional-reference-extraction` folder,
+   then run:
+   ```bash
+   docker compose up
+   ```
+   (No `--build` needed day-to-day — that's only for the first time, or
+   when Margarita tells you the app itself changed.)
+3. Go to `http://localhost:8501` in your browser.
+4. **When you're done for the day:** go back to that terminal window and
+   press `Ctrl+C`, or just close the terminal window.
 
-After review and rescoring are finished, this script uploads the reviewed local files to the same run's Dropbox folder.
+> ⚠️ **Keep your computer awake (not asleep) while a Full Sample Test is
+> running.** Closing a laptop lid puts it to sleep and pauses everything,
+> including the model calls already in progress. Being idle (screen
+> dimmed, no typing) is fine — just don't let the machine fully sleep.
+> - **Mac:** System Settings → Lock Screen → turn off "Turn display off"
+>   restrictions while plugged in, or run `caffeinate` in a second
+>   terminal tab.
+> - **Windows:** Settings → Power & Battery → set sleep to "Never" while
+>   plugged in, for the duration of the run.
 
-It is designed so the **original run files are not overwritten**.
+---
 
-For example:
+## 6. Using the UI — full walkthrough
 
-| Local reviewed file | Dropbox file |
+The app has three tabs across the top: **▶ Run**, **🔍 Review**, and
+**📜 History**. Here's exactly what each does and how to know what state
+you're in at every step.
+
+### 6.1 Sidebar
+
+The left sidebar always shows your country name — this is fixed per
+branch and can't be changed from the UI. If instead you see a red error
+about missing setup values, your `.env` file is incomplete; check Step 4
+above.
+
+### 6.2 ▶ Run tab
+
+#### The prompt editor
+
+A large text box holding your country's prompt. You can edit it freely —
+**nothing is saved anywhere until you explicitly click "Save as
+official"** (see below). Below the box, a caption tells you your current
+state:
+
+- 🟢 **"Editor matches the official version"** — no unsaved edits.
+- 🟡 **"Editor differs from official"** — you've typed changes that exist
+  only in this browser tab right now. Refreshing the page or closing the
+  tab loses them **unless** you've already tested them (testing saves a
+  snapshot — see Quick/Full Test below) or saved them as official.
+
+Click **"↩ Reset editor to official version"** any time to throw away
+your edits and reload what's actually saved on disk.
+
+#### ⭐ Save this prompt as official
+
+This is how a version becomes "the" prompt for your country — the one
+that eventually gets merged into the main project.
+
+1. Click to expand the **"⭐ Save this prompt as official"** panel.
+2. Type a **required** note describing what changed and why — e.g.
+   *"Excluded party names from C_1; 90.2% precision / 89.8% recall after
+   review of run 20260915_101500."* You cannot save without typing
+   something here.
+3. Click **"⭐ Save as official"**.
+
+What this actually does:
+- Overwrites `prompts/<country>.txt` on your disk with the current editor
+  text.
+- Appends a permanent entry — your note, timestamp, and the best known
+  score for this exact text — to `prompts/<country>_changelog.json`.
+- Backs both files up to Dropbox as well (if that fails, you'll see a
+  warning, but the local save — the one that matters — still succeeded).
+
+You'll see a green confirmation banner with the version's hash when it
+works. Both files it touches are visible in **History → ⭐ Official
+versions** immediately after.
+
+> 💡 **Tip:** save as official *after* you've cleaned up noise in the
+> Review tab (see 6.3) — the note-attached score automatically prefers
+> that cleaned-up number over the raw, unreviewed model output, when
+> both exist for that exact prompt text.
+
+#### ⚡ Quick test (1–10 speeches)
+
+For fast iteration while you're actively tweaking wording.
+
+1. Click **"🔄 Refresh sample from Dropbox"** the first time (or any time
+   you suspect the master gold file changed).
+2. Pick up to 10 speeches from the dropdown.
+3. Click **"▶ Run quick test"**. This takes seconds to a couple of
+   minutes depending on how many you picked.
+4. Results appear immediately: Precision / Recall / F1 metrics, how long
+   it took, and a table of exactly what was extracted per speech.
+
+You'll see: *"Saved locally as run `20260915_142201` — open it in the
+Review tab, or find it later in History."* **This confirms the test was
+saved** — every quick test, whether or not you like the result, is kept
+on disk under its own run ID and shows up later in the Review and History
+tabs. Nothing about a quick test touches Dropbox automatically — if you
+specifically want this one archived remotely, click **"☁️ Archive this
+run to Dropbox."**
+
+#### 🐢 Full sample test (~180 speeches)
+
+For a real, complete evaluation — this is the number you'll ultimately
+quote in your changelog note.
+
+1. Click **"🚀 Start full sample test."**
+2. A progress bar appears immediately: *"X of 180 done."* This updates
+   automatically every 5 seconds.
+3. **You can close this browser tab and come back later** — even reopen
+   it from a different browser window — and the progress bar picks up
+   exactly where it left off, because progress is tracked on disk, not
+   in your browser. This is a genuine "kick it off and walk away" action;
+   it takes 30–60+ minutes.
+4. When it's done, the tab shows **"Run `...` finished"** along with
+   final Precision/Recall/F1, and offers a downloadable comparison CSV.
+
+If you ever see **"did not finish cleanly"** (state: interrupted or
+error), it means the container was stopped or crashed mid-run (e.g. your
+computer went to sleep, or Docker was closed). Just click **"🚀 Start a
+new full sample test"** — there's no cleanup needed, it just starts a
+fresh run.
+
+A completed full sample test **is always saved** — both locally and to
+Dropbox automatically, with no extra click needed. This matches how
+`test_prompt.py` always worked; the UI just triggers it and shows you the
+progress.
+
+### 6.3 🔍 Review tab
+
+This is where you fix **noise** — cases where the model was arguably
+right but worded things slightly differently than gold, or cases where
+gold itself is simply wrong — *without* calling the API again. This is
+free and instant.
+
+#### Choosing and loading a run
+
+1. Pick any run from the dropdown — quick or full, doesn't matter. Each
+   entry shows the run ID, whether it was quick/full, how many speeches,
+   and its current precision/recall.
+2. Click **"📂 Load this run for review."**
+
+If you'd already started reviewing this run before, it automatically
+resumes from where you left off — your previous edits are preserved (see
+"autosave" below), so reopening a run never loses progress.
+
+#### The live score panel
+
+At the top, you'll see **Precision / Recall / F1**, with a small "+X.X pp
+from edits" indicator showing how much your review changes have moved the
+score compared to the model's original, unedited output. This updates
+**instantly** as you make edits below — no need to click anything to see
+it change.
+
+#### ⚠️ Pending Excel-master reminders
+
+If you ever edit gold's text (not just the prediction's), a **yellow
+warning banner** appears at the top listing exactly which speech, which
+column, and what changed. Read this carefully:
+
+> Your edit only affects re-scoring of **this specific run**. The next
+> Full Sample Test re-downloads the master gold Excel file fresh from
+> Dropbox, and will **not** see your fix unless you also make the same
+> edit in the actual Excel file in Dropbox.
+
+Once you've gone and fixed the Excel master file yourself, click **"✅
+I've updated the Excel master — clear these reminders"** to dismiss the
+banner. Until you do, it stays visible as your to-do list every time you
+reopen this run.
+
+#### Navigating speeches
+
+- Check **"Show only speeches with unresolved discrepancies"** (on by
+  default) to skip speeches that already score perfectly, so you're not
+  wasting time scrolling past speeches with nothing to fix.
+- Use **⬅ Prev / Next ➡**, or jump directly via the speech dropdown —
+  speeches you've already marked reviewed show a ✅ next to their ID.
+
+#### Reading a speech's results
+
+Under each category (`C_1`/`C_2`/`C_3`), you'll see one row **per
+individual occurrence** — duplicates are never merged. If "France" was
+said 3 times and only 2 were correctly caught, you'll see exactly 3 rows:
+
+- **✓ MATCH — `France`** (×2) — plain text, nothing to do.
+- **⚠️ Near-match** — gold and prediction disagree only slightly (e.g.
+  "the United States" vs. "United States") — flagged for your judgment.
+- **✗ MISSED (FN)** — gold has it, the model didn't extract it.
+- **+ EXTRA (FP)** — the model extracted it, gold doesn't have it.
+
+#### Fixing a discrepancy
+
+Every near-match, missed, or extra row has **two editable text boxes**:
+**"Gold text"** and **"Predicted text."** Type the correct wording into
+either box and click **💾 Save changes**:
+
+- Editing the **gold** box fixes "gold was wrong" cases → this also
+  triggers the pending-Excel reminder above.
+- Editing the **predicted** box fixes "model's wording was basically
+  right, just phrased differently" cases.
+- Clearing a box entirely removes that entry; typing into a previously
+  empty box adds a brand-new one.
+- The live score at the top updates the instant you save.
+
+#### Confirming a genuine error
+
+If, after looking, the discrepancy is a **real** model mistake (a true
+miss or a true false positive) — not something you want to fix — click
+**"✅ Confirm as genuine — leave unchanged."**
+
+- The row turns into a **red box** (🔴 — red because it represents a real,
+  unresolved error) showing the exact text involved, so you can always
+  see what it was without re-opening anything.
+- **Confirming does *not* change the score** — a genuine error should
+  still count against precision/recall. It only stops that row from
+  cluttering your view every time you revisit this speech, and records
+  that you've already looked at it and made a deliberate decision.
+- Click **"↩ Reopen"** any time to bring it back if you change your mind.
+
+#### How do I know something is reviewed?
+
+Two independent signals, at two different levels of granularity:
+
+1. **Per-speech**: type an optional note and click **"Mark this speech
+   reviewed."** The speech then shows a ✅ next to its ID everywhere it
+   appears in the dropdown — this is how you track "have I looked at
+   this speech at all."
+2. **Per-discrepancy**: any row you've clicked "Confirm as genuine" on
+   turns red and stays that way — this is how you track "have I made a
+   decision about this specific issue," independent of whether you've
+   formally marked the whole speech reviewed yet.
+
+#### How do I know something is saved?
+
+This is the part worth being very precise about:
+
+- **Every single edit, confirm, or "mark reviewed" click autosaves
+  immediately** to your local disk. You do not need to click anything
+  extra for an individual change to survive a browser refresh or a
+  closed tab.
+- The big **"💾 Save review locally"** button at the bottom does the
+  exact same save — it exists as a deliberate checkpoint/confirmation
+  moment, not because edits are otherwise at risk. Clicking it shows you
+  the resulting precision/recall directly in a success message.
+- **"☁️ Push reviewed files to Dropbox"** is a *separate*, manual step —
+  autosave never touches Dropbox. Click this when you want your reviewed
+  version backed up remotely (e.g. before ending your session for the
+  day). It uploads your reviewed gold/predictions/rescored-score files
+  under distinct filenames — it never overwrites the original,
+  unreviewed run files, so both versions always exist side by side.
+
+### 6.4 📜 History tab
+
+Two sub-tabs.
+
+#### ⭐ Official versions (changelog)
+
+Every version you've ever explicitly saved via "Save as official," most
+recent first. The very top one is marked **"⭐ CURRENT OFFICIAL"** — this
+is what's actually sitting in `prompts/<country>.txt` right now. Each
+entry shows:
+- Your note, in full.
+- The best known score for that exact text (if any test run matches it).
+- Its hash — a short fingerprint useful for double-checking two versions
+  are (or aren't) identical.
+
+Two buttons per entry:
+- **"📝 Load into editor"** — pulls that old text into the Run tab's
+  editor without changing what's officially saved. Good for comparing or
+  continuing to tweak an older idea.
+- **"⏪ Revert to this version now"** — makes that old version the new
+  official one, immediately, with one click. This itself creates a new,
+  auto-labeled changelog entry (*"Reverted to version saved
+  <timestamp>..."*), so a revert is never a silent, untracked action —
+  it's fully visible in the history too.
+
+#### 🧪 All tested versions
+
+Every run ever performed, saved-as-official or not, quick or full,
+with its score and the exact prompt hash that produced it. This is your
+full experimentation log. Pick any row and click **"📝 Load this run's
+prompt into editor"** to pull that exact historical prompt back into the
+Run tab — useful for "wait, what did I actually write three tests ago
+when I got that better recall number?"
+
+---
+
+## 7. "Is it saved?" — quick reference table
+
+| Action | Where it's saved | When | Reversible? |
+|---|---|---|---|
+| Typing in the prompt editor | Nowhere (browser session only) | N/A | Yes — just don't save/test it |
+| Quick test | Local disk, own run ID | Immediately after the test runs | N/A — it's a permanent record, but doesn't affect the official prompt |
+| Full sample test | Local disk **and** Dropbox, own run ID | Automatically at the end of the run | Same as above |
+| Editing/confirming in Review tab | Local disk (autosave) | After every single click | Yes — edit again, or "Reopen" a confirmed item |
+| "Save review locally" button | Local disk | On click (same as autosave — a checkpoint) | Yes |
+| "Push reviewed files to Dropbox" | Dropbox | On click, manual | N/A — originals are never overwritten |
+| "Save as official" | `prompts/<country>.txt` + `prompts/<country>_changelog.json` on disk, plus Dropbox backup | On click | Yes — via "Revert to this version" in History |
+
+---
+
+## 8. Reaching 90/90 — the final step
+
+Once your **Full Sample Test**, ideally after a pass through the
+**Review tab** to clean out noise, shows **≥90% precision and ≥90%
+recall**, and you've clicked **"⭐ Save as official"** with a note stating
+that final score:
+
+You do **not** need to know git, GitHub, or how to open a pull request.
+Here's exactly what to do:
+
+1. Open a terminal, `cd` into the `regional-reference-extraction` folder,
+   and paste these three commands (Docker doesn't need to be running for
+   this part):
+   ```bash
+   git add prompts/<your-country>.txt prompts/<your-country>_changelog.json
+   git commit -m "Final prompt for <your-country> — 90%+ precision/recall"
+   git push origin country/<your-country>
+   ```
+2. **Email Margarita** (don't worry about GitHub or pull requests — she'll
+   take care of that from her end) with:
+   - Your country
+   - Final precision and recall numbers
+   - Confirmation that you ran the three commands above successfully
+   - (Optional but helpful) the `run_id` of the full sample test you're
+     quoting
+
+That's it — that email is your official handoff. Margarita will review
+your branch and merge it into the main project herself.
+
+---
+
+<details>
+<summary><b>9. Troubleshooting</b></summary>
+
+- **`ModuleNotFoundError` or any Python traceback on the page** — this
+  is a code bug, not a setup problem. Take a screenshot and send it to
+  Margarita; don't try to fix it yourself.
+- **"port is already allocated" when running `docker compose up`** —
+  something else on your machine is using port 8501. Ask Margarita for
+  the one-line fix (changing the port number in `docker-compose.yml`).
+- **Blank page / "can't connect" in the browser** — the container is
+  probably still starting up. Check the terminal for a line like *"You
+  can now view your Streamlit app"* before refreshing the browser.
+- **"Missing .env values" error inside the app** — open your `.env` file
+  and confirm every value from Step 4 of setup is actually filled in,
+  with no extra quotes or spaces.
+- **A Full Sample Test says "interrupted"** — your computer likely went
+  to sleep, or you closed Docker Desktop mid-run. Just start a new one;
+  nothing needs manual cleanup.
+- **I reviewed a run before this feature update and now some items I
+  confirmed show up as new/unconfirmed again** — this is a one-time,
+  known side effect of an internal fix. Just re-confirm them; new
+  confirmations from now on will persist correctly.
+
+</details>
+
+<details>
+<summary><b>10. Reference: where everything actually lives</b></summary>
+
+| What | Location |
 |---|---|
-| `_gold.json` | `_gold_reviewed.json` |
-| `_predictions.json` | `_predictions_reviewed.json` |
-| `_rescored.json` | `_rescored.json` |
-| `_rescored_audit.csv` | `_rescored_audit.csv` |
-| `_review_log.json` | `_review_log.json` |
+| Your prompt (the official one) | `prompts/<country>.txt` |
+| Your changelog | `prompts/<country>_changelog.json` |
+| Every run's raw data (predictions, gold, scores) | `src/validation/results/<country>/<run_id>/` on your disk |
+| Reviewed/rescored versions of a run | Same folder, filenames ending in `_reviewed`/`_rescored` — originals never overwritten |
+| Full-sample run archive | Mirrored to Dropbox at `/<country>/temp_output/<run_id>/` |
+| Master gold-standard sample | Dropbox, `/<country>/<country>_sample180.xlsx` |
 
-The script skips files that do not exist locally, so not every file has to be present.
+</details>
 
-## Set the run ID
+<details>
+<summary><b>11. Cheat sheet</b></summary>
 
-Open `src/upload_changes_to_dropbox.py` and update:
+```
+Every day:
+  docker compose up          → open http://localhost:8501
 
-```python
-RUN_ID = "20260910_091500"
+Iterate on wording:
+  Run tab → edit prompt → Quick test → check results
+
+Full evaluation:
+  Run tab → Full sample test → wait (or walk away) → check results
+
+Clean up noise (free, no API calls):
+  Review tab → pick run → load → edit text / confirm genuine errors
+  → (autosaves automatically; push to Dropbox when you want a backup)
+
+Lock in a version:
+  Run tab → ⭐ Save as official → required note → Save
+
+See everything that's happened:
+  History tab → ⭐ Official versions   (your saved milestones)
+              → 🧪 All tested versions (every run, ever)
+
+Reached 90/90:
+  git add / commit / push (3 commands, see Section 8)
+  → email Margarita
 ```
 
-to the run you just reviewed/rescored.
-
-## Run it
-
-```bash
-python -m src.upload_changes_to_dropbox
-```
-
-## What remains untouched
-
-The upload script deliberately does **not** replace the original:
-
-- `predictions.json`
-- `gold.json`
-- `scores.json`
-- `comparison.csv`
-
-Instead, the reviewed versions sit beside the originals in Dropbox.
-
-This gives you a clean audit trail of **what the model originally produced** and **what changed after human review**.
-
----
-
-# 6. Analyze one or more runs with `analyze_run.py`
-
-## What this does
-
-`analyze_run.py` is for comparing runs after the testing/review process.
-
-It downloads the run logs, original scores, and original predictions from Dropbox and combines them into a per-speech dataset. It also produces run-level summaries with:
-
-- number of speeches
-- number of chunked speeches
-- API call count
-- input/output token totals
-- total estimated cost
-- average cost per speech
-- average precision/recall/F1
-- total TP/FP/FN
-
-It is especially useful when you are testing several prompt versions or running the same prompt across multiple samples.
-
-## Analyze the latest available run
-
-```bash
-python -m src.analyze_run
-```
-
-With no arguments, the script selects the latest run ID it finds.
-
-## Analyze one specific run
-
-```bash
-python -m src.analyze_run --run-id 20260911_095144
-```
-
-## Analyze all available runs
-
-```bash
-python -m src.analyze_run --all-runs
-```
-
-When analyzing all runs, a run that cannot be loaded is skipped and the remaining runs are combined.
-
-## Output files
-
-Results are saved locally under:
-
-```text
-src/validation/results/_analysis/
-```
-
-For a single run, you will get files similar to:
-
-```text
-<country>_<RUN_ID>_per_speech.csv
-<country>_<RUN_ID>_run_summary.csv
-<country>_<RUN_ID>_analysis.xlsx
-```
-
-For all runs:
-
-```text
-<country>_all_runs_per_speech.csv
-<country>_all_runs_run_summary.csv
-<country>_all_runs_analysis.xlsx
-```
-
-The Excel workbook contains two sheets:
-
-- **Run Summary** – one row per run
-- **Per Speech Detail** – one row per speech/run combination
-
-> **Important:** `analyze_run.py` currently reads the original `scores.json` and original `predictions.json` from Dropbox. It does not use the `_reviewed` or `_rescored` files created by the manual-review workflow. Therefore its scores represent the original model run unless the analysis code is changed to use the reviewed files.
-
----
-
-# Complete end-to-end workflow
-
-## A. Start a new prompt test
-
-1. Edit `TARGET_IDS` in `test_prompt.py`.
-2. Run:
-
-```bash
-python -m src.test_prompt
-```
-
-3. Copy the printed run ID.
-
-Example:
-
-```text
-20260911_095144
-```
-
-## B. Review the run
-
-4. Put that run ID into `review_discrepancies.py`.
-5. Open `review.ipynb`.
-6. Run:
-
-```python
-load_data("20260911_095144")
-```
-
-7. Work through speeches with:
-
-```python
-review_next()
-```
-
-8. Mark each completed review:
-
-```python
-mark_reviewed(<speech_id>, "review note")
-```
-
-## C. Correct files and rescore, when needed
-
-9. If review identifies a correction that should affect scoring, edit the local run's `gold.json` and/or `predictions.json`.
-10. Update the `RUN_ID` in `re-score from gold.py`.
-11. Run:
-
-```bash
-python "src/re-score from gold.py"
-```
-
-12. Compare the new `rescored.json` metrics with the original `scores.json`.
-
-## D. Archive the reviewed version
-
-13. Update the `RUN_ID` in `upload_changes_to_dropbox.py`.
-14. Run:
-
-```bash
-python -m src.upload_changes_to_dropbox
-```
-
-15. The reviewed files are added to the run's Dropbox folder without replacing the originals.
-
-## E. Analyze runs
-
-16. For one run:
-
-```bash
-python -m src.analyze_run --run-id 20260911_095144
-```
-
-17. For all runs:
-
-```bash
-python -m src.analyze_run --all-runs
-```
-
----
-
-# Run folder and file naming
-
-A typical run is organized around this stem:
-
-```text
-<country>_sample<SAMPLE>_<RUN_ID>
-```
-
-For example:
-
-```text
-canada_sample180_20260911_095144
-```
-
-That run may contain:
-
-```text
-canada_sample180_20260911_095144_gold.xlsx
-canada_sample180_20260911_095144_gold.json
-canada_sample180_20260911_095144_predictions.json
-canada_sample180_20260911_095144_comparison.csv
-canada_sample180_20260911_095144_scores.json
-canada_sample180_20260911_095144_review_log.json
-canada_sample180_20260911_095144_gold_reviewed.json
-canada_sample180_20260911_095144_predictions_reviewed.json
-canada_sample180_20260911_095144_rescored.json
-canada_sample180_20260911_095144_rescored_audit.csv
-```
-
-The exact set depends on which stages of the workflow were completed.
-
----
-
-# Common troubleshooting situations
-
-## “No speeches matched TARGET_IDS.”
-
-The IDs in `test_prompt.py` were not found in the downloaded gold file. Check the speech IDs and make sure you are testing the intended sample.
-
-## A review script cannot find the gold/prediction files
-
-Check that:
-
-1. `test_prompt.py` completed successfully.
-2. You copied the **exact run ID** from that run.
-3. The `RUN_ID` in the review/rescoring script matches the run ID.
-4. You are working in the same project/environment where the run folder was created.
-
-## Rescoring says `gold.json` or `predictions.json` is missing
-
-`re-score from gold.py` expects those files to exist in the selected run directory. Run `test_prompt.py` first, then make any manual edits to those local files, and run the rescorer again.
-
-## I only want to review a few speeches
-
-You do not need to review the whole run. Use:
-
-```python
-review_speech(497692)
-```
-
-for a specific speech, or use a small `TARGET_IDS` list in `test_prompt.py` when creating the test run.
-
-## The model output looks different from the gold text but seems semantically equivalent
-
-The scoring implementation uses exact `(category, extracted_text)` matching after normalization. A wording difference can therefore create one FP and one FN. Use the review tool's **POSSIBLE NEAR-MATCH** flag as a prompt for human inspection, then decide whether the underlying data should actually be changed before rescoring.
-
----
-
-# Practical checklist
-
-Before declaring a run complete, verify:
-
-- [ ] Correct country/sample configured.
-- [ ] Correct prompt file is being tested.
-- [ ] `TARGET_IDS` contains the intended speeches.
-- [ ] Run ID saved after `test_prompt.py` finishes.
-- [ ] All intended speeches reviewed in `review.ipynb`.
-- [ ] Review notes saved with `mark_reviewed()`.
-- [ ] Any intentional manual corrections saved to the local JSON files.
-- [ ] `re-score from gold.py` run after corrections.
-- [ ] Original `scores.json` retained for comparison.
-- [ ] Reviewed files uploaded to Dropbox.
-- [ ] Final run analysis generated with `analyze_run.py` when needed.
-
----
-
-# Quick command reference
-
-```bash
-# 1. Run prompt test
-python -m src.test_prompt
-
-# 2. Start terminal discrepancy review
-python -m src.review_discrepancies
-
-# 3. Re-score reviewed local files
-python -m src.re_score_from_gold.py
-
-# 4. Upload reviewed files to Dropbox
-python -m src.upload_changes_to_dropbox
-
-# 5. Analyze latest run
-python -m src.analyze_run
-
-# Analyze one specific run
-python -m src.analyze_run --run-id 20260911_095144
-
-# Analyze all runs
-python -m src.analyze_run --all-runs
-```
-
-For interactive review, use `src/review.ipynb` between steps 2 and 4.
-
----
-
-## Main Goal
-
-**Arrive to a prompt that, after your human review, reaches a recall and precision of at least 90%. When such prompt is ready, commit ONLY the <country>.txt file to the main branch. NO OTHER FILES should be changed when merging a branch to main.**
+</details>
