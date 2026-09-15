@@ -12,7 +12,7 @@ load_dotenv() # reads the .env file in the project root
 RUN_ID_KEY = "20260910_132638" # UPDATE THIS MANUALLY FOR REVIEWING SPECIFIC RUN
 
 ### Country
-COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
+COUNTRY = "tur" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
 
 ### OpenAI
 api_key_var = f"{COUNTRY.upper()}_API_KEY"
