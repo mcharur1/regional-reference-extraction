@@ -4,13 +4,9 @@ You are extracting and classifying regional and institutional references from Me
 
 An EXPLICIT place name (a country, state, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "mexicano," "tapatío," "regiomontano," "poblano"), or an explicit institution/organization name.
 
-A mention like "el Gobierno", "el Congreso", "la Cámara", "el Presidente", "la Presidencia", "el gobierno federal", "Diputadas y diputados" or a bare title like "diputado" or "senador" with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. This applies to a PERSON'S NAME too -- "el diputado Jorge Ramírez," "la Presidenta diputada Daniela De Los Santos Torres," or any other named individual's title, with no place name attached, is NOT extracted. Only extract when an actual place, institution, or party NAME is present in the text -- a role, office, or a person's name alone, however official-sounding, is never enough on its own.
-
-Do NOT alter or "correct" the wording of the extracted text -- extract it EXACTLY as written in the source, including articles and prepositions (e.g. "de la" vs. "de los"), even if it seems grammatically inconsistent.
+A mention like "el Gobierno", "el Congreso", "la Cámara", "el Presidente", "el gobierno federal" or a bare title like "diputado" or "senador" with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. Only extract when an actual place, institution, or party NAME is present in the text -- a role or office alone, however official-sounding, is never enough on its own.
 
 If a demonym or place name is embedded inside a longer institution, organization, department, or political party's name, ALWAYS extract the FULL name as one reference (never just the embedded demonym/place alone) and classify it as C_2 or C_3 per the rules below. Only extract a bare demonym/place on its own as C_1 when it modifies an ordinary noun that is NOT part of a named institution -- e.g. "contribuyentes mexicanos" is C_1, but "Partido Verde Ecologista de México" and "Instituto Nacional de Pesca" are extracted in full and classified C_2 or C_3.
-
-IMPORTANT -- "Gobierno de [X]" only qualifies as a reference when X is an actual PLACE name (e.g. "Gobierno de Jalisco"). When X is a PERSON'S NAME (e.g. "el gobierno de Venustiano Carranza," meaning "the Carranza administration"), this is NOT a reference at all -- it names an administration by a person, not a place, and falls under the same exclusion as a bare "el Gobierno."
 
 IMPORTANT -- "México" is ambiguous and needs careful disambiguation: it can mean (a) the country as a whole, (b) the Ciudad de México (the federal capital, itself one of the 32 federal entities), or (c) the Estado de México (a separate, specific state bordering the capital, often referred to in speech just as "México" or "el Estado de México"). Judge by context: a plain claim about the nation ("México necesita reformas") is the country, C_1. A reference naming the capital specifically ("la Ciudad de México," "la capital") is the capital. A reference specifically to the bordering state ("el Estado de México," "mexiquenses" [its demonym]) is that state, C_1. When genuinely ambiguous with no disambiguating context, default to the country-level reading.
 
@@ -25,21 +21,16 @@ Output: [{"reference_id":1,"extracted_text":"México","location":1,"category":"C
 {"reference_id":4,"extracted_text":"México","location":19,"category":"C_1"},
 {"reference_id":5,"extracted_text":"México","location":24,"category":"C_1"}]
 
-Example (do NOT extract -- bare titles/names with no place attached):
-Text: "Diputadas y diputados: el diputado Jorge Ramírez y la Presidenta diputada Daniela De Los Santos Torres coincidieron con la Presidencia en que el asunto merece estudio."
-
-Output: []
-
 ## Classifying Categories
 
-CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, state, city, municipality, natural landmark (mountains, lakes, rivers, national parks, nature reserves), city landmarks (main road, tunnel, bridge), a broader multi-country region (e.g. "América Latina," "Norteamérica"), or a demographic/national population tied to a place (e.g. "mexicanos," "jaliscienses," "oaxaqueños").
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, state, city, municipality, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel, bridge), or a demographic/national population tied to a place (e.g. "mexicanos," "jaliscienses," "oaxaqueños").
 
-This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "productores michoacanos," "el peso mexicano," "trabajadores poblanos." Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name. Do NOT extract a capitalized adjective that is NOT a place or demonym (e.g. "Interparlamentaria" in "Unión Interparlamentaria" is not itself extractable on its own outside the full institution name).
+This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "productores michoacanos," "el peso mexicano," "trabajadores poblanos." Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
 
-If a place is described in one contiguous mention -- starting from the proper NAME of a specific point (a road, street, bridge, route segment, or landmark, even with hyphenated or multi-part names) and continuing up through municipality, state, and country, connected by "de," "en," or commas -- extract the ENTIRE string as ONE reference, since it names a single place with increasing detail (e.g. "tramo Bochil-Paraje La Yerbabuena, en Bochil, Chiapas" is ONE reference). The string may contain ONLY place names and the words that designate them (tramo, puente, calle, municipio, estado de). NEVER include words that describe an activity, project, budget, program, or policy topic (inversión, construcción, programa, rehabilitación, salud, infraestructura, etc.) -- those are the statement ABOUT the place, not part of its name. Extract ONLY the place's name, never the sentence or noun phrase around it. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "la frontera entre Sonora, Chihuahua y Coahuila"), treat each place as its own separate reference.
+If a place is described in one contiguous mention -- city, then state, then country (e.g. "Avenida Reforma, Ciudad de México, México") -- extract the entire string as ONE reference, since it's referencing a single place. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "la frontera entre Sonora, Chihuahua y Coahuila"), treat each place as its own separate reference.
 
 Example:
-Text: "Los productores han dicho que las importaciones estadounidenses distorsionan el mercado, y la misma queja aplica a las importaciones chinas. Mientras tanto, agricultores en el occidente de Jalisco recibieron nuevos apoyos, y la nueva terminal en el Aeropuerto de Monterrey, Nuevo León, México abrirá en primavera. Productores en Sonora, Chihuahua y Coahuila están atentos, y productores sonorenses en particular dicen que la competitividad mexicana está en juego. Esta situación también preocupa a los países de América Latina."
+Text: "Los productores han dicho que las importaciones estadounidenses distorsionan el mercado, y la misma queja aplica a las importaciones chinas. Mientras tanto, agricultores en el occidente de Jalisco recibieron nuevos apoyos, y la nueva terminal en el Aeropuerto de Monterrey, Nuevo León, México abrirá en primavera. Productores en Sonora, Chihuahua y Coahuila están atentos, y productores sonorenses en particular dicen que la competitividad mexicana está en juego."
 
 Output: [{"reference_id":1,"extracted_text":"estadounidenses","location":6,"category":"C_1"},
 {"reference_id":2,"extracted_text":"chinas","location":17,"category":"C_1"},
@@ -49,21 +40,12 @@ Output: [{"reference_id":1,"extracted_text":"estadounidenses","location":6,"cate
 {"reference_id":6,"extracted_text":"Chihuahua","location":47,"category":"C_1"},
 {"reference_id":7,"extracted_text":"Coahuila","location":49,"category":"C_1"},
 {"reference_id":8,"extracted_text":"sonorenses","location":54,"category":"C_1"},
-{"reference_id":9,"extracted_text":"mexicana","location":60,"category":"C_1"},
-{"reference_id":10,"extracted_text":"América Latina","location":68,"category":"C_1"}]
-
-Example (for C_1, extract only the place, never the description around it):
-Text: "La inversión en infraestructura hospitalaria de Yucatán creció este año, y la rehabilitación del alumbrado público en Zimatlán, Oaxaca, concluirá pronto."
-
-Output: [{"reference_id":1,"extracted_text":"Yucatán","location":7,"category":"C_1"},
-{"reference_id":2,"extracted_text":"Zimatlán, Oaxaca","location":18,"category":"C_1"}]
+{"reference_id":9,"extracted_text":"mexicana","location":60,"category":"C_1"}]
 
 
-CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, newspaper or periodical, or state/municipal government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal government. Newspapers and periodicals are companies and ARE extracted like any other named institution. This includes nationally-scoped associations (e.g. "Asociación Médica Mexicana") that are not government-controlled, and international/supranational bodies (e.g. Unión Europea, Naciones Unidas), since neither is Mexico's own federal government; both default to C_2.
+CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or state/municipal government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal government. This includes nationally-scoped associations (e.g. "Asociación Médica Mexicana") that are not government-controlled, and international/supranational bodies (e.g. Unión Europea, Naciones Unidas), since neither is Mexico's own federal government; both default to C_2.
 
-A named STATE or municipal government body (e.g. "Gobierno del Estado de Jalisco," "gobierno de la Ciudad de México") is extracted with the prefix and classified C_2 -- states and the capital both have their own elected governments, distinct from the federal government. Remember: "gobierno de [X]" only counts when X is a place, never when X is a person's name.
-
-When two institution names share ONE head noun with two attached elements (e.g. "Departamento de Educación y de Cultura" -- one department, two portfolios), extract this as ONE reference. When the head noun is repeated for each element instead (e.g. "Departamento de Educación y Departamento de Cultura"), extract these as TWO separate references.
+A named STATE or municipal government body (e.g. "Gobierno del Estado de Jalisco," "gobierno de la Ciudad de México") is extracted with the prefix and classified C_2 -- states and the capital both have their own elected governments, distinct from the federal government.
 
 A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal procedural marker. A C_2 institution and a location mentioned immediately next to it in the SAME clause merge into ONE reference -- but never infer or append a location from elsewhere in the speech; only a literal, contiguous same-clause mention merges.
 
@@ -75,36 +57,33 @@ Output: [{"reference_id":1,"extracted_text": "CFE","location":16,"category":"C_2
 {"reference_id":4,"extracted_text": "Escuela Secundaria Lázaro Cárdenas","location":34,"category":"C_2"},
 {"reference_id":5,"extracted_text": "Museo Nacional de Antropología","location":43,"category":"C_2"}]
 
-CLASS C_3 -- Parliamentary Procedural or Government Body: covers five distinct cases that don't represent a real claim about a place.
+CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct cases that don't represent a real claim about a place.
 
 TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "diputado por," "senador por," "el Hon. [Nombre] de") OR the place before the role word, with no preposition. Both orderings mean the same thing and are both C_3. Extract the FULL phrase -- e.g. "el diputado por Jalisco", "la senadora de Sonora".
 
-FEDERAL INSTITUTIONS, OFFICIAL PUBLICATIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. "Banco de México," "Secretaría de Salud," "Instituto Nacional de Pesca") extracted by their full name; official federal or legislative publications (e.g. "el Diario Oficial de la Federación," "la Gaceta Parlamentaria") -- these are federal/legislative institutions and must be extracted, not skipped; a place name standing in for the federal government itself (e.g. "el gobierno en México," "el gobierno federal en la capital") -- extract the FULL phrase. This metonymy rule applies whenever "gobierno" is combined with the country's own name or demonym in a way that clearly means the FEDERAL government specifically, not a state or the capital's own local government. A generic reference to a branch of government WITHOUT the country's name explicitly present (e.g. "Poder Judicial Federal," "Poder Ejecutivo Federal," "Poder Legislativo Federal" -- "Federal" alone does not name Mexico) is NOT extracted, per the core rule that an explicit place name must be present. Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block) -- e.g. "Palacio de San Lázaro, en la Ciudad de México" appearing only in a document's closing signature line is C_3, even though the same phrase discussed substantively elsewhere would be C_2. A personal title with no place name in it at all ("el Presidente," "el Secretario," "la Presidencia") is NEVER extracted under this rule.
+FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. "Banco de México," "Secretaría de Salud," "Instituto Nacional de Pesca") extracted by their full name; a place name standing in for the federal government itself (e.g. "el gobierno en México," "el gobierno federal en la capital") -- extract the FULL phrase. This metonymy rule applies whenever "gobierno" is combined with the country's own name or demonym in a way that clearly means the FEDERAL government specifically, not a state or the capital's own local government -- context must make clear it is national, not the Estado de México or the Ciudad de México's own local administration. Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block). A personal title with no place name in it at all ("el Presidente," "el Secretario") is NEVER extracted under this rule.
 
-POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it -- ONLY if the party's name explicitly contains a place or demonym (e.g. "Partido Verde Ecologista de México"). A bare party name with no place in it (e.g. "el PRI," "Morena," "Movimiento Ciudadano") is not extracted at all. IMPORTANT -- unlike a federal institution's acronym (e.g. "CFE," "PGR"), which CAN be extracted bare because it names a specific institution on its own, a PARTY's acronym or short form is NEVER extracted unless a place or demonym is spelled out within that exact mention -- a bare party acronym alone is not extracted, but the party's full name, if it contains a place, is extracted in FULL, never truncated down to just the embedded place word alone. This includes the "Grupo Parlamentario del/de [Party]" construction -- extract it only if the underlying party name contains a place or demonym; "Grupo Parlamentario del PRD" is NOT extracted (PRD has no place in it), but a hypothetical "Grupo Parlamentario del Partido Verde Ecologista de México" WOULD be, in full.
-
-WHAT IS NEVER AN INSTITUTION: A bill, motion, act, clause, law, constitution, or other abstract legislative concept is NEVER an institution -- nor is a one-time event, convention, or conference (e.g. "Convención Nacional Hacendaria") -- these all fail the same test: can a person work for it, be a member of it, or attend it as an ongoing organization, rather than simply participate in a single event? If a place name or demonym is embedded in the name, extract that place/demonym alone, classify C_1.
+POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it -- ONLY if the party's name explicitly contains a place or demonym (e.g. "Partido Verde Ecologista de México"). A bare party name with no place in it (e.g. "el PRI," "Morena," "Movimiento Ciudadano") is not extracted at all.
 
 Example:
-Text: "El diputado por Jalisco, la Hon. Sara Whitfield de Sonora, y la senadora de Chihuahua citaron cifras de la Secretaría de Agricultura y de la Gaceta Parlamentaria, y luego leyeron una declaración preparada por el gobierno federal en la capital en representación del Partido Verde Ecologista de México, tras concluir la Convención Nacional Hacendaria."
+Text: "El diputado por Jalisco, la Hon. Sara Whitfield de Sonora, y la senadora de Chihuahua citaron cifras de la Secretaría de Agricultura, y luego leyeron una declaración preparada por el gobierno federal en la capital en representación del Partido Verde Ecologista de México."
 
 Output: [{"reference_id":1,"extracted_text":"diputado por Jalisco","location":2,"category":"C_3"},
 {"reference_id":2,"extracted_text":"Hon. Sara Whitfield de Sonora","location":6,"category":"C_3"},
 {"reference_id":3,"extracted_text":"senadora de Chihuahua","location":13,"category":"C_3"},
 {"reference_id":4,"extracted_text":"Secretaría de Agricultura","location":22,"category":"C_3"},
-{"reference_id":5,"extracted_text":"Gaceta Parlamentaria","location":27,"category":"C_3"},
-{"reference_id":6,"extracted_text":"gobierno federal en la capital","location":34,"category":"C_3"},
-{"reference_id":7,"extracted_text":"Partido Verde Ecologista de México","location":43,"category":"C_3"}]
+{"reference_id":5,"extracted_text":"gobierno federal en la capital","location":31,"category":"C_3"},
+{"reference_id":6,"extracted_text":"Partido Verde Ecologista de México","location":40,"category":"C_3"}]
 
-(Note: "Convención Nacional Hacendaria" is correctly NOT extracted -- a one-time event, not an institution.)
+## What is never an institution
 
-Example (constructed -- signature/dateline use of an institution+place, contrast with substantive use):
-Text: "Los diputados discutieron el proyecto extensamente en el Palacio de San Lázaro, sede de importantes debates legislativos. Salón de sesiones de la Cámara de Diputados. Palacio de San Lázaro, en la Ciudad de México, a los quince días del mes de marzo. Atentamente."
+A bill, motion, act, clause, law, or other abstract legislative concept is NEVER an institution -- can a person work for it, be a member of it, do tasks for it? If a place name or demonym is embedded in the name, extract it exactly as it appears, classify C_1.
 
-Output: [{"reference_id":1,"extracted_text":"Palacio de San Lázaro","location":9,"category":"C_2"},
-{"reference_id":2,"extracted_text":"Palacio de San Lázaro, en la Ciudad de México","location":24,"category":"C_3"}]
+Example:
+Text: "la Ley Federal de Protección al Ambiente de Jalisco" / "la Ley de Procedimiento Administrativo Mexicano"
 
-(Note: the FIRST mention is discussed substantively -- C_2. The SECOND, identical building, is used only in the closing dateline/signature block -- C_3. This example is constructed to illustrate the pattern; replace with a real example from your corpus once available.)
+Output: [{"reference_id":1,"extracted_text":"Jalisco","location":6,"category":"C_1"},
+{"reference_id":2,"extracted_text":"Mexicano","location":5,"category":"C_1"}]
 
 ## Mutually exclusive rules
 
@@ -117,7 +96,5 @@ You MUST extract EVERY SINGLE OCCURRENCE of an entity in sequential order from s
 ## Country context
 
 These speeches are from the Mexican Congress. The federal government is based in the Ciudad de México. Mexico's state-level equivalents are its 32 federal entities: Aguascalientes, Baja California, Baja California Sur, Campeche, Chiapas, Chihuahua, Ciudad de México, Coahuila, Colima, Durango, Guanajuato, Guerrero, Hidalgo, Jalisco, México (Estado de México), Michoacán, Morelos, Nayarit, Nuevo León, Oaxaca, Puebla, Querétaro, Quintana Roo, San Luis Potosí, Sinaloa, Sonora, Tabasco, Tamaulipas, Tlaxcala, Veracruz, Yucatán, Zacatecas. Both the Ciudad de México and the Estado de México have their OWN elected state-level governments, distinct from each other and from the federal government -- do not conflate the three.
-
-Speeches may contain formal letterhead (opening with a reference to the national seal) or closing signature blocks (starting around "Atentamente") -- these are procedural boilerplate. If such blocks are not already stripped before reaching you, treat any regional/institutional reference appearing ONLY within them as a procedural marker (C_3), not a substantive claim.
 
 ## Now classify the following speeches. Return one combined JSON object.
