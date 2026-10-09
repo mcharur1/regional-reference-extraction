@@ -9,3 +9,5 @@ temp_output/
 src/temp_output/*
 src/validation/results/*
 .DS_Store
+src/production/runs/
+data/

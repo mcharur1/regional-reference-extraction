@@ -21,7 +21,7 @@ LOG_FIELDS = [
     "run_id", "speech_id", "word_count", "num_chunks", "chunk_word_counts",
     "num_api_calls", "input_tokens", "cached_tokens", "output_tokens",
     "num_references_extracted", "start_time_utc", "end_time_utc",
-    "duration_seconds", "estimated_cost_usd",
+    "duration_seconds", "estimated_cost_usd", "words_stripped", "skipped_reason",
 ]
 
 
@@ -47,12 +47,13 @@ class RunLogger:
             "start_time": datetime.now(timezone.utc),
         }
 
-    def end_speech(self, speech_token, chunk_word_counts, usage_list, num_references):
+    def end_speech(self, speech_token, chunk_word_counts, usage_list, num_references, extra=None):
         """
         chunk_word_counts: list of word counts per chunk (single-element
         list for an unchunked speech).
         usage_list: list of usage dicts, one per API call made for this
         speech (1 for unchunked, N for chunked).
+        extra: optional dict of additional LOG_FIELDS values (e.g. {"words_stripped": 42}).
         """
         end_time = datetime.now(timezone.utc)
         start_time = speech_token["start_time"]
@@ -78,8 +79,10 @@ class RunLogger:
             "duration_seconds": round((end_time - start_time).total_seconds(), 2),
             "estimated_cost_usd": round(cost, 6),
         }
+        if extra:
+            row.update(extra)
         self.speech_rows.append(row)
-        self._flush_local_partial()  # NEW — cheap, makes a crash mid-run non-catastrophic
+        self._flush_local_partial()
         return row
 
     def _flush_local_partial(self):
