@@ -67,13 +67,13 @@ A block is stored as a single long `C_3` entry. In the validation dataset the ha
 
 ## 6. Provenance of the Mexican validation dataset
 
-The dataset combines the 179-speech validation sample (`mex_sample180.xlsx`, Dropbox version) and the 150-speech held-out sample (`mex_heldout150.xlsx`), 329 speeches in total. Both samples were revised to the final extraction conventions (prompt v11) and were the gold standards against which the final prompt was validated. Word positions were computed from the original speech text.
+The dataset combines the 179-speech validation sample (`mex_sample180_instplace.xlsx`) and the 150-speech held-out sample (`mex_heldout150_instplace.xlsx`), 329 speeches in total. Both samples were revised to the final extraction conventions (prompt v11 plus the rule that an institution followed by "en [place]" is one reference) and were the gold standards against which the final prompt was validated. Word positions were computed from the original speech text.
 
 | Quantity | Value |
 |---|---|
 | Speeches | 329 (146 with references, 170 without, 13 below the three-word minimum) |
-| References | 668 (`C_1` 274, `C_2` 41, `C_3` 353) |
-| Rows with `source = gold` | 652 |
+| References | 662 (`C_1` 268, `C_2` 41, `C_3` 353) |
+| Rows with `source = gold` | 646 |
 | Rows with `source = preprocess` | 16 |
 | Gold references replaced by block entries | 26 |
 
