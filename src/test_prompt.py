@@ -184,7 +184,7 @@ def run_speeches(speeches, run_id, prompt_text=None, verbose=True, progress_call
             r["reference_id"] = n
         all_results[str(speech_id)] = refs
 
-        if cleaned_wc <= api_client.CHUNK_WORD_THRESHOLD:
+        if not api_client.needs_chunking(cleaned_wc):
             chunk_word_counts = [cleaned_wc]
         else:
             chunks = api_client.split_speech_into_chunks(cleaned, max_words=api_client.CHUNK_WORD_THRESHOLD)

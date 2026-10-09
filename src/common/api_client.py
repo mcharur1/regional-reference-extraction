@@ -77,21 +77,37 @@ def parse_response(raw_text):
 # CHUNKING — for speeches that trigger skips due to length
 # ---------------------------------------------------------------------------
 
-CHUNK_WORD_THRESHOLD = 500   # starting point -- calibrate against your own
-                              # known problem speeches (e.g. 740230) before trusting this
-CHUNK_OVERLAP_WORDS = 10
+CHUNK_WORD_THRESHOLD = config.chunk_threshold_for(config.COUNTRY)   # per country, set in config.CHUNK_WORD_THRESHOLDS
+CHUNK_OVERLAP_WORDS = 10      # words repeated at the start of the next chunk (same for every country)
+CHUNK_MERGE_TAIL_WORDS = 10   # a last chunk that would add <= this many NEW words is folded into the
+                              # previous chunk, so no chunk is longer than threshold + 10 words (same for every country)
 
 
-def split_speech_into_chunks(text, max_words=CHUNK_WORD_THRESHOLD, overlap_words=CHUNK_OVERLAP_WORDS):
+def needs_chunking(word_count, max_words=None, merge_tail_words=CHUNK_MERGE_TAIL_WORDS):
+    """True if a speech of this many words is split into more than one chunk."""
+    max_words = CHUNK_WORD_THRESHOLD if max_words is None else max_words
+    return word_count > max_words + merge_tail_words
+
+
+def split_speech_into_chunks(text, max_words=None, overlap_words=CHUNK_OVERLAP_WORDS,
+                             merge_tail_words=CHUNK_MERGE_TAIL_WORDS):
     """Splits long speech text into overlapping word-count chunks.
     Returns list of (chunk_text, word_offset) -- word_offset is the word
     count before this chunk in the ORIGINAL speech, used to correct
-    Location values back to full-speech coordinates after extraction."""
+    Location values back to full-speech coordinates after extraction.
+
+    Tail merge: if the words left after a chunk are <= merge_tail_words, the chunk
+    simply runs to the end of the speech. This avoids a final chunk made almost
+    entirely of overlap words (an API call that adds 1-10 new words), and caps every
+    chunk at max_words + merge_tail_words."""
+    max_words = CHUNK_WORD_THRESHOLD if max_words is None else max_words
     words = text.split()
     chunks = []
     start = 0
     while start < len(words):
         end = min(start + max_words, len(words))
+        if 0 < len(words) - end <= merge_tail_words:
+            end = len(words)
         chunks.append((" ".join(words[start:end]), start))
         if end == len(words):
             break
@@ -127,16 +143,17 @@ def deduplicate_overlap_refs(all_refs):
 # reference list per speech regardless of which path was taken
 # ---------------------------------------------------------------------------
 
-def process_speech(prompt_prefix, speech_id, text, chunk_threshold=CHUNK_WORD_THRESHOLD, verbose=True):
+def process_speech(prompt_prefix, speech_id, text, chunk_threshold=None, verbose=True):
     """
     Runs extraction for ONE speech, transparently handling chunking for
     long speeches. Returns (refs, call_count, usage_list) -- usage_list has
     one usage dict per underlying API call made (1 for a short speech,
     N for a chunked one), so cost can still be tracked accurately per call.
     """
+    chunk_threshold = CHUNK_WORD_THRESHOLD if chunk_threshold is None else chunk_threshold
     word_count = len(text.split())
 
-    if word_count <= chunk_threshold:
+    if not needs_chunking(word_count, chunk_threshold):
         raw, usage = call_model(prompt_prefix, [(speech_id, text)])
         results = parse_response(raw)
         refs = results[0].get("references", []) if results else []
