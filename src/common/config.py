@@ -14,6 +14,25 @@ RUN_ID_KEY = "20260910_132638" # UPDATE THIS MANUALLY FOR REVIEWING SPECIFIC RUN
 ### Country
 COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
 
+### Chunking: speeches longer than this many words are split into overlapping chunks, one API call per chunk.
+# Set per country (tested on that country's long speeches). A country that is not listed uses the default.
+# The tail merge and overlap (see api_client.py) are fixed and identical for every country.
+DEFAULT_CHUNK_WORD_THRESHOLD = 500
+CHUNK_WORD_THRESHOLDS = {
+    "aus": 500,
+    "can": 500,
+    "che": 500,
+    "esp": 500,
+    "mex": 300,   # Oct 2026 chunk-size test on long speeches: 300 words gave higher recall than 500
+    "por": 500,
+    "tur": 500,
+    "usa": 500,
+}
+
+def chunk_threshold_for(country):
+    """Chunk size (words) for a country key such as 'mex'; unknown keys fall back to the default."""
+    return CHUNK_WORD_THRESHOLDS.get(str(country).lower(), DEFAULT_CHUNK_WORD_THRESHOLD)
+
 ### OpenAI
 api_key_var = f"{COUNTRY.upper()}_API_KEY"
 OPENAI_API_KEY = os.getenv(api_key_var)

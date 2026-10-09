@@ -9,3 +9,5 @@ src/validation/results
 review.ipynb
 .ipynb_checkpoints
 .DS_Store
+src/production/runs/
+data/

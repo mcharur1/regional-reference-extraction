@@ -179,12 +179,11 @@ def quick_test(prompt_text, speech_ids):
     t0 = time.time()
     for _, row in subset.iterrows():
         sid, text = row[id_col], row[text_col]
-        refs, _, _ = api_client.process_speech(prompt_text, sid, text, verbose=False)
-        preds[str(sid)] = refs
+        preds[str(sid)] = test_prompt.process_one_speech(prompt_text, sid, text, verbose=False)
     elapsed = time.time() - t0
 
     gold_subset = {sid: gold_json.get(sid, []) for sid in map(str, speech_ids)}
-    report = scoring.score_all(preds, gold_subset)
+    report, _ = test_prompt.score_for_country(preds, gold_subset)
 
     _save_local_run_artifacts(run_id, prompt_text, preds, gold_subset, report, run_type="quick")
 
@@ -606,7 +605,7 @@ def rescore(preds, gold):
     """Free, no API call -- exactly what re_score_from_gold.py does, called
     directly. Uses the full raw lists, so duplicate counting here was
     ALWAYS correct -- only the review UI's display was ever the problem."""
-    return scoring.score_all(preds, gold)
+    return test_prompt.score_for_country(preds, gold)[0]
 
 
 def save_reviewed_files(run_id, gold, preds, review_log):
@@ -628,7 +627,7 @@ def save_reviewed_files(run_id, gold, preds, review_log):
     paths["preds_reviewed"].write_text(json.dumps(preds, indent=2, ensure_ascii=False), encoding="utf-8")
     paths["review_log"].write_text(json.dumps(review_log, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    report = scoring.score_all(preds, gold)
+    report, _ = test_prompt.score_for_country(preds, gold)
     paths["rescored"].write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     scoring.export_audit_csv(report, paths["audit"])
     return report, paths
