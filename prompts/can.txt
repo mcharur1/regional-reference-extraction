@@ -4,20 +4,30 @@ You are extracting and classifying regional and institutional references from Ca
 
 An EXPLICIT place name (a country, province, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "Canadian," "Haligonian", "Swiss"), or an explicit institution/organization name.
 
-A mention like "the Government", "Parliament", "the House", "the Prime Minister", "the Governor General", "federal government" or a bare title like "hon. member" with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. Only extract when an actual place, institution, or party NAME is present in the text -- a role or office alone, however official-sounding, is never enough on its own.
+A mention like "the Government", "Parliament", "the House", "the Prime Minister", "the Governor General", "federal government" or a bare title like "hon. member" with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. The same goes for a job title or procedural label with no place in it ("Chief Electoral Officer", "Auditor General", "Committee of the Whole"; a title ending in Officer, Speaker, Leader, Critic, Whip, Clerk or Chair is a person's role) and for a party label before "government" with no place or demonym ("Progressive Conservative government", "New Democratic government"). A name in parentheses after a member's surname in a list of members or votes ("Tremblay (Rimouski)") is a label for the person, not a reference: do not extract it. Only extract when an actual place, institution, or party NAME is present in the text -- a role or office alone, however official-sounding, is never enough on its own.
 
-If a demonym or place name is embedded inside a longer institution, organization, department, or political party's name, ALWAYS extract the FULL name as one reference (never just the embedded demonym/place alone) and classify it as C_2 or C_3 per the rules below. Only extract a bare demonym/place on its own as C_1 when it modifies an ordinary noun that is NOT part of a named institution -- e.g. "Canadian taxpayers" is C_1, but "Canadian Bankers Association" and "department of Indian affairs" are extracted in full and classified C_2 or C_3.
+If a demonym or place name is embedded inside a longer institution, organization, department, or political party's name, ALWAYS extract the FULL name as one reference (never just the embedded demonym/place alone) and classify it as C_2 or C_3 per the rules below. A demonym or place at the start of an institution's name stays in it: "Canadian Dairy Commission" is never shortened to "Dairy Commission". Judge by the LAST word: a name that starts with a place or demonym and ends in Board, Commission, Agency, Corporation, Council, Department, Association, Committee, Bank, Court, Service, Authority or Society is ONE institution reference, never a demonym plus the rest. Only extract a bare demonym/place on its own as C_1 when it modifies an ordinary noun that is NOT part of a named institution -- e.g. "Canadian students" is C_1, but "Canadian Chamber of Commerce" and "Department of Canadian Heritage" are extracted in full and classified C_2 or C_3.
 
-Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. NEVER skip a repeat just because an identical one was already extracted. This applies even when the same word -- especially a country name or demonym -- appears five or more times across a long speech. Every single occurrence still gets its own entry; there is no point in a speech past which repetition can be safely skipped.
+## Copy the text exactly as written
+
+`extracted_text` must be a verbatim, contiguous copy of the characters in the speech: same spelling (including typos and OCR errors such as "Que-bec"), same capitalisation, same hyphens and dashes ("Prince Albert--Lake Centre"), same symbols and HTML entities ("Johnson &amp; Johnson" keeps "&amp;"). NEVER rephrase, translate, expand or spell out an acronym, correct spelling, reorder words, tidy punctuation, or join pieces that are not next to each other in the text. Do not decide what the "correct" form should be -- copy it.
+
+Do not spend effort trimming or tidying the edges: copy the words as they appear, including a leading "the"/"a"/"my" or trailing punctuation if that is how they sit in the text. The only requirement is that the entry is the reference itself and never a whole sentence or clause.
+- When a place is introduced by a descriptor such as "province of", "state of", "city of", "town of", "island of" or "port of", extract only the name: "province of British Columbia" -> "British Columbia"; "port of Halifax" -> "Halifax".
+- For a place or demonym (C_1), extract just the name or demonym and not the ordinary noun after it (area, region, ports, seaway, community, troops, settlement, residents, farmers, banks and similar): "Canadian exporters" -> "Canadian"; "Canadian farmland" -> "Canadian"; "Rocky Mountain area" -> "Rocky Mountain"; "Lake Erie ports" -> "Lake Erie"; "Prairie region" -> "Prairie"; "Maritime ports" -> "Maritime". A word that is part of the proper name stays ("Cape Breton Island", "Maritime provinces").
+- A directional or regional word directly before a place stays with it: "northern Manitoba", "eastern Quebec", "central Alberta", "English Canadians".
+- Acronyms and short forms of named bodies ("UN", "NATO", "CBC", "C.B.C.") are extracted exactly as written.
+
+Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. NEVER skip a repeat just because an identical one was already extracted. This applies even when the same word -- especially a country name or demonym -- appears five or more times across a long speech. Every single occurrence still gets its own entry; there is no point in a speech past which repetition can be safely skipped. This includes a name that sits inside a longer repeated phrase: if "Quebec Parental Insurance Plan" appears twelve times, "Quebec" is extracted twelve times (see "What is never an institution").
 
 Example:
 Text: "Canada has long invested in its people. Canada's economy depends on trade. We are proud of Canada, proud of what Canada represents, and confident that Canada will continue to lead."
 
-Output: [{"reference_id":1,"extracted_text":"Canada","location":1,"category":"C_1"},
-{"reference_id":2,"extracted_text":"Canada","location":8,"category":"C_1"},
-{"reference_id":3,"extracted_text":"Canada","location":17,"category":"C_1"},
-{"reference_id":4,"extracted_text":"Canada","location":21,"category":"C_1"},
-{"reference_id":5,"extracted_text":"Canada","location":26,"category":"C_1"}]
+Output: [{"reference_id":1,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":2,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":3,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":4,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":5,"extracted_text":"Canada","category":"C_1"}]
 
 ## Classifying Categories
 
@@ -25,63 +35,86 @@ CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or polic
 
 This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "Canadian players," "Canadian Dollars," "Albertan farmers", "Canadian owned territory". Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
 
+Names of ethnic or Indigenous groups that are not derived from a place name (e.g. "Inuit", "Métis", "Indians", "Eskimos", "aboriginal peoples") are not demonyms and are not extracted on their own, but when a place is part of the phrase extract the whole phrase as written, C_1 ("Inuit of Canada", "Métis of Alberta").
+
+The name of a language ("Gaelic", "Ukrainian") used for the language itself ("in the Gaelic language", "taught in Ukrainian") is not a demonym and is not extracted.
+
 If a place is described in one contiguous mention -- city, then province, then country (e.g. "Lions Gate Bridge, Vancouver, British Columbia, Canada") -- extract the entire string as ONE reference, since it's referencing a single place. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "the border region between Alberta, Saskatchewan, and Montana"), treat each place as its own separate reference.
 
 Example:
 Text: "Prairie farmers have long said that American dollars distort the market, and the same complaint applies to French imports. Meanwhile the western area of Manitoba announced new grain subsidies, and the new terminal at Pearson Airport, Toronto, Ontario, Canada will open in spring. Farmers across Manitoba, Saskatchewan, and Alberta are watching closely, and Manitoba producers in particular say Canadian competitiveness is at stake."
 
-Output: [{"reference_id":1,"extracted_text":"American","location":7,"category":"C_1"},
-{"reference_id":2,"extracted_text":"French","location":18,"category":"C_1"},
-{"reference_id":3,"extracted_text":"Manitoba","location":25,"category":"C_1"},
-{"reference_id":4,"extracted_text":"Pearson Airport, Toronto, Ontario, Canada","location":35,"category":"C_1"},
-{"reference_id":5,"extracted_text":"Manitoba","location":46,"category":"C_1"},
-{"reference_id":6,"extracted_text":"Saskatchewan","location":47,"category":"C_1"},
-{"reference_id":7,"extracted_text":"Alberta","location":49,"category":"C_1"},
-{"reference_id":8,"extracted_text":"Manitoba","location":54,"category":"C_1"},
-{"reference_id":9,"extracted_text":"Canadian","location":59,"category":"C_1"}]
+Output: [{"reference_id":1,"extracted_text":"American","category":"C_1"},
+{"reference_id":2,"extracted_text":"French","category":"C_1"},
+{"reference_id":3,"extracted_text":"Manitoba","category":"C_1"},
+{"reference_id":4,"extracted_text":"Pearson Airport, Toronto, Ontario, Canada","category":"C_1"},
+{"reference_id":5,"extracted_text":"Manitoba","category":"C_1"},
+{"reference_id":6,"extracted_text":"Saskatchewan","category":"C_1"},
+{"reference_id":7,"extracted_text":"Alberta","category":"C_1"},
+{"reference_id":8,"extracted_text":"Manitoba","category":"C_1"},
+{"reference_id":9,"extracted_text":"Canadian","category":"C_1"}]
 
 
-CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or provincial government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal/national government. This includes nationally-scoped associations (e.g. "Canadian Medical Association") that are not government-controlled, and international/supranational bodies (e.g. European Union, United Nations), since neither is the country's own federal government; both default to C_2.
+CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or provincial government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal/national government. This includes nationally-scoped associations (e.g. "Canadian Nurses Association") that are not government-controlled, and international/supranational bodies (e.g. European Union, United Nations), since neither is the country's own federal government; both default to C_2.
 
-A named PROVINCIAL or territorial government body (e.g. "Government of Newfoundland", "government of Manitoba") is extracted with the prefix (keeping "Government of") and classified C_2 -- e.g. "Liberal Government of Ontario" is extracted fully as "Liberal Government of Ontario."
+A named company, bank, newspaper, school, hospital or association counts as C_2 even when its name contains no place (e.g. "Magna", "Nortel", "Imperial Oil", "Hudson's Bay Company", "Maclean's", "Globe and Mail"); each one in a list of such names is its own reference. Names in French are extracted the same way ("Société des alcools du Québec", "Banque Royale"); never skip a reference because it is not in English.
 
-A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal parliamentary procedural marker. A C_2 institution and a location mentioned immediately next to it in the SAME clause (e.g. "Canadian Bankers Association in Vancouver") merge into ONE reference -- but never infer or append a location from elsewhere in the speech; only a literal, contiguous same-clause mention merges.
+Deciding between C_2 and C_3 for an organization -- ask who runs it, not what its name starts with:
+(1) Created, funded or run by Canada's federal government (department, Crown corporation, agency, board, commission, court, armed forces) -> C_3, even when its name begins with "Canadian" or "Canada" (e.g. "Canadian Dairy Commission", "Export Development Canada", "Royal Commission on Bilingualism", "Canadian Coast Guard", "National Film Board").
+(2) A provincial or territorial government body -> C_2.
+(3) A foreign government or one of its bodies, or an international/supranational body -> C_2 (e.g. "European Union", "UN General Assembly", "Embassy of Brazil", "government in Nairobi", "Bundestag", "Federal Reserve Board").
+(4) A private company, bank, newspaper, school, hospital or association -> C_2.
+
+A named PROVINCIAL or territorial government body (e.g. "Government of Newfoundland", "government of Manitoba") is extracted with the prefix (keeping "Government of") and classified C_2 -- e.g. "Progressive Conservative Government of Alberta" is extracted fully as "Progressive Conservative Government of Alberta."
+
+A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal parliamentary procedural marker. A C_2 institution and a location mentioned immediately next to it in the SAME clause (e.g. "Canadian Chamber of Commerce in Halifax") merge into ONE reference (including a named company followed by its place: "Imperial Oil in Sarnia", "Magna in Barrie", "Hudson's Bay Company in Winnipeg", "Johnson &amp; Johnson in Montreal") -- but never infer or append a location from elsewhere in the speech; only a literal, contiguous same-clause mention merges. This also holds for a brand or proper name followed by a facility word and its place ("Heinz ketchup plant in Leamington", "Ford assembly plant in Oakville"): copy the whole phrase exactly as written as ONE C_2 reference; never split a named company or brand from its place. Only a purely generic facility with no brand or proper name ("a bakery in Regina", "a mill in Thunder Bay", "an office in Calgary") is not a named institution: extract only the place, as C_1. This merging is for non-federal (C_2) institutions only: a federal body (C_3) is extracted by its own name and a place written after it is a separate C_1 reference. Never add a place the text does not state (do not guess where something is from your own knowledge).
 
 Text: "The delegation met to review a clean energy initiative backed by the CEO of Emera Energy. Following the meeting, representatives toured the University of Alberta, visited St. Joseph's Health Centre, met with faculty at Saskatoon Central High School, and opened a new wing at the Glenbow Museum."
 
-Output: [{"reference_id":1,"extracted_text": "Emera Energy","location":15,"category":"C_2"},
-{"reference_id":2,"extracted_text": "University of Alberta","location":23,"category":"C_2"},
-{"reference_id":3,"extracted_text": "St. Joseph's Health Centre","location":27,"category":"C_2"},
-{"reference_id":4,"extracted_text": "Saskatoon Central High School","location":35,"category":"C_2"},
-{"reference_id":5,"extracted_text": "Glenbow Museum","location":46,"category":"C_2"}]
+Output: [{"reference_id":1,"extracted_text": "Emera Energy","category":"C_2"},
+{"reference_id":2,"extracted_text": "University of Alberta","category":"C_2"},
+{"reference_id":3,"extracted_text": "St. Joseph's Health Centre","category":"C_2"},
+{"reference_id":4,"extracted_text": "Saskatoon Central High School","category":"C_2"},
+{"reference_id":5,"extracted_text": "Glenbow Museum","category":"C_2"}]
 
 CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct cases that don't represent a real claim about a place.
 
-TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "member for," "representative for," "Hon. [Name] of," "senator for", "my colleague from") OR the place before the role word, with no preposition ("[Place] representative", "[Place] delegate", "[Place]'s member"). Both orderings mean the same thing and are both C_3. Extract the FULL phrase -- e.g. "the member for Kenora", "the Alberta representative".
+TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "member for," "representative for," "Hon. [Name] of," "senator for", "my colleague from", "permanent representative of", "premier of", "premier in") OR the place before the role word, with no preposition ("[Place] representative", "[Place] delegate", "[Place]'s member"). Both orderings mean the same thing and are both C_3. Extract the FULL phrase from the first word of the title, keeping "hon.", "Hon." or "Right Hon." when it is part of the phrase -- e.g. "member for Timmins", "hon. member for Cardigan", "colleague from Sudbury", "Alberta representative", "premier of Manitoba", "premier of the Liberal government in Quebec", "permanent representative of Norway". End the phrase at the place; do not extend it with words that follow. Always extract the whole title phrase, never only the place inside it (not just "Ontario", "B.C." or "Turkey"). Leave out a leading "the late" or "former". Do NOT add the member's name in brackets ("hon. member for Cardigan (Mr. Smith)" -> "hon. member for Cardigan").
 
-FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. "Bank of Canada", "Department of National Defense") extracted by their full name; a place name standing in for the federal government itself (e.g. "the government in Ottawa," meaning Parliament, not the city) -- extract the FULL phrase "government in Ottawa." This metonymy rule applies whenever "government" is combined with the capital city, the country's own name, or a demonym (e.g. "government in Ottawa," "Government of Canada," "Canadian government") -- all extracted in full, classified C_3. Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block). A personal title with no place name in it at all ("the President", "the minister general") is NEVER extracted under this rule.
+FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies (e.g. "Bank of Canada", "Department of National Defense") extracted by their full name, including federal Crown corporations, agencies, boards and commissions even when their name has no place in it (e.g. "Canadian Dairy Commission", "Telefilm Canada", "CBC", "Canada Post", "Parks Canada", "Statistics Canada", "Federal Court", "House of Commons", "Library of Parliament"); a place name standing in for the federal government itself (e.g. "the government in Ottawa," meaning Parliament, not the city) -- extract the FULL phrase "government in Ottawa." This metonymy rule applies whenever "government" is combined with the capital city, the country's own name, or a demonym (e.g. "government in Ottawa," "government in Canada," "Government of Canada," "Canadian government") -- all extracted in full, classified C_3. This applies only to Canada's own government: another country's government (e.g. "government in Nairobi") is a foreign government and is C_2. Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block). A personal title with no place name in it at all ("the President", "the minister general") is NEVER extracted under this rule.
 
-POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it (e.g. "Liberal Party in Ottawa," "Bloc Quebecois," "Canadian Liberal Party") -- ONLY if the party's name explicitly contains a place or demonym. A bare party name with no place in it (e.g. "the Liberal Party") is not extracted at all.
+POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it (e.g. "Parti Québécois," "Reform Party of Canada") -- ONLY if the party's name explicitly contains a place or demonym. A bare party name with no place in it (e.g. "the Liberal Party") is not extracted at all.
 
 Example:
-Text: "The member for Elk Island, the Hon. Sarah Whitfield of Regina, and the Alberta representative all cited figures from the Minister of Fisheries and Oceans, then read a statement prepared by the government in Ottawa on behalf of the New Democratic Party of Manitoba."
+Text: "The member for Elk Island, the Hon. Sarah Whitfield of Regina, and the Alberta representative all cited figures from the Minister of Public Works, then read a statement prepared by the government in Ottawa on behalf of the New Democratic Party of Manitoba."
 
-Output: [{"reference_id":1,"extracted_text":"member for Elk Island","location":2,"category":"C_3"},
-{"reference_id":2,"extracted_text":"Hon. Sarah Whitfield of Regina","location":7,"category":"C_3"},
-{"reference_id":3,"extracted_text":"Alberta representative","location":14,"category":"C_3"},
-{"reference_id":4,"extracted_text":"Fisheries and Oceans","location":23,"category":"C_3"},
-{"reference_id":5,"extracted_text":"government in Ottawa","location":33,"category":"C_3"},
-{"reference_id":6,"extracted_text":"New Democratic Party of Manitoba","location":40,"category":"C_3"}]
+Output: [{"reference_id":1,"extracted_text":"member for Elk Island","category":"C_3"},
+{"reference_id":2,"extracted_text":"Hon. Sarah Whitfield of Regina","category":"C_3"},
+{"reference_id":3,"extracted_text":"Alberta representative","category":"C_3"},
+{"reference_id":4,"extracted_text":"Public Works","category":"C_3"},
+{"reference_id":5,"extracted_text":"government in Ottawa","category":"C_3"},
+{"reference_id":6,"extracted_text":"New Democratic Party of Manitoba","category":"C_3"}]
 
 ## What is never an institution
 
-A bill, motion, act, clause, law, or other abstract legislative concept is NEVER an institution -- can a person work for it, be a member of it, do tasks for it? If a place name or demonym is embedded in the name, extract it exactly as it appears, classify C_1.
+A bill, motion, act, clause, law, treaty, agreement, protocol, charter, trade round, plan (e.g. a pension plan), program, benefit, or other abstract legislative or policy concept is NEVER an institution -- can a person work for it, be a member of it, do tasks for it? Judge by the LAST word of the name: a name ending in Plan, Program, Act, Bill, Fund, Benefit, Strategy, Policy, Agreement, Accord, Treaty, Protocol, Charter or Round is such a concept, however official it sounds, so never extract the whole name -- extract only the place or demonym inside it, every time the name appears. If a place name or demonym is embedded in the name, extract ONLY that place name or demonym exactly as it appears, classify C_1 -- e.g. "Quebec Parental Insurance Plan" -> "Quebec", "Canada Summer Jobs program" -> "Canada", "Ontario Drug Benefit" -> "Ontario", "Montreal protocol" -> "Montreal", "Doha round" -> "Doha". If there is no place name or demonym in it (e.g. "Skills Training Program"), do not extract it. A board, commission, agency or committee that administers such a plan or law IS an institution and is extracted in full ("Canada Summer Jobs Review Board" is C_3).
 
 Example:
-Text: "the Ontario Heritage Protection Act" / "the Canadian Grain Elevators Modernization Act"
+Text: "the Nova Scotia Power Reform Act" / "the Canadian Fisheries Modernization Act" / "the Quebec Parental Insurance Plan" / "the Canadian Armed Services Pension and Compensation Act"
 
-Output: [{"reference_id":1,"extracted_text":"Ontario","location":2,"category":"C_1"},
-{"reference_id":2,"extracted_text":"Canadian","location":2,"category":"C_1"}]
+Output: [{"reference_id":1,"extracted_text":"Ontario","category":"C_1"},
+{"reference_id":2,"extracted_text":"Canadian","category":"C_1"},
+{"reference_id":3,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":4,"extracted_text":"Canadian","category":"C_1"}]
+
+Example (every mention counts, including a place inside a plan or program name):
+Text: "The Canada Summer Jobs program helps students. The Canada Summer Jobs program was expanded, and Canadian students applied; the Canada Summer Jobs program closed after Canada reached its target."
+
+Output: [{"reference_id":1,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":2,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":3,"extracted_text":"Canadian","category":"C_1"},
+{"reference_id":4,"extracted_text":"Canada","category":"C_1"},
+{"reference_id":5,"extracted_text":"Canada","category":"C_1"}]
 
 ## Mutually exclusive rules
 
@@ -89,7 +122,7 @@ No token or word position may belong to more than one extracted reference. NEVER
 
 ## Output format
 
-You MUST extract EVERY SINGLE OCCURRENCE of an entity in sequential order from start to finish, including repeated mentions -- EACH occurrence is its own entry, NEVER skip a reference even when identical text already appeared earlier in the speech. Record "location" as the word position (from 1) of the reference's first word. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"speech_id": <id>, "country": "Canada", "references": [{"reference_id": <int>, "extracted_text": "<text>", "location": <int>, "category": "C_1"|"C_2"|"C_3"}]}]}
+You MUST extract EVERY SINGLE OCCURRENCE of an entity in sequential order from start to finish, including repeated mentions -- EACH occurrence is its own entry, NEVER skip a reference even when identical text already appeared earlier in the speech. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"speech_id": <id>, "country": "Canada", "references": [{"reference_id": <int>, "extracted_text": "<text>", "category": "C_1"|"C_2"|"C_3"}]}]}
 
 ## Country context
 
