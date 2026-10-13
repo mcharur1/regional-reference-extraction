@@ -18,11 +18,33 @@ from datetime import datetime, timezone
 from common import config, api_client, scoring
 from common.dropbox_utilities import download_file, upload_file
 from common.run_logger import RunLogger
+from common import mexico_preprocess as mx
 
 COUNTRY_KEY = config.COUNTRY
+IS_MEXICO = COUNTRY_KEY.lower() in ("mex", "mexico")   # config.COUNTRY is "mex"; the old == "mexico" check never matched
 SAMPLE_KEY = 180
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
+PREPROCESS_ROUTING = False
+
+# A speech is sent to the LLM only if it has at least this many REAL words
+# (whitespace-separated tokens containing a letter), AFTER any preprocessing.
+MIN_WORDS_FOR_LLM = 3
+SKIP_REASON = f"speech didn't meet {MIN_WORDS_FOR_LLM} word minimum threshold"
+_SKIPPED = {}          # run_id -> {speech_id: {"reason", "words_found", "min_words"}}
+
+
+def count_words(text):
+    """Real words: tokens containing at least one letter. Symbols/digits-only
+    tokens ("—", "»", "2015") don't count; non-strings (NaN/None) count as 0."""
+    if not isinstance(text, str):
+        return 0
+    return sum(1 for tok in text.split() if any(c.isalpha() for c in tok))
+
+
+def has_enough_text(text, minimum=MIN_WORDS_FOR_LLM):
+    return count_words(text) >= minimum
+
 
 COL_MAP = {
     "id": "idx", "text": "text",
@@ -80,10 +102,46 @@ def get_speeches(df, speech_ids=None):
 # RUN THE LLM
 # ---------------------------------------------------------------------------
 
+PREPROCESS_ROUTING = False   # tier D: also strip "Se turna a la Comisión..." lines
+
+
+def preprocess_speech(text):
+    """Country hook: Mexico strips procedural boilerplate, everyone else passes through unchanged."""
+    if IS_MEXICO:
+        return mx.strip_procedural_blocks(text, strip_routing=PREPROCESS_ROUTING)
+    return {"cleaned_text": text, "blocks": [], "kept_segments": None}
+
+
+def process_one_speech(prompt, speech_id, text, verbose=False):
+    """Preprocess (Mexico only) + LLM for ONE speech. Returns the merged,
+    location-sorted reference list: stripped C_3 blocks + LLM references."""
+    text = text if isinstance(text, str) else ""
+    pre = preprocess_speech(text)
+    cleaned = pre["cleaned_text"]
+    if has_enough_text(cleaned):
+        refs, _, _ = api_client.process_speech(prompt, speech_id, cleaned, verbose=verbose)
+        if pre["kept_segments"] is not None:
+            mx.restore_locations(refs, pre["kept_segments"])
+    else:
+        refs = []
+    refs = sorted(pre["blocks"] + refs, key=lambda r: r.get("location") or 0)
+    for n, r in enumerate(refs, 1):
+        r["reference_id"] = n
+    return refs
+
+
+def score_for_country(preds, golds):
+    """scoring.score_all, with the Mexico block-covered adjustment applied.
+    Returns (report, n_gold_covered). Use this everywhere a run is scored."""
+    n_cov = 0
+    if IS_MEXICO:
+        preds, golds, n_cov = mx.exclude_block_covered_references(preds, golds)
+    return scoring.score_all(preds, golds), n_cov
+
+
 def run_speeches(speeches, run_id, prompt_text=None, verbose=True, progress_callback=None):
     config.check_config()
-    # NEW: allow an edited, unsaved prompt to override the on-disk file.
-    # Old behavior (load from prompts/<country>.txt) is preserved when prompt_text is None.
+    # An edited, unsaved prompt (from the UI) overrides the on-disk file.
     prompt = prompt_text if prompt_text is not None else api_client.load_prompt(COUNTRY_KEY)
 
     logger = RunLogger(COUNTRY_KEY, run_type="test", run_id=run_id)
@@ -92,30 +150,57 @@ def run_speeches(speeches, run_id, prompt_text=None, verbose=True, progress_call
     all_results = {}
     total = len(speeches)
     for idx, (speech_id, text) in enumerate(speeches, 1):
+        text = text if isinstance(text, str) else ""        # NaN / empty cell -> no words, no API call
         word_count = len(text.split())
         token = logger.start_speech(speech_id, word_count)
 
-        if verbose:
-            print(f"\n[{idx}/{total}] Speech ID: {speech_id} ({word_count} words)")
+        pre = preprocess_speech(text)
+        cleaned = pre["cleaned_text"]
+        cleaned_wc = len(cleaned.split())
+        stripped = word_count - cleaned_wc
 
-        refs, call_count, usage_list = api_client.process_speech(prompt, speech_id, text, verbose=verbose)
+        if verbose:
+            note = f", {stripped} stripped as procedural" if pre["blocks"] else ""
+            print(f"\n[{idx}/{total}] Speech ID: {speech_id} ({word_count} words{note})")
+
+        skipped_reason = ""
+        enough_text = has_enough_text(cleaned)         # every country
+        if enough_text:
+            refs, call_count, usage_list = api_client.process_speech(prompt, speech_id, cleaned, verbose=verbose)
+            if pre["kept_segments"] is not None:
+                mx.restore_locations(refs, pre["kept_segments"])
+        else:
+            refs, call_count, usage_list = [], 0, []      # fewer than MIN_WORDS_FOR_LLM real words: no API call
+            skipped_reason = SKIP_REASON
+            _SKIPPED.setdefault(run_id, {})[str(speech_id)] = {
+                "reason": SKIP_REASON, "words_found": count_words(cleaned), "min_words": MIN_WORDS_FOR_LLM,
+            }
+            print(f"  [skipped] Speech {speech_id}: {SKIP_REASON} "
+                  f"({count_words(cleaned)} real word(s) after preprocessing) -- not sent to the LLM")
+
+        llm_ref_count = len(refs)
+        refs = sorted(pre["blocks"] + refs, key=lambda r: r.get("location") or 0)
+        for n, r in enumerate(refs, 1):
+            r["reference_id"] = n
         all_results[str(speech_id)] = refs
 
-        if word_count <= api_client.CHUNK_WORD_THRESHOLD:
-            chunk_word_counts = [word_count]
+        if not api_client.needs_chunking(cleaned_wc):
+            chunk_word_counts = [cleaned_wc]
         else:
-            chunks = api_client.split_speech_into_chunks(text, max_words=api_client.CHUNK_WORD_THRESHOLD)
+            chunks = api_client.split_speech_into_chunks(cleaned, max_words=api_client.CHUNK_WORD_THRESHOLD)
             chunk_word_counts = [len(c[0].split()) for c in chunks]
 
-        logger.end_speech(token, chunk_word_counts, usage_list, len(refs))
+        logger.end_speech(token, chunk_word_counts, usage_list, llm_ref_count,
+                          extra={"words_stripped": stripped, "skipped_reason": skipped_reason})
 
-        # NEW: let a caller (the UI) observe progress without changing return semantics.
+        # Let a caller (the UI) observe progress without changing return semantics.
         if progress_callback:
             progress_callback(idx, total, speech_id, refs)
 
         if verbose:
             for r in refs:
-                print(f"  [{r.get('category')}] {r.get('extracted_text')} (word {r.get('location')})")
+                tag = " (stripped block)" if r.get("source") == "preprocess" else ""
+                print(f"  [{r.get('category')}] {r.get('extracted_text')[:90]} (word {r.get('location')}){tag}")
             if not refs:
                 print("  (no references extracted)")
 
@@ -139,6 +224,16 @@ def save_predictions_json(results, run_id):
         json.dump(results, f, indent=2, ensure_ascii=False)
     print(f"Saved predictions: {path.name}")
     _save_and_upload(path, run_id, path.name)
+
+    # predictions.json must stay {speech_id: [references]} (scoring + UI read it),
+    # so speeches that never reached the LLM are recorded in a companion file.
+    skipped = _SKIPPED.get(run_id, {})
+    if skipped:
+        skipped_path = run_dir / f"{filestem(run_id)}_skipped_speeches.json"
+        with open(skipped_path, "w", encoding="utf-8") as f:
+            json.dump(skipped, f, indent=2, ensure_ascii=False)
+        print(f"WARNING: {len(skipped)} speech(es) skipped ({SKIP_REASON}): {sorted(skipped)} -> {skipped_path.name}")
+        _save_and_upload(skipped_path, run_id, skipped_path.name)
     return path
 
 
@@ -164,6 +259,7 @@ def save_comparison_csv(df, results, run_id):
                      for r in refs if r.get("category") == cat]
             formatted.setdefault(speech_id, {})[f"Pred_{cat}"] = "; ".join(items) if items else "NONE"
         formatted[speech_id]["Raw_JSON_Pred"] = json.dumps(refs, ensure_ascii=False)
+        formatted[speech_id]["Skipped_Reason"] = _SKIPPED.get(run_id, {}).get(str(speech_id), {}).get("reason", "")
 
     preds_df = pd.DataFrame.from_dict(formatted, orient="index")
     preds_df.index.name = COL_MAP["id"]
@@ -179,7 +275,10 @@ def save_comparison_csv(df, results, run_id):
 
 
 def save_score_report(preds, golds, run_id):
-    report = scoring.score_all(preds, golds)
+    report, n_cov = score_for_country(preds, golds)
+    if IS_MEXICO:
+        print(f"Mexico: {n_cov} gold references lie inside stripped procedural blocks "
+              f"and are excluded from scoring (block entries are excluded from predictions too).")
     run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
     path = run_dir / f"{filestem(run_id)}_scores.json"
     with open(path, "w", encoding="utf-8") as f:
