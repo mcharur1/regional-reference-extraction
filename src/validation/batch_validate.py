@@ -169,6 +169,8 @@ def _parse_line(line):
         data = json.loads(choice["message"]["content"])
         res = data.get("results") or []
         refs = (res[0].get("references") or []) if res and isinstance(res[0], dict) else []
+        if not res and isinstance(data.get("references"), list):   # model dropped the {"results": [...]} wrapper
+            refs = data["references"]
     except Exception as e:
         return cid, None, usage, finish, f"unparseable_response: {type(e).__name__} (finish_reason={finish})"
     return cid, refs, usage, finish, None

@@ -68,7 +68,12 @@ def parse_response(raw_text):
     (caller is responsible for deciding what to do with failed batch)."""
     try:
         data = json.loads(raw_text)
-        return data.get("results", [])
+        results = data.get("results", [])
+        # The model sometimes drops the outer {"results": [...]} wrapper and returns one
+        # speech object directly; treat that as a single result instead of "no references".
+        if not results and isinstance(data.get("references"), list):
+            return [data]
+        return results
     except json.JSONDecodeError as e:
         print(f"JSON parse error: {e}")
         return []
