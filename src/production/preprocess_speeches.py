@@ -9,6 +9,14 @@ batch file.
 
 Usage:
     python src/production/preprocess_speeches.py --input speeches.csv [--run-id 20261007_101500]
+        [--exclude-ids processed_speech_ids.csv] [--sample 1000 --seed 42]
+
+--exclude-ids  csv with columns speech_id, country: speeches already processed (e.g. the validation gold
+               dataset) are removed BEFORE anything else, so they can never be sent again.
+--sample N     after exclusion, draw N speeches uniformly at random (reproducible with --seed).
+Rows that are exact duplicates (same idx, date and text) are collapsed to one. The same idx with
+DIFFERENT text keeps the first row, and the dropped ids are listed in preprocess_summary.json
+(the run never stops because of duplicate ids).
 
 Input columns: text, idx, date, country   (csv / xlsx / parquet / rds / json[l])
 Output (src/production/runs/<run_id>/):  preprocessed.jsonl, preprocess_summary.json
@@ -18,6 +26,8 @@ import argparse
 import json
 from collections import Counter
 from datetime import datetime, timezone
+
+import pandas as pd
 
 import pipeline_core as pc
 
@@ -58,18 +68,35 @@ def main():
     ap.add_argument("--input", required=True)
     ap.add_argument("--limit", type=int, default=None, help="only process the first N rows (for test runs)")
     ap.add_argument("--country", default=None, help="country code to use if the file has no 'country' column")
+    ap.add_argument("--exclude-ids", default=None, help="csv (speech_id, country) of speeches to leave out")
+    ap.add_argument("--sample", type=int, default=None, help="random sample of N speeches (after exclusion)")
+    ap.add_argument("--seed", type=int, default=42, help="seed for --sample")
     ap.add_argument("--run-id", default=datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S"))
     args = ap.parse_args()
 
     df = pc.load_table(args.input, default_country=args.country)
+    n_input = len(df)
+    n_exact_dups = int(df.duplicated(subset=["idx", "date", "text"]).sum())
+    df = df.drop_duplicates(subset=["idx", "date", "text"], keep="first")
+    n_excluded = 0
+    if args.exclude_ids:
+        ex = pd.read_csv(args.exclude_ids)
+        excl = {(pc.normalize_country(c), pc.fmt_id(i)) for c, i in zip(ex["country"], ex["speech_id"])}
+        keep = [(pc.normalize_country(c), pc.fmt_id(i)) not in excl for c, i in zip(df["country"], df["idx"])]
+        n_excluded = len(df) - sum(keep)
+        df = df[keep]
+    if args.sample:
+        df = df.sample(n=min(args.sample, len(df)), random_state=args.seed).sort_values("idx")
     if args.limit:
         df = df.head(args.limit)
-    records, seen = [], set()
+    records, seen, conflicting_dups = [], set(), []
     for row in df.itertuples(index=False):
         country = pc.normalize_country(row.country)
         speech_id = pc.fmt_id(row.idx)
         if (country, speech_id) in seen:
-            raise ValueError(f"Duplicate idx {speech_id!r} for country {country!r}; idx must be unique per country.")
+            # same idx, DIFFERENT text (exact copies were already collapsed): keep the first, never stop the run
+            conflicting_dups.append({"country": country, "speech_id": speech_id})
+            continue
         seen.add((country, speech_id))
         records.append(preprocess_row(speech_id, country, row.date, row.text))
 
@@ -82,6 +109,10 @@ def main():
         c["total"] += 1
         c[r["status"] if r["skip_detail"] is None else r["skip_detail"]] += 1
     summary = {"run_id": args.run_id, "input": str(args.input), "min_words": tp.MIN_WORDS_FOR_LLM,
+               "input_rows": n_input, "exact_duplicate_rows_dropped": n_exact_dups,
+               "same_idx_different_text_dropped": conflicting_dups,
+               "excluded_already_processed": n_excluded, "exclude_file": args.exclude_ids,
+               "sample": args.sample, "seed": args.seed if args.sample else None,
                "total_speeches": len(records), "by_country": {k: dict(v) for k, v in by_country.items()}}
     (out_dir / "preprocess_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
