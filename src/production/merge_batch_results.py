@@ -155,11 +155,11 @@ def main():
 
     (out_dir / "final.json").write_text(json.dumps(final, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    rows = [{"speech_id": s["speech_id"], "country": s["country"], "date": s["meta"]["date"],
+    rows = [{"speech_id": s["speech_id"], "reference_id": x["reference_id"], "country": s["country"], "date": s["meta"]["date"],
              "category": x["category"], "extracted_text": x["extracted_text"], "location": x["location"],
              "source": x["source"], "block_type": x["block_type"]}
             for s in final for x in s["references"]]
-    refs_df = pd.DataFrame(rows, columns=["speech_id", "country", "date", "category", "extracted_text",
+    refs_df = pd.DataFrame(rows, columns=["speech_id", "reference_id", "country", "date", "category", "extracted_text",
                                           "location", "source", "block_type"])
     refs_df["location"] = refs_df["location"].astype("Int64")          # whole numbers, blank when unknown
     refs_df.to_csv(out_dir / "final_references.csv", index=False)
