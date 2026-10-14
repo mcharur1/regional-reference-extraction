@@ -184,3 +184,80 @@ def locate_references(chunk_text, refs):
             loc = None
         located.append({"category": cat, "extracted_text": text, "location": loc})
     return located
+
+
+# ---------------------------------------------------------------------------
+# Repeat fill-in: mentions the LLM dropped but had already extracted elsewhere
+# ---------------------------------------------------------------------------
+_CAT_PRIORITY = {"C_3": 3, "C_2": 2, "C_1": 1}      # on equal length: C_3 before C_2 before C_1
+_LEADING = None
+
+
+def _strip_leading(text):
+    """Drop a leading a / an / the / hon. (articles never count for matching)."""
+    import re
+    return re.sub(r"^(?:the|an|a|hon\.?)\s+", "", text.strip(), flags=re.IGNORECASE)
+
+
+def fill_dropped_repeats(cleaned_words, refs, min_chars=2):
+    """Find mentions of already-extracted references that the LLM skipped.
+
+    cleaned_words : the speech as a word list (the same words the chunks were cut from).
+    refs          : the LLM references of this speech, each {"category","extracted_text","location"}
+                    with location = 1-based word position in cleaned_words (None when not found).
+                    NOT modified.
+    Returns a list of NEW references {"category","extracted_text","location","source":"repeat_fill",
+    "block_type":None}, ready to be appended before positions are mapped back to the original text.
+
+    Method: take the distinct extracted texts (leading article removed), longest first (on equal
+    length C_3, then C_2, then C_1). Each text claims every whole-word, case-sensitive occurrence in
+    the speech that does not overlap a reference already extracted or already claimed -- so
+    "Canada" is never added inside an extracted "Bank of Canada". A text the LLM labelled with
+    several categories takes its most frequent one (ties: C_3 > C_2 > C_1).
+    """
+    import re
+    from collections import Counter, defaultdict
+    if not refs or not cleaned_words:
+        return []
+    joined = " ".join(cleaned_words)
+    starts, pos = [], 0
+    for w in cleaned_words:
+        starts.append(pos)
+        pos += len(w) + 1
+
+    # characters already covered by the references the LLM returned
+    covered = []
+    for r in refs:
+        text, loc = (r.get("extracted_text") or "").strip(), r.get("location")
+        if not text or loc is None or not (1 <= loc <= len(starts)):
+            continue
+        lo = starts[loc - 1]
+        window = joined[lo: lo + len(text) + 40]
+        i = window.find(text)
+        if i < 0:
+            i = window.lower().find(text.lower())
+        covered.append((lo + i, lo + i + len(text)) if i >= 0
+                       else (lo, lo + len(cleaned_words[loc - 1])))
+
+    cats = defaultdict(Counter)
+    for r in refs:
+        t = _strip_leading(r.get("extracted_text") or "")
+        if len(t) >= min_chars and r.get("category") in _CAT_PRIORITY:
+            cats[t][r["category"]] += 1
+    cand = []
+    for t, c in cats.items():
+        best = max(c, key=lambda k: (c[k], _CAT_PRIORITY[k]))
+        cand.append((t, best))
+    cand.sort(key=lambda tc: (-len(tc[0]), -_CAT_PRIORITY[tc[1]], tc[0]))
+
+    new = []
+    for t, cat in cand:
+        for m in re.finditer(r"(?<!\w)" + re.escape(t) + r"(?!\w)", joined):
+            a, b = m.span()
+            if any(a < e and b > s for s, e in covered):
+                continue
+            covered.append((a, b))
+            new.append({"category": cat, "extracted_text": t, "location": joined.count(" ", 0, a) + 1,
+                        "source": "repeat_fill", "block_type": None})
+    new.sort(key=lambda x: x["location"])
+    return new

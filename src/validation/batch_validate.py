@@ -252,6 +252,7 @@ def cmd_collect(args):
     for sid, rec in state["speeches"].items():
         tok = logger.start_speech(sid, rec["word_count"])
         llm_refs, usage_list, seen = [], [], set()
+        problems_for_speech = False
         if rec["skipped"]:
             tp._SKIPPED.setdefault(run_id, {})[sid] = {
                 "reason": tp.SKIP_REASON, "words_found": tp.count_words(rec["cleaned"]),
@@ -264,6 +265,7 @@ def cmd_collect(args):
                                    for k in ("input_tokens", "cached_tokens", "output_tokens")})
                 if err:
                     problems.append(f"{cid}: {err}")
+                    problems_for_speech = True
                     continue
                 chunk_text = " ".join(words[meta["word_offset"]: meta["word_offset"] + meta["n_words"]])
                 for r in pc.locate_references(chunk_text, refs):
@@ -274,6 +276,8 @@ def cmd_collect(args):
                     seen.add(key)
                     llm_refs.append({"category": r["category"], "extracted_text": r["extracted_text"],
                                      "location": loc})
+            if not problems_for_speech:
+                llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # dropped repeats, longest -> shortest
             if rec["kept_segments"] is not None:
                 tp.mx.restore_locations(llm_refs, rec["kept_segments"])
         allrefs = sorted(rec["blocks"] + llm_refs, key=lambda x: x.get("location") or 0)

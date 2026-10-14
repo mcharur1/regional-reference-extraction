@@ -65,6 +65,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--results", nargs="+", required=True, help="OpenAI batch output .jsonl file(s)")
+    ap.add_argument("--no-repeat-fill", action="store_true",
+                    help="do not add mentions of already-extracted references that the LLM dropped")
     args = ap.parse_args()
 
     out_dir = pc.run_dir(args.run_id)
@@ -114,6 +116,8 @@ def main():
                     seen.add(dedupe_key)
                     llm_refs.append({"category": ref["category"], "extracted_text": ref["extracted_text"],
                                      "location": loc, "source": "llm", "block_type": None})
+            if not args.no_repeat_fill and not errors:
+                llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # longest -> shortest, see pipeline_core
             if not by_speech.get(key):
                 errors.append("speech has no requests in the batch manifest")
             if r["kept_segments"] is not None:
@@ -140,7 +144,8 @@ def main():
             "skip_detail": r["skip_detail"],
             "preprocess": r["preprocess"],
             "n_words_original": r["n_words_original"], "n_words_sent": r["n_words_sent"],
-            "n_llm_refs": len(llm_refs), "n_preprocess_blocks": len(blocks),
+            "n_llm_refs": sum(1 for x in llm_refs if x.get("source", "llm") == "llm"),
+            "n_repeat_fill_refs": sum(1 for x in llm_refs if x.get("source") == "repeat_fill"), "n_preprocess_blocks": len(blocks),
             "meta": r["meta"],
             "references": refs,
             "error": errors or None,

@@ -20,7 +20,7 @@ COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
 DEFAULT_CHUNK_WORD_THRESHOLD = 500
 CHUNK_WORD_THRESHOLDS = {
     "aus": 500,
-    "can": 500,
+    "can": 400,
     "che": 500,
     "esp": 500,
     "mex": 300,   # Oct 2026 chunk-size test on long speeches: 300 words gave higher recall than 500
