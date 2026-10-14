@@ -9,3 +9,16 @@ temp_output/
 src/temp_output/*
 src/validation/results/*
 .DS_Store
+
+# Run outputs, corpora and spreadsheets live in Dropbox, never in git
+data/
+src/production/runs/
+src/validation/results/
+*.rds
+*.csv
+*.xlsx
+*.xls
+*.docx
+*.jsonl
+# ...except the project documents
+!documents/**
