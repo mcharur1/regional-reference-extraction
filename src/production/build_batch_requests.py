@@ -34,6 +34,9 @@ def main():
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--max-requests", type=int, default=batch_utils.MAX_REQUESTS_PER_FILE)
     ap.add_argument("--max-bytes", type=int, default=batch_utils.MAX_FILE_SIZE_BYTES)
+    ap.add_argument("--max-input-tokens", type=int, default=None,
+                    help="start a new batch file when the estimated input tokens of the current one would exceed "
+                         "this (stay under your OpenAI batch queue limit; ~3.6 characters per token is assumed)")
     args = ap.parse_args()
 
     out_dir = pc.run_dir(args.run_id)
@@ -46,7 +49,7 @@ def main():
     prompts = {c: api_client.load_prompt(c) for c in sorted({r["country"] for r in pending})}
     prompt_hashes = {c: hashlib.sha256(p.encode("utf-8")).hexdigest()[:12] for c, p in prompts.items()}
 
-    files, current, current_bytes = [], [], 0
+    files, current, current_bytes, current_tokens = [], [], 0, 0
     manifest_requests = {}
     for r in pending:
         cleaned = r["cleaned_text"]
@@ -68,11 +71,14 @@ def main():
             }
             encoded = json.dumps(line, ensure_ascii=False) + "\n"
             size = len(encoded.encode("utf-8"))
-            if current and (len(current) >= args.max_requests or current_bytes + size > args.max_bytes):
+            est_tokens = int(len(prompt) / 3.6)
+            if current and (len(current) >= args.max_requests or current_bytes + size > args.max_bytes
+                            or (args.max_input_tokens and current_tokens + est_tokens > args.max_input_tokens)):
                 files.append(current)
-                current, current_bytes = [], 0
+                current, current_bytes, current_tokens = [], 0, 0
             current.append(encoded)
             current_bytes += size
+            current_tokens += est_tokens
             manifest_requests[cid] = {
                 "speech_id": r["speech_id"], "country": r["country"], "chunk_index": i,
                 "n_chunks": len(chunks), "word_offset": word_offset, "n_words": len(chunk_text.split()),
@@ -96,7 +102,7 @@ def main():
 
     skipped = len(records) - len(pending)
     print(f"{len(pending)} speeches -> {len(manifest_requests)} requests in {len(files)} file(s). "
-          f"{skipped} speech(es) NOT included (status not_enough_words).")
+          f"{skipped} speech(es) NOT included (not_enough_words or duplicate text).")
     print(f"Upload {out_dir}/batch_input_*.jsonl to OpenAI, then run merge_batch_results.py with the output file(s).")
 
 

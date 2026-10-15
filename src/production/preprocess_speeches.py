@@ -60,6 +60,8 @@ def preprocess_row(speech_id, country, date, raw_text):
         "blocks": pre["blocks"],                       # removed text, already original-speech coordinates
         "kept_segments": pre["kept_segments"],         # to map LLM positions back to the original speech
         "cleaned_text": cleaned if status == pc.STATUS_PENDING else None,   # skipped speeches never leave this file
+        "text_hash": pc.text_hash(raw_text),           # same text under another idx is extracted only once
+        "duplicate_of": None,
     }
 
 
@@ -79,8 +81,13 @@ def main():
     n_exact_dups = int(df.duplicated(subset=["idx", "date", "text"]).sum())
     df = df.drop_duplicates(subset=["idx", "date", "text"], keep="first")
     n_excluded = 0
+    processed_hash = {}
     if args.exclude_ids:
-        ex = pd.read_csv(args.exclude_ids)
+        ex = pd.read_csv(args.exclude_ids, dtype={"speech_id": str})
+        if "text_hash" in ex.columns:                     # texts already processed (under any idx)
+            for h, i in zip(ex["text_hash"], ex["speech_id"]):
+                if isinstance(h, str) and h:
+                    processed_hash.setdefault(h, str(i))
         excl = {(pc.normalize_country(c), pc.fmt_id(i)) for c, i in zip(ex["country"], ex["speech_id"])}
         keep = [(pc.normalize_country(c), pc.fmt_id(i)) not in excl for c, i in zip(df["country"], df["idx"])]
         n_excluded = len(df) - sum(keep)
@@ -100,6 +107,24 @@ def main():
         seen.add((country, speech_id))
         records.append(preprocess_row(speech_id, country, row.date, row.text))
 
+    # same text under a different idx: extract it ONCE, mark the others as duplicates of the first
+    first_by_hash, dup_processed, dup_in_run = {}, 0, 0
+    for r in records:
+        h = r["text_hash"]
+        if r["status"] != pc.STATUS_PENDING or not h:
+            continue
+        original = processed_hash.get(h)
+        if original and original != r["speech_id"]:
+            dup_processed += 1
+        elif h in first_by_hash:
+            original = first_by_hash[h]
+            dup_in_run += 1
+        else:
+            first_by_hash[h] = r["speech_id"]
+            continue
+        r.update(status=pc.STATUS_DUPLICATE, skip_detail="same_text_as_" + original, duplicate_of=original,
+                 cleaned_text=None, n_words_sent=0)
+
     out_dir = pc.run_dir(args.run_id)
     pc.write_jsonl(out_dir / "preprocessed.jsonl", records)
 
@@ -107,11 +132,12 @@ def main():
     for r in records:
         c = by_country.setdefault(r["country"], Counter())
         c["total"] += 1
-        c[r["status"] if r["skip_detail"] is None else r["skip_detail"]] += 1
+        c[r["status"] if r["skip_detail"] is None or r["status"] == pc.STATUS_DUPLICATE else r["skip_detail"]] += 1
     summary = {"run_id": args.run_id, "input": str(args.input), "min_words": tp.MIN_WORDS_FOR_LLM,
                "input_rows": n_input, "exact_duplicate_rows_dropped": n_exact_dups,
                "same_idx_different_text_dropped": conflicting_dups,
                "excluded_already_processed": n_excluded, "exclude_file": args.exclude_ids,
+               "duplicate_text_of_already_processed": dup_processed, "duplicate_text_within_run": dup_in_run,
                "sample": args.sample, "seed": args.seed if args.sample else None,
                "total_speeches": len(records), "by_country": {k: dict(v) for k, v in by_country.items()}}
     (out_dir / "preprocess_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

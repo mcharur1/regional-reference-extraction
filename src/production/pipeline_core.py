@@ -19,7 +19,7 @@ Final record per speech (same keys for every country):
     n_words_original, n_words_sent, n_llm_refs, n_preprocess_blocks, meta{date},
     references[...], error, run{run_id, prompt_hash, model}
 
-status:  processed | processed_no_references | not_enough_words | error
+status:  processed | processed_no_references | not_enough_words | duplicate | error
 """
 
 import sys
@@ -41,6 +41,16 @@ STATUS_NO_REFS = "processed_no_references"
 STATUS_NOT_ENOUGH = "not_enough_words"
 STATUS_ERROR = "error"
 STATUS_PENDING = "pending"          # only exists in preprocessed.jsonl, never in final output
+STATUS_DUPLICATE = "duplicate"      # same text as another speech (different idx): never sent, references copied
+
+def text_hash(raw_text):
+    """Fingerprint of a speech's text (case and whitespace ignored). Two speeches with different idx but the
+    same text get the same hash, so the text is extracted only once."""
+    import hashlib
+    import re
+    norm = re.sub(r"\s+", " ", raw_text if isinstance(raw_text, str) else "").strip().lower()
+    return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:16] if norm else None
+
 
 # ---------------------------------------------------------------------------
 # Countries

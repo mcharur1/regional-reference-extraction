@@ -90,9 +90,12 @@ def main():
     for cid, meta in requests.items():
         by_speech.setdefault((meta["country"], meta["speech_id"]), []).append((meta["chunk_index"], cid, meta))
 
-    final = []
+    final, duplicates = [], []
     for r in records:
         key = (r["country"], r["speech_id"])
+        if r["status"] == pc.STATUS_DUPLICATE:             # same text as another speech: copy its references below
+            duplicates.append(r)
+            continue
         blocks = [{**b, "source": "preprocess"} for b in r["blocks"]]
         llm_refs, errors = [], []
 
@@ -141,7 +144,7 @@ def main():
 
         final.append({
             "speech_id": r["speech_id"], "country": r["country"], "status": status,
-            "skip_detail": r["skip_detail"],
+            "skip_detail": r["skip_detail"], "text_hash": r.get("text_hash"), "duplicate_of": None,
             "preprocess": r["preprocess"],
             "n_words_original": r["n_words_original"], "n_words_sent": r["n_words_sent"],
             "n_llm_refs": sum(1 for x in llm_refs if x.get("source", "llm") == "llm"),
@@ -151,6 +154,30 @@ def main():
             "error": errors or None,
             "run": {"run_id": args.run_id, "prompt_hash": manifest["prompt_hashes"].get(r["country"]),
                     "model": manifest.get("model")},
+        })
+
+    # --- duplicates: same text under another idx -> copy the references of the speech that was extracted ---
+    originals = {(f["country"], f["speech_id"]): f for f in final}
+    n_dup_resolved = n_dup_pending = 0
+    for r in duplicates:
+        orig = originals.get((r["country"], r["duplicate_of"]))
+        refs, err, status = [], None, pc.STATUS_DUPLICATE
+        if orig is not None:                                   # original is in this run
+            if orig["status"] == pc.STATUS_ERROR:
+                status, err = pc.STATUS_ERROR, [f"original speech {orig['speech_id']} failed"]
+            else:
+                refs = [{**x, "source": "duplicate_of"} for x in orig["references"]]
+                n_dup_resolved += 1
+        else:                                                  # original was processed in an earlier run
+            n_dup_pending += 1                                 # finalize_country.py copies it from the dataset
+        final.append({
+            "speech_id": r["speech_id"], "country": r["country"], "status": status, "skip_detail": r["skip_detail"],
+            "text_hash": r.get("text_hash"), "duplicate_of": r["duplicate_of"],
+            "preprocess": r["preprocess"], "n_words_original": r["n_words_original"], "n_words_sent": 0,
+            "n_llm_refs": 0, "n_repeat_fill_refs": 0, "n_preprocess_blocks": 0, "meta": r["meta"],
+            "references": [{**x, "reference_id": n} for n, x in enumerate(refs, 1)],
+            "error": err,
+            "run": {"run_id": args.run_id, "prompt_hash": None, "model": manifest.get("model")},
         })
 
     (out_dir / "final.json").write_text(json.dumps(final, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -173,6 +200,9 @@ def main():
                                                               totals["output_tokens"])}
     (out_dir / "final_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
+    if duplicates:
+        print(f"{len(duplicates)} duplicate-text speech(es): references copied for {n_dup_resolved}, "
+              f"{n_dup_pending} will be copied from the existing dataset by finalize_country.py")
     print(f"{len(final)} speeches: {dict(status_counts)}")
     print(f"{len(rows)} references ({unlocated} LLM references not found verbatim -> location null). "
           f"Estimated cost ${summary['estimated_cost_usd']}")
