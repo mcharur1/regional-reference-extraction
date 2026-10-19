@@ -20,12 +20,15 @@ file completes, or use --all.
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
+
+import openai
 
 import pipeline_core as pc
 from common import api_client
 
-client = api_client.client
+client = api_client.client.with_options(timeout=900.0)       # 15 min per call: batch input files are large
 
 
 def state_path(run_id):
@@ -39,6 +42,47 @@ def load_state(run_id):
 
 def save_state(run_id, state):
     state_path(run_id).write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+RETRY_ERRORS = (openai.APIConnectionError, openai.APITimeoutError, openai.InternalServerError)
+
+
+def upload_file(path, tries=6):
+    """Uploads one batch input file. A dropped connection during a large upload is retried (nothing is billed
+    for an upload); the file id is only used once the upload fully succeeded."""
+    for i in range(tries):
+        try:
+            with open(path, "rb") as fh:
+                return client.with_options(max_retries=0).files.create(file=fh, purpose="batch")
+        except RETRY_ERRORS as e:
+            wait = min(90, 5 * 2 ** i)
+            print(f"  upload of {path.name} failed ({type(e).__name__}); retry {i + 1}/{tries - 1} in {wait}s")
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+def create_batch(run_id, file_name, file_id, tries=4):
+    """Creates the batch. If the connection drops we do NOT blindly create again: the first call may have
+    succeeded, so we look for a batch already created for this run + file first (never pay twice)."""
+    for i in range(tries):
+        try:
+            return client.with_options(max_retries=0).batches.create(input_file_id=file_id, endpoint="/v1/chat/completions",
+                                         completion_window="24h", metadata={"run_id": run_id, "file": file_name})
+        except RETRY_ERRORS as e:
+            print(f"  creating the batch failed ({type(e).__name__}); checking whether it was created anyway ...")
+            time.sleep(5)
+            try:
+                for b in client.batches.list(limit=30):
+                    md = b.metadata or {}
+                    if md.get("run_id") == run_id and md.get("file") == file_name:
+                        print(f"  found the batch {b.id} that was created before the error")
+                        return b
+            except RETRY_ERRORS:
+                pass
+            if i == tries - 1:
+                raise
+            time.sleep(min(60, 5 * 2 ** i))
 
 
 ACTIVE = ("validating", "in_progress", "finalizing", "cancelling")
@@ -67,10 +111,9 @@ def cmd_submit(args):
                 sys.exit(f"{b['input_file']} ended as '{st}'. Check status; it must be fixed before sending more.")
         todo = todo[:1]
     for f in todo:
-        with open(f, "rb") as fh:
-            up = client.files.create(file=fh, purpose="batch")
-        b = client.batches.create(input_file_id=up.id, endpoint="/v1/chat/completions", completion_window="24h",
-                                  metadata={"run_id": args.run_id, "file": f.name})
+        print(f"uploading {f.name} ({f.stat().st_size / 1e6:.0f} MB) ...")
+        up = upload_file(f)
+        b = create_batch(args.run_id, f.name, up.id)
         state["batches"].append({"input_file": f.name, "input_file_id": up.id, "batch_id": b.id, "collected_to": None})
         save_state(args.run_id, state)                      # saved after EVERY file: never paid for twice
         print(f"submitted {f.name} -> batch {b.id}")
@@ -88,25 +131,40 @@ def cmd_status(args):
 
 
 def cmd_collect(args):
+    """Downloads every COMPLETED batch of the run (batch_output_NNN.jsonl, NNN = the input file number).
+    Batches still running are skipped and reported; run collect again later. Merge only when all are collected."""
     state = load_state(args.run_id) or sys.exit("Not submitted yet.")
     out_dir = pc.run_dir(args.run_id)
     n_files = len(list(out_dir.glob("batch_input_*.jsonl")))
-    if len(state["batches"]) < n_files:
-        print(f"NOTE: only {len(state['batches'])} of {n_files} file(s) were submitted so far.")
+    waiting, got = [], 0
     for b in state["batches"]:
         r = client.batches.retrieve(b["batch_id"])
         if r.status != "completed":
-            sys.exit(f"{b['input_file']} is '{r.status}', not completed yet.")
+            waiting.append(f"{b['input_file']} ('{r.status}', {r.request_counts.completed}/{r.request_counts.total})")
+            continue
         n = int(b["input_file"].split("_")[-1].split(".")[0])      # batch_input_003 -> batch_output_003
         out = out_dir / f"batch_output_{n:03d}.jsonl"
         out.write_bytes(client.files.content(r.output_file_id).content)
         b["collected_to"] = out.name
+        got += 1
         print(f"saved {out}")
         if r.error_file_id:
             err = out_dir / f"batch_errors_{n:03d}.jsonl"
             err.write_bytes(client.files.content(r.error_file_id).content)
             print(f"  some requests failed -> {err}")
-    save_state(args.run_id, state)
+        save_state(args.run_id, state)
+    left = n_files - len(state["batches"])
+    print(f"\n{got} batch output file(s) saved.")
+    if left:
+        print(f"NOT SUBMITTED yet: {left} file(s) - run `submit` for them.")
+    if waiting:
+        print("NOT FINISHED yet: " + "; ".join(waiting) + " - run `collect` again later.")
+    if left or waiting:
+        print("Do NOT merge until every batch is collected.")
+    else:
+        outs = " ".join(f"src/production/runs/{args.run_id}/batch_output_{k:03d}.jsonl" for k in range(1, n_files + 1))
+        print("All collected. Merge with:\n  python src/production/merge_batch_results.py --run-id "
+              f"{args.run_id} --results {outs}")
 
 
 if __name__ == "__main__":

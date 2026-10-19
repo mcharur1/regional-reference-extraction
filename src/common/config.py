@@ -12,7 +12,7 @@ load_dotenv() # reads the .env file in the project root
 RUN_ID_KEY = "20260910_132638" # UPDATE THIS MANUALLY FOR REVIEWING SPECIFIC RUN
 
 ### Country
-COUNTRY = "can" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
+COUNTRY = "esp" # OPTIONS: aus | can | che | esp | mex | por | tur | usa
 
 ### Chunking: speeches longer than this many words are split into overlapping chunks, one API call per chunk.
 # Set per country (tested on that country's long speeches). A country that is not listed uses the default.
@@ -23,7 +23,7 @@ CHUNK_WORD_THRESHOLDS = {
     "can": 400,
     "che": 500,
     "esp": 500,
-    "mex": 300,   # Oct 2026 chunk-size test on long speeches: 300 words gave higher recall than 500
+    "mex": 300,
     "por": 500,
     "tur": 500,
     "usa": 500,

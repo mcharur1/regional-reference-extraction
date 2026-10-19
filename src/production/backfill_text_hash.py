@@ -58,11 +58,12 @@ def main():
         r.setdefault("duplicate_of", None)
     (folder / "final.json").write_text(json.dumps(recs, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    ids = pd.read_csv(folder / "processed_speech_ids.csv", dtype={"speech_id": str})
-    by = {str(r["speech_id"]): r for r in recs}
-    ids["text_hash"] = [by[i].get("text_hash") or "" if i in by else "" for i in ids["speech_id"]]
-    ids["duplicate_of"] = [by[i].get("duplicate_of") or "" if i in by else "" for i in ids["speech_id"]]
-    ids.to_csv(folder / "processed_speech_ids.csv", index=False)
+    if (folder / "processed_speech_ids.csv").exists():          # a plain merged run has no ids file yet
+        ids = pd.read_csv(folder / "processed_speech_ids.csv", dtype={"speech_id": str})
+        by = {str(r["speech_id"]): r for r in recs}
+        ids["text_hash"] = [by[i].get("text_hash") or "" if i in by else "" for i in ids["speech_id"]]
+        ids["duplicate_of"] = [by[i].get("duplicate_of") or "" if i in by else "" for i in ids["speech_id"]]
+        ids.to_csv(folder / "processed_speech_ids.csv", index=False)
 
     dup = pd.Series([r["text_hash"] for r in recs if r.get("text_hash")]).duplicated().sum()
     print(f"{folder.name}: {len(recs)} speeches, {len(recs) - len(missing)} fingerprinted, "

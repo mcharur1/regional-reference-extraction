@@ -55,6 +55,8 @@ def parse_batch_line(line):
     # The prompt says "if a speech has no references, DO NOT return anything", so a
     # missing/empty "results" is a legitimate "no references" answer (same as api_client).
     results = data.get("results") or []
+    if isinstance(results, dict):                      # model returned one object instead of a list
+        results = [results]
     refs = (results[0].get("references") or []) if results and isinstance(results[0], dict) else []
     if not results and isinstance(data.get("references"), list):   # model dropped the {"results": [...]} wrapper
         refs = data["references"]
