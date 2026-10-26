@@ -32,6 +32,7 @@ sys.path.insert(0, str(SRC))
 import pandas as pd                                            # noqa: E402
 import test_prompt as tp                                       # noqa: E402  (word-minimum logic lives there)
 from common import mexico_preprocess as mx                     # noqa: E402
+from common import usa_preprocess as up                        # noqa: E402
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 REQUIRED_COLUMNS = ["text", "idx", "date", "country"]
@@ -81,7 +82,12 @@ def _preprocess_mexico(text):
 
 
 # Countries not listed here have NO preprocessing (text passes through unchanged).
-PREPROCESSORS = {"mex": _preprocess_mexico}
+def _preprocess_usa(text):
+    out = up.strip_procedural_blocks(text)
+    return {**out, "applied": "usa_noise"}
+
+
+PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa}
 
 
 def preprocess_text(country, text):
@@ -156,18 +162,141 @@ def fmt_date(value):
 # Locating references in the speech (replaces asking the LLM to count words)
 # ---------------------------------------------------------------------------
 
+def _squeeze(text):
+    """Lower-cased letters/digits of `text` only, plus the index of each of them in `text`."""
+    chars, idx = [], []
+    for i, ch in enumerate(text):
+        if ch.isalnum():
+            chars.append(ch.lower())
+            idx.append(i)
+    return "".join(chars), idx
+
+
+def _tolerant_find(chunk_text, text, start=0, squeezed=None):
+    """OCR-tolerant search: find `text` in `chunk_text` ignoring stray spaces / punctuation INSIDE it
+    ("Philippines" in "P hilippines", "Pocomoke City, MD" in "Pocomoke City. md").
+    Only used when the verbatim search failed. The hit must start and end on a token edge and may not be
+    much longer than the text (so dotted leaders / unrelated words are never bridged).
+    Returns (start, end) character span or None."""
+    import bisect
+    target = "".join(ch.lower() for ch in text if ch.isalnum())
+    if len(target) < 4:
+        return None
+    sq, idx = squeezed if squeezed is not None else _squeeze(chunk_text)
+    pos = sq.find(target, bisect.bisect_left(idx, start))
+    while pos != -1:
+        a, b = idx[pos], idx[pos + len(target) - 1] + 1
+        if ((a == 0 or not chunk_text[a - 1].isalnum()) and (b >= len(chunk_text) or not chunk_text[b].isalnum())
+                and b - a <= 2 * len(text) + 6):
+            return a, b
+        pos = sq.find(target, pos + 1)
+    return None
+
+
+def _levenshtein_le(a, b, k):
+    """True when the edit distance between a and b is <= k (banded DP, tiny strings)."""
+    if abs(len(a) - len(b)) > k:
+        return False
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+        prev = cur
+    return prev[-1] <= k
+
+
+def _fuzzy_find(chunk_text, text, start=0, squeezed=None):
+    """Last resort for references whose letters the model OCR-CORRECTED ("Cameroon" for the scanned
+    "Camneroon", "Hong Kong" for "Bong Kong", "South Dakota" for "Soutb Dakota"). Compares the squeezed
+    text with every window of the squeezed speech that starts at the same first letters (or ends with the
+    same last letters), allowing 1 edit per 6 letters (max 2). The hit must start and end on token edges.
+    Returns (start, end) or None. Only texts of >= 6 letters are tried."""
+    import bisect
+    target = "".join(ch.lower() for ch in text if ch.isalnum())
+    n = len(target)
+    if n < 6:
+        return None
+    k = 1 if n < 12 else 2
+    sq, idx = squeezed if squeezed is not None else _squeeze(chunk_text)
+    lo_pos = bisect.bisect_left(idx, start)
+    anchors = {target[:3], target[-3:]}
+    best = None
+    for anc in anchors:
+        pos = sq.find(anc, lo_pos)
+        while pos != -1:
+            for off in ((0, -(n - 3)) if anc == target[:3] and anc != target[-3:] else
+                        (-(n - 3),) if anc == target[-3:] and anc != target[:3] else (0, -(n - 3))):
+                a0 = pos + off
+                if a0 < 0:
+                    continue
+                for ln in range(n - k, n + k + 1):
+                    if a0 + ln > len(sq):
+                        continue
+                    if _levenshtein_le(sq[a0:a0 + ln], target, k):
+                        a, b = idx[a0], idx[a0 + ln - 1] + 1
+                        if ((a == 0 or not chunk_text[a - 1].isalnum())
+                                and (b >= len(chunk_text) or not chunk_text[b].isalnum())
+                                and b - a <= 2 * len(text) + 6):
+                            if best is None or a < best[0]:
+                                best = (a, b)
+            pos = sq.find(anc, pos + 1)
+        if best:
+            break
+    return best
+
+
+_ART_RE_L = None
+
+
+def strip_articles(text):
+    """Remove a leading and/or trailing article (the / a / an) from an extracted text. The reference is
+    the same one with or without it, and the gold is written without them."""
+    import re
+    t = (text or "").strip()
+    t = re.sub(r"^(?:the|a|an)\s+", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s+(?:the|a|an)$", "", t, flags=re.IGNORECASE)
+    return t.strip()
+
+
+def chunk_speech(cleaned, segment_starts=None, max_words=None):
+    """Like api_client.split_speech_into_chunks, but a speech made of several records glued under one id
+    (USA: record-ID boundaries -> `segment_starts`) is chunked one record at a time, so every record is
+    processed as its own speech. Offsets stay word offsets in `cleaned`; the speech id is unchanged."""
+    from common import api_client
+    max_words = api_client.CHUNK_WORD_THRESHOLD if max_words is None else max_words
+    words = cleaned.split()
+    if not segment_starts or len(segment_starts) < 2:
+        return api_client.split_speech_into_chunks(cleaned, max_words=max_words)
+    bounds = list(segment_starts) + [len(words)]
+    chunks = []
+    for a, b in zip(bounds, bounds[1:]):
+        if b <= a:
+            continue
+        for ct, off in api_client.split_speech_into_chunks(" ".join(words[a:b]), max_words=max_words):
+            chunks.append((ct, a + off))
+    return chunks
+
+
 def locate_references(chunk_text, refs):
     """For each LLM reference (category + extracted_text) find its 1-based word
     position INSIDE chunk_text. Matches are taken in order of appearance
     (a name mentioned twice gets two positions); the search falls back to the
-    start of the chunk if the model listed references out of order. Text that
-    cannot be found verbatim gets location None.
-    Returns [{"category","extracted_text","location"}]."""
+    start of the chunk if the model listed references out of order.
+    Leading/trailing articles ("the", "a", "an") are dropped from extracted_text first.
+    Search order: verbatim (exact case) -> verbatim (any case) -> OCR-tolerant (stray spaces or
+    punctuation inside the text are ignored) -> fuzzy (the model corrected an OCR misspelling). When only the tolerant search succeeds the text as it is
+    WRITTEN in the speech is returned as "surface_text" (extracted_text stays the repaired form), which
+    fill_dropped_repeats uses to find the other occurrences of the same broken spelling.
+    Text that cannot be found at all gets location None.
+    Returns [{"category","extracted_text","location"}] (+ "surface_text" for tolerant hits)."""
     import re
-    located, ptr = [], 0
+    located, ptr, squeezed = [], 0, None
     for ref in refs:
-        text = (ref.get("extracted_text") or "").strip()
+        text = strip_articles(ref.get("extracted_text") or "")
         cat = ref.get("category")
+        m_cat = re.match(r"\s*(C_[123])\b", str(cat or ""))      # repair e.g. "C_1},{" -> "C_1"
+        cat = m_cat.group(1) if m_cat else None
         if not text or not cat:
             continue
         exact, loose = re.compile(re.escape(text)), re.compile(re.escape(text), re.IGNORECASE)
@@ -181,18 +310,33 @@ def locate_references(chunk_text, refs):
             moved = bool(m)
         if not m:
             m = loose.search(chunk_text)
-        if m and moved:
-            ptr = m.end()
-        if m:
-            prefix = chunk_text[:m.start()]
-            n_before = len(prefix.split())
+        span, surface = (m.span(), None) if m else (None, None)
+        if not m:
+            squeezed = squeezed or _squeeze(chunk_text)
+            span = _tolerant_find(chunk_text, text, ptr, squeezed)
+            moved = bool(span)
+            if not span:
+                span = _tolerant_find(chunk_text, text, 0, squeezed)
+            if not span:
+                span = _fuzzy_find(chunk_text, text, ptr, squeezed) or _fuzzy_find(chunk_text, text, 0, squeezed)
+                moved = bool(span)
+            if span:
+                surface = chunk_text[span[0]:span[1]]
+        if span and moved:
+            ptr = span[1]
+        if span:
+            start = span[0]
+            n_before = len(chunk_text[:start].split())
             # a match that starts INSIDE a token (e.g. after "(" or a quote) belongs to the
             # token already begun in the prefix, so it must not be counted as a new word
-            mid_token = m.start() > 0 and not chunk_text[m.start() - 1].isspace()
+            mid_token = start > 0 and not chunk_text[start - 1].isspace()
             loc = n_before if (mid_token and n_before) else n_before + 1
         else:
             loc = None
-        located.append({"category": cat, "extracted_text": text, "location": loc})
+        out = {"category": cat, "extracted_text": text, "location": loc}
+        if surface:
+            out["surface_text"] = surface
+        located.append(out)
     return located
 
 
@@ -238,7 +382,7 @@ def fill_dropped_repeats(cleaned_words, refs, min_chars=2):
     # characters already covered by the references the LLM returned
     covered = []
     for r in refs:
-        text, loc = (r.get("extracted_text") or "").strip(), r.get("location")
+        text, loc = (r.get("surface_text") or r.get("extracted_text") or "").strip(), r.get("location")
         if not text or loc is None or not (1 <= loc <= len(starts)):
             continue
         lo = starts[loc - 1]
@@ -250,19 +394,23 @@ def fill_dropped_repeats(cleaned_words, refs, min_chars=2):
                        else (lo, lo + len(cleaned_words[loc - 1])))
 
     cats = defaultdict(Counter)
+    surfaces = defaultdict(set)       # clean text -> the OCR-broken spellings found for it in this speech
     for r in refs:
         t = _strip_leading(r.get("extracted_text") or "")
         if len(t) >= min_chars and r.get("category") in _CAT_PRIORITY:
             cats[t][r["category"]] += 1
-    cand = []
+            if r.get("surface_text"):
+                surfaces[t].add(_strip_leading(r["surface_text"]))
+    cand = []                         # (text searched for in the speech, text reported, category)
     for t, c in cats.items():
         best = max(c, key=lambda k: (c[k], _CAT_PRIORITY[k]))
-        cand.append((t, best))
-    cand.sort(key=lambda tc: (-len(tc[0]), -_CAT_PRIORITY[tc[1]], tc[0]))
+        for term in {t} | surfaces[t]:
+            cand.append((term, t, best))
+    cand.sort(key=lambda x: (-len(x[0]), -_CAT_PRIORITY[x[2]], x[0]))
 
     new = []
-    for t, cat in cand:
-        for m in re.finditer(r"(?<!\w)" + re.escape(t) + r"(?!\w)", joined):
+    for term, t, cat in cand:
+        for m in re.finditer(r"(?<!\w)" + re.escape(term) + r"(?!\w)", joined):
             a, b = m.span()
             if any(a < e and b > s for s, e in covered):
                 continue

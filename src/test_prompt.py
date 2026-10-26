@@ -19,8 +19,10 @@ from common import config, api_client, scoring
 from common.dropbox_utilities import download_file, upload_file
 from common.run_logger import RunLogger
 from common import mexico_preprocess as mx
+from common import usa_preprocess as up
 
 COUNTRY_KEY = config.COUNTRY
+IS_USA = COUNTRY_KEY.lower() in ("usa", "us")
 IS_MEXICO = COUNTRY_KEY.lower() in ("mex", "mexico")   # config.COUNTRY is "mex"; the old == "mexico" check never matched
 SAMPLE_KEY = 180
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
@@ -109,6 +111,8 @@ def preprocess_speech(text):
     """Country hook: Mexico strips procedural boilerplate, everyone else passes through unchanged."""
     if IS_MEXICO:
         return mx.strip_procedural_blocks(text, strip_routing=PREPROCESS_ROUTING)
+    if IS_USA:
+        return up.strip_procedural_blocks(text)
     return {"cleaned_text": text, "blocks": [], "kept_segments": None}
 
 
@@ -121,7 +125,7 @@ def process_one_speech(prompt, speech_id, text, verbose=False):
     if has_enough_text(cleaned):
         refs, _, _ = api_client.process_speech(prompt, speech_id, cleaned, verbose=verbose)
         if pre["kept_segments"] is not None:
-            mx.restore_locations(refs, pre["kept_segments"])
+            (up if IS_USA else mx).restore_locations(refs, pre["kept_segments"])
     else:
         refs = []
     refs = sorted(pre["blocks"] + refs, key=lambda r: r.get("location") or 0)
@@ -136,6 +140,8 @@ def score_for_country(preds, golds):
     n_cov = 0
     if IS_MEXICO:
         preds, golds, n_cov = mx.exclude_block_covered_references(preds, golds)
+    elif IS_USA:
+        preds, golds, n_cov = up.exclude_block_covered_references(preds, golds)
     return scoring.score_all(preds, golds), n_cov
 
 

@@ -86,11 +86,12 @@ def cmd_build(args):
         sid = str(speech_id)
         rec = {"word_count": len(text.split()), "words_stripped": len(text.split()) - len(cleaned.split()),
                "blocks": pre["blocks"], "kept_segments": pre["kept_segments"],
+               "segment_starts": pre.get("segment_starts"),
                "cleaned": cleaned, "skipped": not tp.has_enough_text(cleaned), "chunk_word_counts": []}
         state["speeches"][sid] = rec
         if rec["skipped"]:
             continue
-        chunks = api_client.split_speech_into_chunks(cleaned, max_words=api_client.CHUNK_WORD_THRESHOLD)
+        chunks = pc.chunk_speech(cleaned, pre.get("segment_starts"), api_client.CHUNK_WORD_THRESHOLD)   # one request per glued record
         for i, (chunk_text, offset) in enumerate(chunks):
             cid = f"{sid}__c{i:03d}"
             body = {
@@ -275,7 +276,7 @@ def cmd_collect(args):
                         continue
                     seen.add(key)
                     llm_refs.append({"category": r["category"], "extracted_text": r["extracted_text"],
-                                     "location": loc})
+                                     "location": loc, **({"surface_text": r["surface_text"]} if r.get("surface_text") else {})})
             if not problems_for_speech:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # dropped repeats, longest -> shortest
             if rec["kept_segments"] is not None:

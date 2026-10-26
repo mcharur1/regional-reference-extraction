@@ -55,7 +55,7 @@ def main():
         cleaned = r["cleaned_text"]
         if not tp.has_enough_text(cleaned):                       # belt and braces
             raise RuntimeError(f"Speech {r['speech_id']} is below the word minimum but marked pending.")
-        chunks = api_client.split_speech_into_chunks(cleaned, max_words=config.chunk_threshold_for(r["country"]))
+        chunks = pc.chunk_speech(cleaned, r.get("segment_starts"), config.chunk_threshold_for(r["country"]))
         for i, (chunk_text, word_offset) in enumerate(chunks):
             cid = custom_id(r["country"], r["speech_id"], i)
             prompt = prompts[r["country"]] + "\n\n" + api_client.build_batch_text([(r["speech_id"], chunk_text)])

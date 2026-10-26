@@ -58,6 +58,7 @@ def preprocess_row(speech_id, country, date, raw_text):
         "n_words_sent": len(cleaned.split()) if status == pc.STATUS_PENDING else 0,
         "meta": {"date": pc.fmt_date(date)},
         "blocks": pre["blocks"],                       # removed text, already original-speech coordinates
+        "segment_starts": pre.get("segment_starts"),   # records glued under one id (USA): chunked separately
         "kept_segments": pre["kept_segments"],         # to map LLM positions back to the original speech
         "cleaned_text": cleaned if status == pc.STATUS_PENDING else None,   # skipped speeches never leave this file
         "text_hash": pc.text_hash(raw_text),           # same text under another idx is extracted only once

@@ -1,7 +1,7 @@
 """
 src/validation/lenient_recall.py
 
-Reports TWO recall numbers for a finished validation run, without any LLM call:
+Reports TWO recall AND TWO precision numbers (strict / lenient) for a finished validation run, without any LLM call:
 
   STRICT  : the unchanged scoring.py rule (exact lower-cased text AND category).
   LENIENT : the same rule plus judgement. A prediction and a gold entry are the SAME reference when,
@@ -64,12 +64,15 @@ def same(a, b):
 
 
 def lenient_speech(preds, golds):
-    """-> (n_gold_effective, tp_strict, tp_lenient, audit rows). Matching is done per category."""
-    audit, tp_s, tp_l, n_gold = [], 0, 0, 0
+    """-> (n_gold_effective, tp_strict, tp_lenient, audit rows, n_pred_effective). Matching is done per category.
+    n_gold_effective / n_pred_effective count a contiguous mention returned or annotated in pieces ONCE, so lenient
+    recall = tp_lenient / n_gold_effective and lenient precision = tp_lenient / n_pred_effective."""
+    audit, tp_s, tp_l, n_gold, n_pred = [], 0, 0, 0, 0
     for cat in ("C_1", "C_2", "C_3"):
         P = [r["extracted_text"].strip() for r in preds if r.get("category") == cat and r.get("extracted_text")]
         G = [r["extracted_text"].strip() for r in golds if r.get("category") == cat and r.get("extracted_text")]
         n_gold += len(G)
+        n_pred += len(P)
         # 1) strict: exact lower-cased text, count by count (identical to scoring.py)
         pc, gc = Counter(x.lower() for x in P), Counter(x.lower() for x in G)
         strict = sum(min(pc[k], gc[k]) for k in gc)
@@ -106,6 +109,7 @@ def lenient_speech(preds, golds):
             cover = set(w for p in parts for w in toks(p))
             if len(parts) >= 2 and cover >= set(gt) and not has_conj(g):
                 for p in parts: P_left.remove(p)
+                n_pred -= len(parts) - 1                      # the pieces are ONE prediction
                 G_left.remove(g); gained += 1
                 audit.append((cat, g, "; ".join(parts), "split pieces cover one gold mention"))
         # 4) same reference with extra / missing words (articles, prepositions, acronym in brackets, ...)
@@ -117,7 +121,7 @@ def lenient_speech(preds, golds):
                 P_left.remove(p); G_left.remove(g); gained += 1
                 audit.append((cat, g, p, "extra/missing words"))
         tp_l += strict + gained
-    return n_gold, tp_s, tp_l, audit
+    return n_gold, tp_s, tp_l, audit, n_pred
 
 
 def main():
@@ -132,31 +136,38 @@ def main():
         golds = scoring.convert_excel_to_json(a.gold_xlsx, col_map=COL, id_col="idx", text_col="text")
     else:
         golds = json.loads((rd / f"{stem}_gold.json").read_text(encoding="utf-8"))
+    if cty.lower() in ("usa", "mex"):      # same block adjustment as the strict score (see test_prompt.score_for_country)
+        from common import mexico_preprocess as mx
+        preds, golds, n_cov = mx.exclude_block_covered_references(preds, golds)
+        print(f"{n_cov} gold references lie inside removed pre-processed blocks and are not scored")
     ids = sorted(set(map(str, preds)) & set(map(str, golds)))
 
     strict_rep = scoring.score_all(preds, golds)["overall"]
-    tot_g = tot_s = tot_l = 0
-    rows, per_cat = [], defaultdict(lambda: [0, 0, 0, 0])
+    tot_g = tot_s = tot_l = tot_p = 0
+    rows, per_cat = [], defaultdict(lambda: [0, 0, 0, 0, 0])
     for sid in ids:
-        n, s, l, aud = lenient_speech(preds.get(sid, []), golds.get(sid, []))
-        tot_g += n; tot_s += s; tot_l += l
+        n, s, l, aud, npred = lenient_speech(preds.get(sid, []), golds.get(sid, []))
+        tot_g += n; tot_s += s; tot_l += l; tot_p += npred
         rows += [(sid,) + r for r in aud]
     for cat in ("C_1", "C_2", "C_3"):
         for sid in ids:
             pc = [r for r in preds.get(sid, []) if r.get("category") == cat]
             gc = [r for r in golds.get(sid, []) if r.get("category") == cat]
-            n, s, l, _ = lenient_speech(pc, gc)
-            per_cat[cat][0] += n; per_cat[cat][1] += s; per_cat[cat][2] += l; per_cat[cat][3] += len(gc)
+            n, s, l, _, npred = lenient_speech(pc, gc)
+            per_cat[cat][0] += n; per_cat[cat][1] += s; per_cat[cat][2] += l; per_cat[cat][3] += len(gc); per_cat[cat][4] += npred
 
     out = rd / f"{stem}_lenient_audit.csv"
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["speech_id", "category", "gold", "prediction", "why counted"]); w.writerows(rows)
     print(f"Run {a.run_id} | gold: {'corrected file' if a.gold_xlsx else 'run snapshot'} | {len(ids)} speeches")
+    lp, lr = tot_l / tot_p, tot_l / tot_g
     print(f"STRICT  recall: {strict_rep['recall']:.3f}  ({strict_rep['tp']} / {strict_rep['tp'] + strict_rep['fn']})  "
-          f"[precision {strict_rep['precision']:.3f}]")
-    print(f"LENIENT recall: {tot_l / tot_g:.3f}  ({tot_l} / {tot_g} gold references after merging contiguous mentions)")
-    for cat, (n, s, l, raw) in per_cat.items():
-        print(f"   {cat}: strict {s / raw:.3f} ({s}/{raw})   lenient {l / n:.3f} ({l}/{n})" if n else f"   {cat}: no gold")
+          f"precision {strict_rep['precision']:.3f}  ({strict_rep['tp']} / {strict_rep['tp'] + strict_rep['fp']})")
+    print(f"LENIENT recall: {lr:.3f}  ({tot_l} / {tot_g} gold refs after merging contiguous mentions)  "
+          f"precision {lp:.3f}  ({tot_l} / {tot_p} predictions after merging contiguous mentions)  F1 {2 * lp * lr / (lp + lr):.3f}")
+    for cat, (n, s_, l, raw, npd) in per_cat.items():
+        print(f"   {cat}: strict recall {s_ / raw:.3f} ({s_}/{raw})  lenient recall {l / n:.3f} ({l}/{n})  lenient precision {l / npd:.3f} ({l}/{npd})"
+              if n and npd else f"   {cat}: no gold or no predictions")
     print(f"Extra lenient matches written to {out.name} ({len(rows)} rows) - check them.")
 
 

@@ -120,7 +120,8 @@ def main():
                         continue
                     seen.add(dedupe_key)
                     llm_refs.append({"category": ref["category"], "extracted_text": ref["extracted_text"],
-                                     "location": loc, "source": "llm", "block_type": None})
+                                     "location": loc, "source": "llm", "block_type": None,
+                                     "surface_text": ref.get("surface_text")})   # OCR-broken spelling in the speech, used by repeat fill
             if not args.no_repeat_fill and not errors:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # longest -> shortest, see pipeline_core
             if not by_speech.get(key):
