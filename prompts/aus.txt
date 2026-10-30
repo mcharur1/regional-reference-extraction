@@ -90,6 +90,8 @@ ALSO NEVER EXTRACTED: (1) a plural word for a group of PEOPLE ("diggers," "senat
 
 LISTS OF PLACES: when several different places are named one after another (towns, bays, regions), EACH place is its own reference, whether they are separated by commas, by "and", or joined by a hyphen, slash or dash ("A-B" is two places); a government or institution phrase never swallows such a list (only the ONE place a phrase like "the government in [capital]" stands for belongs to it); and a place is extracted by its name alone, without the ordinary nouns in front of it ("the roads of [place]", "access to [place]" -> just "[place]"); only a single contiguous description of ONE place ("landmark, city, region") is one reference.
 
+COPY THE TEXT VERBATIM: `extracted_text` must be a contiguous copy of the words in the speech, in the same order, with nothing joined together from different places and no words added to make a name complete. Several institutions that share ONE head noun at the front and are joined by commas or "and" ("the Departments of Health, of Education and of Finance") are ONE reference, copied exactly as written -- never rebuild them into separate names such as "ministry of X" / "ministry of Y" that do not appear in the text that way.
+
 DO NOT TRIM THE EDGES: do not spend effort tidying an extracted phrase -- a leading article or trailing punctuation may stay or go, because edges are cleaned up afterwards. Spend the effort on finding every reference instead.
 
 ## What is never an institution

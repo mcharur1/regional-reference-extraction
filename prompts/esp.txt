@@ -102,9 +102,22 @@ NEVER EXTRACTED: a fund or financing mechanism and its acronym ("Fondo de Reserv
 
 ALSO NEVER EXTRACTED: (1) a plural word for a group of PEOPLE -- NEVER, in any form, even when it is built from an institution's name ("policías nacionales," "bomberos," "magistrados," "eurodiputados," "militares"): people are neither places nor institutions; (2) a government named after a person with no place or institution in it ("el gobierno de la señora Thatcher," "el Gobierno del señor Blair"); (3) a generic geographic noun or a bare adjective that is not a proper place name or demonym ("la sierra," "el valle," "la costa," "comunitario," "autonómico" used as ordinary words).
 
+POLICE AND SECURITY FORCES: only the national forces -- Policía Nacional, Cuerpo Nacional de Policía, Guardia Civil and Fuerzas y Cuerpos de Seguridad del Estado -- are C_3. EVERY other named police force or corps is C_2 unless the text clearly shows the central government controls it: regional forces (Mossos d'Esquadra, Ertzaintza, a community's "Policía Autonómica" or "Policía Foral"), municipal police (Policía Local, Guardia Urbana) and any other police named in the text. The word "policía" alone is not extracted.
+
 LISTS OF PLACES: when several different places are named one after another (towns, bays, regions), EACH place is its own reference, whether they are separated by commas, by "and", or joined by a hyphen, slash or dash ("A-B" is two places); a government or institution phrase never swallows such a list (only the ONE place a phrase like "the government in [capital]" stands for belongs to it); and a place is extracted by its name alone, without the ordinary nouns in front of it ("the roads of [place]", "access to [place]" -> just "[place]"); only a single contiguous description of ONE place ("landmark, city, region") is one reference.
 
+COPY THE TEXT VERBATIM: `extracted_text` must be a contiguous copy of the words in the speech, in the same order, with nothing joined together from different places and no words added to make a name complete. Several institutions that share ONE head noun at the front and are joined by commas or "and" ("los ministerios de Sanidad, de Educación y de Hacienda") are ONE reference, copied exactly as written -- never rebuild them into separate names such as "ministry of X" / "ministry of Y" that do not appear in the text that way.
+
 DO NOT TRIM THE EDGES: do not spend effort tidying an extracted phrase -- a leading article or trailing punctuation may stay or go, because edges are cleaned up afterwards. Spend the effort on finding every reference instead.
+
+Example (a place or demonym inside a treaty, pact, charter, strategy, summit or market name: the name itself is NOT extracted, only the demonym or place, as C_1, EVERY time it appears):
+Text: "Se citó el Pacto Verde Europeo, la Estrategia Digital Europea y la Cumbre Iberoamericana, y luego se habló del mercado interior europeo y del Tratado de Maastricht."
+
+Output: [{"reference_id":1,"extracted_text":"Europeo","category":"C_1"},
+{"reference_id":2,"extracted_text":"Europea","category":"C_1"},
+{"reference_id":3,"extracted_text":"Iberoamericana","category":"C_1"},
+{"reference_id":4,"extracted_text":"europeo","category":"C_1"},
+{"reference_id":5,"extracted_text":"Maastricht","category":"C_1"}]
 
 ## What is never an institution
 

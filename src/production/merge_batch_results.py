@@ -60,6 +60,7 @@ def parse_batch_line(line):
     refs = (results[0].get("references") or []) if results and isinstance(results[0], dict) else []
     if not results and isinstance(data.get("references"), list):   # model dropped the {"results": [...]} wrapper
         refs = data["references"]
+    refs = [r for r in refs if isinstance(r, dict)]     # drop corrupted entries (e.g. a bare string in the list)
     return cid, refs, usage, None
 
 
