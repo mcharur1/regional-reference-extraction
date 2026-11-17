@@ -26,6 +26,8 @@ def main():
     a = ap.parse_args()
 
     base = RUNS / f"{a.country}_final" / "processed_speech_ids.csv"
+    if not base.exists():                                   # first wave of a country: only the gold speeches are known
+        base = RUNS / f"{a.country}_gold_validation" / "processed_speech_ids.csv"
     parts = [pd.read_csv(base, dtype=str)]
     for run in a.runs:
         rows = []

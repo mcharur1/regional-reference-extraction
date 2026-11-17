@@ -20,6 +20,7 @@ SAMPLE_KEY = 180
 RUN_ID = "20260910_091500"   # <-- set to the run you just finished reviewing
 COUNTRY_KEY = config.COUNTRY
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
+if COUNTRY_KEY.lower() == "usa": RUN_PREFIX = "usa_corrected180"  # TEMP-USA: own name for the USA gold/runs; delete this line to revert
 
 # local filename -> uploaded filename (this is what enforces "never overwrite originals")
 FILES_TO_UPLOAD = {

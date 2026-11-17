@@ -21,6 +21,7 @@ from common.dropbox_utilities import list_files, download_file
 COUNTRY_KEY = config.COUNTRY
 SAMPLE_KEY = 180
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
+if COUNTRY_KEY.lower() == "usa": RUN_PREFIX = "usa_corrected180"  # TEMP-USA: own name for the USA gold/runs; delete this line to revert
 
 
 def filestem(run_id):

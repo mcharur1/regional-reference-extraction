@@ -20,12 +20,15 @@ from common.dropbox_utilities import download_file, upload_file
 from common.run_logger import RunLogger
 from common import mexico_preprocess as mx
 from common import usa_preprocess as up
+from common import por_preprocess as pp
 
 COUNTRY_KEY = config.COUNTRY
 IS_USA = COUNTRY_KEY.lower() in ("usa", "us")
+IS_PORTUGAL = COUNTRY_KEY.lower() in ("por", "portugal")
 IS_MEXICO = COUNTRY_KEY.lower() in ("mex", "mexico")   # config.COUNTRY is "mex"; the old == "mexico" check never matched
 SAMPLE_KEY = 180
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
+if COUNTRY_KEY.lower() == "usa": RUN_PREFIX = "usa_corrected180"  # TEMP-USA: own name for the USA gold/runs; delete this line to revert
 GOLD_FILE = f"{RUN_PREFIX}.xlsx"
 PREPROCESS_ROUTING = False
 
@@ -113,6 +116,8 @@ def preprocess_speech(text):
         return mx.strip_procedural_blocks(text, strip_routing=PREPROCESS_ROUTING)
     if IS_USA:
         return up.strip_procedural_blocks(text)
+    if IS_PORTUGAL:
+        return pp.strip_procedural_blocks(text)
     return {"cleaned_text": text, "blocks": [], "kept_segments": None}
 
 

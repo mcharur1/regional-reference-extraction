@@ -138,6 +138,8 @@ def cmd_collect(args):
     n_files = len(list(out_dir.glob("batch_input_*.jsonl")))
     waiting, got = [], 0
     for b in state["batches"]:
+        if b.get("collected_to") and (out_dir / b["collected_to"]).exists():
+            continue                                   # already downloaded
         r = client.batches.retrieve(b["batch_id"])
         if r.status != "completed":
             waiting.append(f"{b['input_file']} ('{r.status}', {r.request_counts.completed}/{r.request_counts.total})")

@@ -32,6 +32,7 @@ sys.path.insert(0, str(SRC))
 import pandas as pd                                            # noqa: E402
 import test_prompt as tp                                       # noqa: E402  (word-minimum logic lives there)
 from common import mexico_preprocess as mx                     # noqa: E402
+from common import por_preprocess as pp                        # noqa: E402
 from common import usa_preprocess as up                        # noqa: E402
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -87,7 +88,12 @@ def _preprocess_usa(text):
     return {**out, "applied": "usa_noise"}
 
 
-PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa}
+def _preprocess_portugal(text):
+    out = pp.strip_procedural_blocks(text)
+    return {**out, "applied": "portugal_salutation"}
+
+
+PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa, "por": _preprocess_portugal}
 
 
 def preprocess_text(country, text):

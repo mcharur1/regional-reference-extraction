@@ -29,6 +29,7 @@ SAMPLE_KEY = 180
 RUN_ID = "20260911_095144"
 COUNTRY_KEY = config.COUNTRY
 RUN_PREFIX = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{RUN_ID}"
+if COUNTRY_KEY.lower() == "usa": RUN_PREFIX = f"usa_corrected180_{RUN_ID}"  # TEMP-USA: own name for the USA gold/runs; delete this line to revert
 
 NEAR_MATCH_THRESHOLD = 0.5   # similarity ratio above this gets flagged for your eyes
 
@@ -44,6 +45,7 @@ def load_data(run_id=RUN_ID):
     global _gold, _preds, _reviewed_path, _reviewed
 
     run_prefix = f"{COUNTRY_KEY}_sample{SAMPLE_KEY}_{run_id}"
+    if COUNTRY_KEY.lower() == "usa": run_prefix = f"usa_corrected180_{run_id}"  # TEMP-USA: own name for the USA gold/runs; delete this line to revert
     run_dir = config.local_run_dir(COUNTRY_KEY, run_id) if hasattr(config, "local_run_dir") else (config.VALIDATION_RESULTS_FOLDER / run_id)
 
     gold_path = run_dir / f"{run_prefix}_gold.json"

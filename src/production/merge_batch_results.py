@@ -123,8 +123,20 @@ def main():
                     llm_refs.append({"category": ref["category"], "extracted_text": ref["extracted_text"],
                                      "location": loc, "source": "llm", "block_type": None,
                                      "surface_text": ref.get("surface_text")})   # OCR-broken spelling in the speech, used by repeat fill
+            if str(r["country"]).lower() == "usa":                           # TEMP-USA: general never-a-reference drop list
+                from common import generic_drop as _gd
+                llm_refs = _gd.drop_generic(llm_refs)
+                _gd.recategorize(llm_refs)
+            if str(r["country"]).lower() == "por":                           # never-a-reference drop (bare labels, parties without a place, person titles)
+                from common import por_drop as _pd
+                llm_refs = _pd.drop_por(llm_refs, (r.get("meta") or {}).get("date"))
             if not args.no_repeat_fill and not errors:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # longest -> shortest, see pipeline_core
+                if str(r["country"]).lower() == "usa":                         # deterministic C_1 recall pass (generic gazetteer)
+                    from common import gazetteer_fill as _gf
+                    llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
+                    from common import body_lexicon as _bl                   # TEMP-USA: reviewed federal / non-federal body list
+                    llm_refs.extend(_bl.body_lexicon_pass(words, llm_refs))
             if not by_speech.get(key):
                 errors.append("speech has no requests in the batch manifest")
             if r["kept_segments"] is not None:

@@ -78,6 +78,9 @@ def cmd_build(args):
 
     state = {"run_id": run_id, "country": COUNTRY, "model": config.OPENAI_MODEL,
              "cache_key": args.cache_key, "speeches": {}, "requests": {}}
+    _dates = {}
+    if "date" in df.columns and "idx" in df.columns:
+        _dates = dict(zip(df["idx"].astype(str), df["date"].astype(str)))
     lines = []
     for speech_id, text in speeches:
         text = text if isinstance(text, str) else ""
@@ -87,7 +90,8 @@ def cmd_build(args):
         rec = {"word_count": len(text.split()), "words_stripped": len(text.split()) - len(cleaned.split()),
                "blocks": pre["blocks"], "kept_segments": pre["kept_segments"],
                "segment_starts": pre.get("segment_starts"),
-               "cleaned": cleaned, "skipped": not tp.has_enough_text(cleaned), "chunk_word_counts": []}
+               "cleaned": cleaned, "skipped": not tp.has_enough_text(cleaned), "chunk_word_counts": [],
+               "date": _dates.get(sid)}
         state["speeches"][sid] = rec
         if rec["skipped"]:
             continue
@@ -122,16 +126,69 @@ def cmd_build(args):
 
 # --------------------------------------------------------------------------- submit / status
 
+def cmd_split(args):
+    """Split batch_input.jsonl into several files of at most --max-input-tokens estimated input tokens each
+    (OpenAI limits how many tokens may be queued at once). Then use submit / status / collect as usual."""
+    rd = run_dir(args.run_id)
+    lines = (rd / "batch_input.jsonl").read_text(encoding="utf-8").splitlines()
+    parts, cur, cur_tok = [], [], 0
+    for ln in lines:
+        t = len(ln) / 3.6
+        if cur and cur_tok + t > args.max_input_tokens:
+            parts.append(cur); cur, cur_tok = [], 0
+        cur.append(ln); cur_tok += t
+    if cur:
+        parts.append(cur)
+    info = {"parts": []}
+    for i, chunk in enumerate(parts, 1):
+        name = f"batch_input_part{i:03d}.jsonl"
+        (rd / name).write_text("\n".join(chunk) + "\n", encoding="utf-8")
+        info["parts"].append({"file": name, "requests": len(chunk), "batch_id": None, "input_file_id": None})
+    (rd / "batch.json").write_text(json.dumps(info, indent=1))
+    print(f"Split {len(lines)} requests into {len(parts)} files: " + ", ".join(str(p['requests']) for p in info['parts']))
+    print(f"Submit them one at a time:  python src/validation/batch_validate.py submit {args.run_id}   (repeat after each part completes, or add --all)")
+
+
+def _submit_file(client, rd, fname, run_id):
+    with open(rd / fname, "rb") as f:
+        up = client.files.create(file=f, purpose="batch")
+    batch = client.batches.create(input_file_id=up.id, endpoint="/v1/chat/completions",
+                                  completion_window="24h", metadata={"run_id": run_id, "country": COUNTRY})
+    return batch, up
+
+
 def cmd_submit(args):
     config.check_config()
     rd = run_dir(args.run_id)
     client = api_client.client
-    with open(rd / "batch_input.jsonl", "rb") as f:
-        up = client.files.create(file=f, purpose="batch")
-    batch = client.batches.create(input_file_id=up.id, endpoint="/v1/chat/completions",
-                                  completion_window="24h", metadata={"run_id": args.run_id, "country": COUNTRY})
-    (rd / "batch.json").write_text(json.dumps({"batch_id": batch.id, "input_file_id": up.id,
-                                               "submitted_at": datetime.now(timezone.utc).isoformat()}, indent=1))
+    bj = rd / "batch.json"
+    info = json.loads(bj.read_text()) if bj.exists() else {}
+    if "parts" in info:                                           # split run: one part at a time (or --all)
+        for i, part in enumerate(info["parts"]):
+            if part["batch_id"]:
+                continue
+            if not args.all:
+                prev = [p for p in info["parts"][:i] if p["batch_id"]]
+                for p in prev:
+                    st = client.batches.retrieve(p["batch_id"]).status
+                    if st not in ("completed",):
+                        sys.exit(f"Part {p['file']} is still '{st}'. Wait for it to complete, then submit again (or use --all).")
+            batch, up = _submit_file(client, rd, part["file"], args.run_id)
+            part.update({"batch_id": batch.id, "input_file_id": up.id, "submitted_at": datetime.now(timezone.utc).isoformat()})
+            bj.write_text(json.dumps(info, indent=1))
+            print(f"Submitted {part['file']} -> batch {batch.id} (status: {batch.status}).")
+            if not args.all:
+                break
+        else:
+            print("All parts already submitted.")
+        left = sum(1 for p in info["parts"] if not p["batch_id"])
+        print(f"{left} part(s) still to submit." if left else "Done submitting. Check:  status " + args.run_id)
+        return
+    if info.get("batch_id"):
+        sys.exit("This run was already submitted (batch.json exists).")
+    batch, up = _submit_file(client, rd, "batch_input.jsonl", args.run_id)
+    bj.write_text(json.dumps({"batch_id": batch.id, "input_file_id": up.id,
+                              "submitted_at": datetime.now(timezone.utc).isoformat()}, indent=1))
     print(f"Submitted batch {batch.id} (status: {batch.status}).")
     print(f"Check with:  python src/validation/batch_validate.py status {args.run_id}")
 
@@ -142,7 +199,20 @@ def _batch(rd):
 
 
 def cmd_status(args):
-    b, _ = _batch(run_dir(args.run_id))
+    rd = run_dir(args.run_id)
+    info = json.loads((rd / "batch.json").read_text())
+    if "parts" in info:
+        done = 0
+        for p in info["parts"]:
+            if not p["batch_id"]:
+                print(f"{p['file']}: NOT SUBMITTED YET ({p['requests']} requests)"); continue
+            b = api_client.client.batches.retrieve(p["batch_id"]); rc = b.request_counts
+            done += b.status == "completed"
+            print(f"{p['file']} {b.id}: {b.status} | completed {rc.completed}/{rc.total}, failed {rc.failed}")
+        if done == len(info["parts"]):
+            print(f"All parts completed. Ready:  python src/validation/batch_validate.py collect {args.run_id}")
+        return
+    b, _ = _batch(rd)
     rc = b.request_counts
     print(f"{b.id}: {b.status} | completed {rc.completed}/{rc.total}, failed {rc.failed}")
     if b.status == "completed":
@@ -172,9 +242,33 @@ def _parse_line(line):
         refs = (res[0].get("references") or []) if res and isinstance(res[0], dict) else []
         if not res and isinstance(data.get("references"), list):   # model dropped the {"results": [...]} wrapper
             refs = data["references"]
+        if "results" not in data and not isinstance(data.get("references"), list):   # e.g. {"error": "..."}: no references at all
+            return cid, None, usage, finish, f"no_results_key (finish_reason={finish})"
     except Exception as e:
         return cid, None, usage, finish, f"unparseable_response: {type(e).__name__} (finish_reason={finish})"
     return cid, refs, usage, finish, None
+
+
+def _historic_chunk(cid, n_words, run_id, _cache={}):
+    """Most recent OLDER run in results/<country>/ that has a good output for this same chunk (same id, same size)."""
+    base = run_dir(run_id).parent
+    for d in sorted((x for x in base.iterdir() if x.is_dir() and x.name < run_id), reverse=True):
+        bo, bs = d / "batch_output.jsonl", d / "batch_state.json"
+        if not (bo.exists() and bs.exists()):
+            continue
+        if d.name not in _cache:
+            st = json.loads(bs.read_text(encoding="utf-8")).get("requests", {})
+            lines = {}
+            for raw in bo.read_text(encoding="utf-8").splitlines():
+                if raw.strip():
+                    j = json.loads(raw); lines[j.get("custom_id")] = j
+            _cache[d.name] = (st, lines)
+        st, lines = _cache[d.name]
+        if cid in lines and cid in st and st[cid].get("n_words") == n_words:
+            c, refs, usage, finish, err = _parse_line(lines[cid])
+            if not err:
+                return d.name, refs
+    return None, None
 
 
 def cache_report(per_request, state):
@@ -219,15 +313,32 @@ def cmd_collect(args):
     if args.output:
         out_path = Path(args.output)
     else:
-        b, _ = _batch(rd)
-        if b.status != "completed":
-            sys.exit(f"Batch is '{b.status}', not completed yet.")
+        info = json.loads((rd / "batch.json").read_text())
         out_path = rd / "batch_output.jsonl"
-        out_path.write_text(api_client.client.files.content(b.output_file_id).text, encoding="utf-8")
-        if b.error_file_id:
-            (rd / "batch_errors.jsonl").write_text(api_client.client.files.content(b.error_file_id).text,
-                                                   encoding="utf-8")
-            print("Some requests errored -> batch_errors.jsonl")
+        if "parts" in info:                                       # split run: join the outputs of every part
+            texts, errs = [], []
+            for p in info["parts"]:
+                if not p["batch_id"]:
+                    sys.exit(f"{p['file']} was never submitted.")
+                b = api_client.client.batches.retrieve(p["batch_id"])
+                if b.status != "completed":
+                    sys.exit(f"{p['file']} is '{b.status}', not completed yet.")
+                texts.append(api_client.client.files.content(b.output_file_id).text.rstrip("\n"))
+                if b.error_file_id:
+                    errs.append(api_client.client.files.content(b.error_file_id).text.rstrip("\n"))
+            out_path.write_text("\n".join(texts) + "\n", encoding="utf-8")
+            if errs:
+                (rd / "batch_errors.jsonl").write_text("\n".join(errs) + "\n", encoding="utf-8")
+                print("Some requests errored -> batch_errors.jsonl")
+        else:
+            b, _ = _batch(rd)
+            if b.status != "completed":
+                sys.exit(f"Batch is '{b.status}', not completed yet.")
+            out_path.write_text(api_client.client.files.content(b.output_file_id).text, encoding="utf-8")
+            if b.error_file_id:
+                (rd / "batch_errors.jsonl").write_text(api_client.client.files.content(b.error_file_id).text,
+                                                       encoding="utf-8")
+                print("Some requests errored -> batch_errors.jsonl")
 
     if args.no_upload:                                      # local-only collect (no Dropbox)
         tp._save_and_upload = lambda *a, **k: None
@@ -240,6 +351,14 @@ def cmd_collect(args):
         got[cid] = (refs, err)
         meta = state["requests"].get(cid, {})
         per_request[cid] = {**usage, "finish_reason": finish, "order": meta.get("order", 0)}
+
+    for cid, meta in state["requests"].items():             # failed/empty chunk -> reuse the most recent good historic output
+        refs, err = got.get(cid, (None, "no result in batch output"))
+        if err:
+            src, hrefs = _historic_chunk(cid, meta.get("n_words"), run_id)
+            if src:
+                got[cid] = (hrefs, None)
+                print(f"FALLBACK {cid}: {err} -> used output from run {src}")
 
     prompt = (rd / f"{stem(run_id)}_prompt_used.txt").read_text(encoding="utf-8")
     logger = RunLogger(COUNTRY, run_type="batch", run_id=run_id)
@@ -277,8 +396,20 @@ def cmd_collect(args):
                     seen.add(key)
                     llm_refs.append({"category": r["category"], "extracted_text": r["extracted_text"],
                                      "location": loc, **({"surface_text": r["surface_text"]} if r.get("surface_text") else {})})
+            if COUNTRY == "usa":                                             # TEMP-USA: general never-a-reference drop list
+                from common import generic_drop as _gd
+                llm_refs = _gd.drop_generic(llm_refs)
+                _gd.recategorize(llm_refs)
+            if COUNTRY == "por":                                             # never-a-reference drop (bare labels, parties without a place, person titles)
+                from common import por_drop as _pd
+                llm_refs = _pd.drop_por(llm_refs, rec.get("date"))
             if not problems_for_speech:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # dropped repeats, longest -> shortest
+                if COUNTRY == "usa":                                         # TEMP-USA: deterministic C_1 recall pass (generic gazetteer)
+                    from common import gazetteer_fill as _gf
+                    llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
+                    from common import body_lexicon as _bl                   # TEMP-USA: reviewed federal / non-federal body list
+                    llm_refs.extend(_bl.body_lexicon_pass(words, llm_refs))
             if rec["kept_segments"] is not None:
                 tp.mx.restore_locations(llm_refs, rec["kept_segments"])
         allrefs = sorted(rec["blocks"] + llm_refs, key=lambda x: x.get("location") or 0)
@@ -323,14 +454,20 @@ def main():
     b.add_argument("--local-gold", help="use a local gold .xlsx instead of downloading from Dropbox")
     b.add_argument("--cache-key", default=None,
                    help="optional OpenAI prompt_cache_key sent with every request (can improve cache routing)")
+    sp = sub.add_parser("split")
+    sp.add_argument("run_id")
+    sp.add_argument("--max-input-tokens", type=int, default=2_000_000,
+                    help="estimated input tokens per batch file (stay under your OpenAI enqueued-token limit)")
     for name in ("submit", "status", "collect"):
         s = sub.add_parser(name)
         s.add_argument("run_id")
+        if name == "submit":
+            s.add_argument("--all", action="store_true", help="submit every remaining part now")
         if name == "collect":
             s.add_argument("--output", help="use this local batch output .jsonl instead of downloading")
             s.add_argument("--no-upload", action="store_true", help="do not upload results to Dropbox")
     args = ap.parse_args()
-    {"build": cmd_build, "submit": cmd_submit, "status": cmd_status, "collect": cmd_collect}[args.cmd](args)
+    {"build": cmd_build, "split": cmd_split, "submit": cmd_submit, "status": cmd_status, "collect": cmd_collect}[args.cmd](args)
 
 
 if __name__ == "__main__":
