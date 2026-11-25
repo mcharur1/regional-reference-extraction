@@ -400,11 +400,17 @@ def cmd_collect(args):
                 from common import generic_drop as _gd
                 llm_refs = _gd.drop_generic(llm_refs)
                 _gd.recategorize(llm_refs)
+            if COUNTRY == "aus":                                             # Australia: never-a-reference drop + recategorise (before repeat fill)
+                from common import aus_post as _ap
+                llm_refs = _ap.recategorize_aus(_ap.drop_aus(llm_refs))
             if COUNTRY == "por":                                             # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, rec.get("date"))
             if not problems_for_speech:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # dropped repeats, longest -> shortest
+                if COUNTRY == "aus":                                         # Australia: deterministic lexicon recall pass
+                    from common import aus_post as _ap
+                    llm_refs.extend(_ap.aus_lexicon_pass(words, llm_refs))
                 if COUNTRY == "usa":                                         # TEMP-USA: deterministic C_1 recall pass (generic gazetteer)
                     from common import gazetteer_fill as _gf
                     llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))

@@ -48,6 +48,11 @@ def preprocess_row(speech_id, country, date, raw_text):
     else:
         status, skip_detail = pc.STATUS_PENDING, None
 
+    if status == pc.STATUS_PENDING and str(country).lower() == "aus":      # Australia: nothing to extract -> no LLM call
+        from common import aus_post as _ap
+        if not _ap.has_candidate(cleaned):
+            status, skip_detail = pc.STATUS_NO_REFS, "no_candidate_reference"
+
     return {
         "speech_id": speech_id,
         "country": country,

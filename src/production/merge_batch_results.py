@@ -127,11 +127,18 @@ def main():
                 from common import generic_drop as _gd
                 llm_refs = _gd.drop_generic(llm_refs)
                 _gd.recategorize(llm_refs)
+            if str(r["country"]).lower() == "aus":                           # Australia: never-a-reference drop + recategorise
+                from common import aus_post as _ap
+                llm_refs = _ap.recategorize_aus(_ap.drop_aus(llm_refs))
             if str(r["country"]).lower() == "por":                           # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, (r.get("meta") or {}).get("date"))
             if not args.no_repeat_fill and not errors:
                 llm_refs.extend(pc.fill_dropped_repeats(words, llm_refs))   # longest -> shortest, see pipeline_core
+                if str(r["country"]).lower() == "aus":                         # Australia: deterministic lexicon recall pass
+                    from common import aus_post as _ap
+                    llm_refs.extend(_ap.aus_lexicon_pass(words, llm_refs))
+                    llm_refs = _ap.context_filter(words, llm_refs)
                 if str(r["country"]).lower() == "usa":                         # deterministic C_1 recall pass (generic gazetteer)
                     from common import gazetteer_fill as _gf
                     llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
