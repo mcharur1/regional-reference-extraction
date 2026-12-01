@@ -1,3 +1,4 @@
+import os
 """
 api_client.py — Shared LLM calling logic. Used by test_prompt.py, validate_gold.py
 and every production script. This script guarantees prompt-calling consistency.
@@ -18,6 +19,11 @@ RETRY_BACKOFF_SECONDS = 5     # Delay in seconds to pause between failed API att
 def load_prompt(country_key):
     """Load prompt files from prompts/<country_key>.txt, e.g. 'Canada'."""
     path = Path(__file__).parent.parent.parent/"prompts"/f"{country_key}.txt"
+    _override = os.environ.get("PROMPT_FILE")                      # test a prompt variant without touching prompts/<country>.txt
+    if _override:
+        path = Path(_override).expanduser()
+        if not path.is_absolute():
+            path = Path(__file__).parent.parent.parent/path
     if not path.exists():
         raise FileNotFoundError(f"Prompt file not found at {path}")
     return path.read_text(encoding="utf-8")

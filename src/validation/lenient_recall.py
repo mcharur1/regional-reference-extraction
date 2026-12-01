@@ -110,7 +110,7 @@ def drop_c3_noplace(preds, golds):
 
 
 def toks(text):
-    t = unicodedata.normalize("NFKD", text.lower())
+    t = unicodedata.normalize("NFKD", text.lower().replace("\u0131", "i"))     # dotless i = i (ASCII-printed speeches write "TUBA'nin", the model may write "TUBA'n\u0131n")
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub(r"\([^)]*\)", " ", t)                       # parenthesised acronym / label = extra words
     t = re.sub(r"['\u2019`]", "", t)                        # America's = Americas (the scans lose most apostrophes)
@@ -128,6 +128,21 @@ def sub(a, b):
 
 def same(a, b):
     return bool(a) and bool(b) and (a == b or sub(a, b) or sub(b, a))
+
+
+def tur_form_same(a, b):
+    """Turkey: the same name written with a different case/possessive suffix ("Israil'i" / "Israil", "Meclisinin" / "Meclisi").
+    Same number of words; each word equal or one a prefix (>= 3 letters) of the other with at most 4 letters left over.
+    A geocoder maps both forms to the same place, so the pair counts as a match."""
+    if not a or not b or len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if x == y:
+            continue
+        s_, l_ = (x, y) if len(x) <= len(y) else (y, x)
+        if len(s_) < 3 or not l_.startswith(s_) or len(l_) - len(s_) > 4:
+            return False
+    return True
 
 
 GENERIC_C3_RE = re.compile(r"^(the )?(federal government|national government|government|administration|congress|house|senate|house of representatives|"
@@ -195,6 +210,15 @@ def lenient_speech(preds, golds):
                 p = min(cand, key=lambda x: abs(len(toks(x)) - len(gt)))
                 P_left.remove(p); G_left.remove(g); gained += 1
                 audit.append((cat, g, p, "extra/missing words"))
+        # 5) Turkey only: same name, different suffix (geocodes to the same place)
+        if config.COUNTRY.lower() == "tur":
+            for g in list(G_left):
+                gt = toks(g)
+                cand = [p for p in P_left if tur_form_same(gt, toks(p))]
+                if cand:
+                    p = cand[0]
+                    P_left.remove(p); G_left.remove(g); gained += 1
+                    audit.append((cat, g, p, "same name, different suffix"))
         tp_l += strict + gained
     return n_gold, tp_s, tp_l, audit, n_pred
 
@@ -218,7 +242,7 @@ def main():
         golds = scoring.convert_excel_to_json(a.gold_xlsx, col_map=COL, id_col="idx", text_col="text")
     else:
         golds = json.loads((rd / f"{stem}_gold.json").read_text(encoding="utf-8"))
-    if cty.lower() in ("usa", "mex"):      # same block adjustment as the strict score (see test_prompt.score_for_country)
+    if cty.lower() in ("usa", "mex", "tur"):      # same block adjustment as the strict score (see test_prompt.score_for_country)
         from common import mexico_preprocess as mx
         preds, golds, n_cov = mx.exclude_block_covered_references(preds, golds)
         print(f"{n_cov} gold references lie inside removed pre-processed blocks and are not scored")

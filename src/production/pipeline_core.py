@@ -34,6 +34,7 @@ import test_prompt as tp                                       # noqa: E402  (wo
 from common import mexico_preprocess as mx                     # noqa: E402
 from common import por_preprocess as pp                        # noqa: E402
 from common import usa_preprocess as up                        # noqa: E402
+from common import tur_preprocess as tu                        # noqa: E402
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 REQUIRED_COLUMNS = ["text", "idx", "date", "country"]
@@ -93,7 +94,12 @@ def _preprocess_portugal(text):
     return {**out, "applied": "portugal_salutation"}
 
 
-PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa, "por": _preprocess_portugal}
+def _preprocess_turkey(text):
+    out = tu.strip_procedural_blocks(text)
+    return {**out, "applied": "turkey_header_signature"}
+
+
+PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa, "por": _preprocess_portugal, "tur": _preprocess_turkey}
 
 
 def preprocess_text(country, text):
@@ -123,14 +129,17 @@ def load_table(path, default_country=None):
     elif ext == ".parquet":
         df = pd.read_parquet(path)
     elif ext in (".rds", ".rdata"):
-        import pyreadr
-        df = pyreadr.read_r(str(path))[None]
+        from common.rds_read import read_rds_df
+        df = read_rds_df(path, usecols=REQUIRED_COLUMNS + ["word_count"])   # usecols only applies to the fallback reader
     elif ext in (".json", ".jsonl"):
         df = pd.read_json(path, lines=(ext == ".jsonl"))
     else:
         raise ValueError(f"Unsupported input type: {ext}")
     if default_country and "country" not in df.columns:
         df["country"] = default_country                  # file has no country column
+    if "date" not in df.columns and str(default_country or (df["country"].iloc[0] if len(df) else "")).lower() == "tur":
+        df["date"] = None             # tur_full_corpus.rds has no speech-date column; date stays empty (only carried through to the output)
+        print("[load] Turkey input has no 'date' column -> date left empty")
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
     if missing:
         raise ValueError(f"Input is missing required column(s): {missing}. Found: {list(df.columns)}")

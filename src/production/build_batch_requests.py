@@ -69,6 +69,8 @@ def main():
                     "messages": [{"role": "user", "content": prompt}],
                 },
             }
+            if r["country"] == "tur":     # cap runaway reasoning loops (normal max ~31K tokens; unbounded they run to 128K with empty output)
+                line["body"]["max_completion_tokens"] = 40000
             encoded = json.dumps(line, ensure_ascii=False) + "\n"
             size = len(encoded.encode("utf-8"))
             est_tokens = int(len(prompt) / 3.6)

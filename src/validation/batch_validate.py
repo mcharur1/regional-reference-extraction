@@ -107,6 +107,8 @@ def cmd_build(args):
                 "messages": [{"role": "user",
                               "content": prompt + "\n\n" + api_client.build_batch_text([(speech_id, chunk_text)])}],
             }
+            if COUNTRY == "tur":   # a reasoning loop otherwise runs to 128K tokens with empty output (normal max ~31K, p99 ~20K)
+                body["max_completion_tokens"] = MAX_OUT_TOKENS
             if args.cache_key:
                 body["prompt_cache_key"] = args.cache_key
             lines.append(json.dumps({"custom_id": cid, "method": "POST",
@@ -239,11 +241,15 @@ def _parse_line(line):
     try:
         data = json.loads(choice["message"]["content"])
         res = data.get("results") or []
+        if isinstance(res, dict):                                 # one object instead of a list (production parser handles this too)
+            res = [res]
         refs = (res[0].get("references") or []) if res and isinstance(res[0], dict) else []
         if not res and isinstance(data.get("references"), list):   # model dropped the {"results": [...]} wrapper
             refs = data["references"]
-        if "results" not in data and not isinstance(data.get("references"), list):   # e.g. {"error": "..."}: no references at all
-            return cid, None, usage, finish, f"no_results_key (finish_reason={finish})"
+        if "results" not in data and not isinstance(data.get("references"), list):
+            if "error" in data:                                   # {"error": "..."}: a real failure
+                return cid, None, usage, finish, f"no_results_key (finish_reason={finish})"
+            refs = []                                             # "{}": the prompt says to return nothing when a speech has no references (production parser does the same)
     except Exception as e:
         return cid, None, usage, finish, f"unparseable_response: {type(e).__name__} (finish_reason={finish})"
     return cid, refs, usage, finish, None
@@ -306,6 +312,44 @@ def cache_report(per_request, state):
     return rep
 
 
+MAX_OUT_TOKENS = 40000
+RETRY_OUT_TOKENS = 40000
+
+def _split_halves(text):
+    """Split a chunk's words in two at the sentence end nearest the middle (falls back to the middle word)."""
+    words = text.split()
+    mid = len(words) // 2
+    best = None
+    for d in range(0, max(1, len(words) // 4)):
+        for j in (mid + d, mid - d):
+            if 0 < j < len(words) and words[j - 1].endswith((".", "!", "?")):
+                best = j
+                break
+        if best:
+            break
+    best = best or mid
+    return [(" ".join(words[:best]), 0), (" ".join(words[best:]), best)]
+
+def _retry_halves(prompt, speech_id, chunk_text):
+    """Failed chunk -> ONE direct (non-batch) call per half. Returns [(refs, half_offset, half_text)] or None if a half also fails."""
+    out = []
+    for half_text, off in _split_halves(chunk_text):
+        if not half_text.strip():
+            continue
+        body = {"model": config.OPENAI_MODEL, "temperature": api_client.TEMPERATURE, "seed": 42,
+                "response_format": {"type": "json_object"}, "max_completion_tokens": RETRY_OUT_TOKENS,
+                "messages": [{"role": "user", "content": prompt + "\n\n" + api_client.build_batch_text([(speech_id, half_text)])}]}
+        try:
+            resp = api_client.client.chat.completions.create(**body)
+            line = {"custom_id": "retry", "response": {"status_code": 200, "body": resp.model_dump()}}
+            _, refs, _, finish, err = _parse_line(line)
+        except Exception as e:
+            return None
+        if err:
+            return None
+        out.append((refs, off, half_text))
+    return out
+
 def cmd_collect(args):
     run_id = args.run_id
     rd = run_dir(run_id)
@@ -365,6 +409,7 @@ def cmd_collect(args):
     logger.set_prompt(prompt)
 
     results, problems = {}, []
+    n_retried = [0]
     by_speech = defaultdict(list)
     for cid, meta in state["requests"].items():
         by_speech[meta["speech_id"]].append((meta["chunk_index"], cid, meta))
@@ -383,12 +428,25 @@ def cmd_collect(args):
                 refs, err = got.get(cid, (None, "no result in batch output"))
                 usage_list.append({k: per_request.get(cid, {}).get(k, 0)
                                    for k in ("input_tokens", "cached_tokens", "output_tokens")})
-                if err:
-                    problems.append(f"{cid}: {err}")
+                chunk_text = " ".join(words[meta["word_offset"]: meta["word_offset"] + meta["n_words"]])
+                parts = [(refs, 0, chunk_text)]
+                if err and COUNTRY == "tur" and not getattr(args, 'no_retry', False):       # failed chunk: retry once as two halves, direct calls
+                    parts = _retry_halves(prompt, sid, chunk_text)
+                    if parts:
+                        n_retried[0] += 1
+                        print(f"RETRY {cid}: {err} -> recovered with two half-chunks")
+                        err = None
+                if err or not parts:
+                    problems.append(f"{cid}: {err or 'retry failed'}")
                     problems_for_speech = True
                     continue
-                chunk_text = " ".join(words[meta["word_offset"]: meta["word_offset"] + meta["n_words"]])
-                for r in pc.locate_references(chunk_text, refs):
+                located = []
+                for prefs, hoff, htext in parts:
+                    for r in pc.locate_references(htext, prefs):
+                        if r["location"] is not None:
+                            r = {**r, "location": r["location"] + hoff}
+                        located.append(r)
+                for r in located:
                     loc = r["location"] + meta["word_offset"] if r["location"] is not None else None
                     key = (r["category"], r["extracted_text"].lower(), loc)
                     if loc is not None and key in seen:             # same hit from overlapping chunks
@@ -403,6 +461,9 @@ def cmd_collect(args):
             if COUNTRY == "aus":                                             # Australia: never-a-reference drop + recategorise (before repeat fill)
                 from common import aus_post as _ap
                 llm_refs = _ap.recategorize_aus(_ap.drop_aus(llm_refs))
+            if COUNTRY == "tur":                                             # Turkey: never-a-reference drop + titles/descriptors (before repeat fill)
+                from common import tur_post as _tp
+                llm_refs = _tp.recategorize_tur(_tp.drop_tur(llm_refs))
             if COUNTRY == "por":                                             # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, rec.get("date"))
@@ -416,6 +477,9 @@ def cmd_collect(args):
                     llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
                     from common import body_lexicon as _bl                   # TEMP-USA: reviewed federal / non-federal body list
                     llm_refs.extend(_bl.body_lexicon_pass(words, llm_refs))
+            if COUNTRY == "tur":                                             # Turkey: lexicon recall pass (Turkiye, Turk, AB, TBMM, ministries...), also when a chunk failed
+                from common import tur_post as _tp
+                llm_refs.extend(_tp.tur_lexicon_pass(words, llm_refs))
             if rec["kept_segments"] is not None:
                 tp.mx.restore_locations(llm_refs, rec["kept_segments"])
         allrefs = sorted(rec["blocks"] + llm_refs, key=lambda x: x.get("location") or 0)
@@ -426,6 +490,8 @@ def cmd_collect(args):
                           extra={"words_stripped": rec["words_stripped"],
                                  "skipped_reason": tp.SKIP_REASON if rec["skipped"] else ""})
 
+    if n_retried[0]:
+        print(f"{n_retried[0]} failed chunk(s) recovered by the half-chunk retry.")
     if problems:
         print(f"WARNING: {len(problems)} request(s) failed or were unparseable (those chunks have NO predictions):")
         for p in problems[:15]:
@@ -472,6 +538,7 @@ def main():
         if name == "collect":
             s.add_argument("--output", help="use this local batch output .jsonl instead of downloading")
             s.add_argument("--no-upload", action="store_true", help="do not upload results to Dropbox")
+            s.add_argument("--no-retry", action="store_true", help="Turkey: do not retry failed chunks as half-chunks")
     args = ap.parse_args()
     {"build": cmd_build, "split": cmd_split, "submit": cmd_submit, "status": cmd_status, "collect": cmd_collect}[args.cmd](args)
 

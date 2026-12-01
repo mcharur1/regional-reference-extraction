@@ -381,8 +381,8 @@ def make_query_id(ctx, key):
 def load_references(path):
     path = Path(path)
     if path.suffix.lower() == ".rds":
-        import pyreadr
-        df = pyreadr.read_r(str(path))[None]
+        from common.rds_read import read_rds_df
+        df = read_rds_df(path)
     else:
         df = pd.read_csv(path)
     df["speech_id"] = df["speech_id"].astype(str)
@@ -414,6 +414,9 @@ def build(df, country):
     refs = df[df["category"].isin(KEEP_CATEGORIES)].copy()
     refs["ctx"] = refs["country"].astype(str).str.lower() if "country" in refs.columns else country
     refs["clean_text"] = refs["extracted_text"].map(clean_for_query)
+    if str(country).lower() == "tur":      # Turkish case suffixes ("Ankara'da", "Universitesinin") are cut for the query; extracted_text stays as printed
+        from common.tur_post import strip_suffix_tur
+        refs["clean_text"] = refs["clean_text"].map(strip_suffix_tur)
     toks = refs["clean_text"].map(tokenize)
     refs["key"] = toks.map(lambda t: key_of(depossess(strip_lead_articles(t))))
     refs["key"] = merge_near_duplicates(list(refs["ctx"]), list(refs["key"]))

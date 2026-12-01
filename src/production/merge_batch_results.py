@@ -99,7 +99,7 @@ def main():
         if r["status"] == pc.STATUS_DUPLICATE:             # same text as another speech: copy its references below
             duplicates.append(r)
             continue
-        blocks = [{**b, "source": "preprocess"} for b in r["blocks"]]
+        blocks = [{**b, "source": "preprocess"} for b in r["blocks"] if b.get("block_type") != "chair_turn"]   # chair turns are cut, never output
         llm_refs, errors = [], []
 
         if r["status"] == pc.STATUS_PENDING:
@@ -130,6 +130,9 @@ def main():
             if str(r["country"]).lower() == "aus":                           # Australia: never-a-reference drop + recategorise
                 from common import aus_post as _ap
                 llm_refs = _ap.recategorize_aus(_ap.drop_aus(llm_refs))
+            if str(r["country"]).lower() == "tur":                           # Turkey: never-a-reference drop + titles/descriptors
+                from common import tur_post as _tp
+                llm_refs = _tp.recategorize_tur(_tp.drop_tur(llm_refs))
             if str(r["country"]).lower() == "por":                           # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, (r.get("meta") or {}).get("date"))
@@ -139,6 +142,9 @@ def main():
                     from common import aus_post as _ap
                     llm_refs.extend(_ap.aus_lexicon_pass(words, llm_refs))
                     llm_refs = _ap.context_filter(words, llm_refs)
+                if str(r["country"]).lower() == "tur":                         # Turkey: deterministic lexicon recall pass
+                    from common import tur_post as _tp
+                    llm_refs.extend(_tp.tur_lexicon_pass(words, llm_refs))
                 if str(r["country"]).lower() == "usa":                         # deterministic C_1 recall pass (generic gazetteer)
                     from common import gazetteer_fill as _gf
                     llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
