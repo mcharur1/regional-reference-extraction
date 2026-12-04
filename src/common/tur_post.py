@@ -43,7 +43,7 @@ def is_armed_group(text):
 # kokenli 0.3K, dusmani 0.2K, acilimi 0.1K.  "Kurdistan" (a region) and longer names ("Kurt Bolgesel Yonetimi") are not touched.
 # Faith and ethnic groups named in the prompt, mined (first 300K speeches, capitalised tokens): Alevi 391, Musluman 868, Ermeni 1,132 (place-derived: kept),
 # Sunni 95, Yahudi 79, Cerkes 13, Uygur 23, Hristiyan 45, Pomak 4.  Whole reference only; "Musluman" inside a longer phrase is never touched.
-_FAITH_RX = re.compile(r"^(?:alevi|sunni|musluman|yahudi|hristiyan|cerkes|uygur|pomak|yoruk)(?:ler|lar)?\w{0,5}$")
+_FAITH_RX = re.compile(r"^(?:alevi|sunni|musluman|yahudi|hristiyan|cerkes|uygur|pomak|yoruk|laz)(?:ler|lar)?\w{0,5}$")
 _ETHNIC_RX = re.compile(r"^kurt(?:ler|lar)?(?:\s+(?:sorun|mesele|halk|kokenli|dusman|acilim|vatandas|nufus|kimlik|siyaset|hareket)\w*)?$")
 def is_ethnic_group(text):
     t = re.sub(r"['’]\w+", "", _fold(text)).lower().strip(" .,;:")
@@ -93,12 +93,105 @@ def drop_tur(refs):
         keep.append(r)
     return keep
 
+
+# ---------------- extra-word clean-up (Turkey dry run 2026-12): names are kept, particles / descriptors / clauses are cut ----------------------
+_UP = "A-ZÇĞİÖŞÜ"
+_CLAUSE_CUT = re.compile(r"^.*\b(?:olan|gosteren|bulunan)\s+(?=[%s])" % _UP, re.I)
+_DECREE = re.compile(r"^(.+?)(?:nin|nın|nun|nün)\s+Kurulu[sş]\s+ve\s+G[oö]revleri\s+Hakk[iı]nda\s+Kanun\s+H[uü]km[uü]nde\s+Kararname\w*$", re.I)
+_PARTY_ADJ = re.compile(r"^(?:AKP|CHP|MHP|HDP|DEM|AK\s+Parti)['’]li\s+(?=[%s])" % _UP)
+_LOCAL_ADJ = re.compile(r"^(\S+)\s+(?:ilcemizdeki|ilimizdeki|ilcesindeki|ilindeki)\s+(.+)$", re.I)
+_GLUE = re.compile(r"(?<=[a-zçğıöşü])(?=[%s])" % _UP)
+_NAME_TOK = re.compile(r"^[%s][^\s]*$" % _UP)
+def _is_cap(tok): return bool(_NAME_TOK.match(tok))
+def _split_name_tokens(text):
+    """Leading run of capitalised tokens ('ve' / ',' kept when followed by a capitalised token) -> (prefix_tokens, tail_tokens)."""
+    toks = text.split(); i = 0
+    while i < len(toks):
+        t = toks[i]
+        if _is_cap(t): i += 1; continue
+        if t.lower() == "ve" and 0 < i < len(toks) - 1 and _is_cap(toks[i + 1]): i += 1; continue
+        break
+    return toks[:i], toks[i:]
+
+def fix_extras_tur(refs):
+    out = []
+    def emit(base, text, cat, why, dloc=0):
+        text = text.strip(" .,;:")
+        if not text: return
+        loc = base.get("location")
+        out.append({**base, "extracted_text": text, "category": cat, "recategorised": why,
+                    "location": (loc + dloc) if isinstance(loc, int) else loc})
+    for r in refs:
+        t = r["extracted_text"].strip(); c = r.get("category")
+        m = _DECREE.match(t)
+        if m: emit(r, m.group(1), c, "decree_title"); continue
+        m = _PARTY_ADJ.match(t)
+        if m: t = t[m.end():]; r = {**r, "extracted_text": t}
+        m = _CLAUSE_CUT.match(_fold(t))                       # leading clause up to "olan" / "gosteren"
+        if m:
+            first = t.split()[0]
+            if _is_cap(first) and len(first) > 2 and m.end() > len(first) + 1: emit(r, first, "C_1", "clause_place")   # Kelkit'imizin ..., Kutahya ili ... gosteren
+            n_skip = len(t[:m.end()].split()); t = t[m.end():]
+            emit(r, t, c, "leading_clause", n_skip); continue
+        m = _LOCAL_ADJ.match(t)                               # "Ulubey ilcemizdeki Blaundus Tarihi Kenti'nin"
+        if m and c == "C_1" and _is_cap(m.group(2).split()[0]):
+            emit(r, m.group(1), "C_1", "local_adj"); emit(r, m.group(2), "C_2", "local_adj", 2); continue
+        m = re.match(r"^([%s]\w+)\s+(TOKI)\b" % _UP, t)       # "Sekerpinar TOKI konutlarini"
+        if m and c in ("C_2", "C_3"):
+            emit(r, m.group(1), "C_1", "place_org_split"); emit(r, "TOKI", "C_3", "place_org_split", 1); continue
+        pre, tail = _split_name_tokens(t)
+        if c == "C_1":                                        # hyphenated / glued places: each its own reference
+            toks = [x for x in t.split() if _is_cap(x)]
+            parts = []
+            for tok in toks:
+                for h in tok.split("-"):
+                    parts.extend(x for x in (_GLUE.split(h) if re.fullmatch(r"[^\s'’]+", h) else [h]) if x)
+            if (len(parts) > 1 and (len(toks) > 1 or "-" in "".join(toks) or tail is not None)) and not (len(toks) == 1 and "'" in toks[0]):
+                if len(parts) > len(toks):                     # only when a hyphen / glued name was really split
+                    for k, x in enumerate(parts): emit(r, x, "C_1", "split_places", 0)
+                    continue
+        if pre and tail and not _is_cap(tail[0]) and tail[0].lower() != "ve":    # descriptor / particle tail: keep the name only
+            emit(r, " ".join(pre), c, "tail_cut"); continue
+        out.append(r)
+    seen, res = set(), []                                     # one reference per (category, text, location)
+    for r in out:
+        k = (r["category"], _fold(r["extracted_text"]).lower(), r.get("location"))
+        if k in seen: continue
+        seen.add(k); res.append(r)
+    return res
+
+# never-extracted (rulings 2026-12): honorific / numbered cabinets, generic consulate, recurring fairs, court case named after a place, club supporters, bare OSB
+_DROP2 = re.compile(r"^(?:gazi\s+meclis\w*|\d+['’]?\w*\s+hukumet\w*|konsolosl\w*|(?:\w+\s+)?fuar\w*|gezi\s+(?:davas|kalkism|olay|direnis)\w*|osb\w*|"
+                    r"galatasaray(?:li|lilar|liler)\w*|fenerbahce(?:li|liler|lilar)\w*|besiktas(?:li|lilar|liler)\w*)$")
+def drop_rulings_tur(refs):
+    return [r for r in refs if not _DROP2.match(re.sub(r"['’]\w+$", "", _fold(r["extracted_text"]).strip(" .,;:")).lower())]
+
+_CAT3 = re.compile(r"^(?:kizilay|tuba|turkiye bilimler akademisi\w*|seyitomer linyit isletme\w*|garp linyit isletme\w*)$")
+def category_rulings_tur(refs):
+    for r in refs:
+        t = re.sub(r"['’]\w+$", "", _fold(r["extracted_text"]).strip(" .,;:")).lower()
+        if _CAT3.match(t) and r.get("category") != "C_3":
+            r["category"], r["recategorised"] = "C_3", "ruling_state_body"
+    seen, res = set(), []
+    for r in refs:
+        k = (r["category"], _fold(r["extracted_text"]).lower(), r.get("location"))
+        if k in seen: continue
+        seen.add(k); res.append(r)
+    return res
+
+def clean_tur(refs):
+    """Order for production: extra-word clean-up -> drops -> rulings -> recategorise (site heads, descriptors)."""
+    refs = drop_rulings_tur(refs)
+    refs = fix_extras_tur(refs)
+    refs = drop_rulings_tur(drop_tur(refs))
+    return category_rulings_tur(recategorize_tur(category_rulings_tur(refs)))
+
 # ---------------- recategorise / trim ---------------------------------------------------------------------------------------
 _DESC = re.compile(r"\s+(?:halk\w*|olarak|ilcesi\w*|ili\w*|ilcemiz\w*|ilimiz\w*|bolgesi\w*)$", re.I)
 _OFFICE = re.compile(r"^([A-ZÇĞİÖŞÜ][\w'’-]*(?:\s+[A-ZÇĞİÖŞÜ][\w'’-]*)*?)\s+(?:Valisi|Valiligi|Kaymakami)\w*$")
 # Site head nouns (prompt: palaces, mosques, ports, markets, dams, power plants, prisons, airports are C_2).  Gold: limani/carsisi/camii/sarayi/hastanesi 6 of 6 C_2;
 # meydani and parki are C_1 (public squares/parks) and stay out.
-_SITE_RX = re.compile(r"\b(?:limani|carsisi|mescidi(?:\s+\w+)?|camii|sarayi|kosku|baraji|havalimani|santrali|cezaevi|stadyumu)$")
+_SITE_RX = re.compile(r"\b(?:limani|carsisi|mescidi(?:\s+\w+)?|camii|sarayi|kosku|baraji|goleti|havalimani|santrali|cezaevi|stadyumu)$")
 # Institution / site heads that gold never lists as C_1 (1,000 pass-A + 3 human sets: universitesi 14, hastanesi 12, odasi 5, lisesi 5, others 1-2, C_1 0); a C_1 label on them is a category slip.
 _INST_RX = re.compile(r"\b(?:universitesi|hastanesi|lisesi|okulu|odasi|barosu|dernegi|sendikasi|fabrikasi|sehitligi|mezarligi|kalesi|muzesi|kutuphanesi|kulubu|il genel meclisi|belediye meclisi)\w{0,6}$")
 _NATURAL_RX = re.compile(r"\b(?:koprusu|tuneli|otoyolu|parki)$")   # Koprusu 144, Parki 174, Tuneli 65 capitalised in the first 300K speeches
@@ -195,5 +288,5 @@ def tur_lexicon_pass(cleaned_words, refs):
     return new
 
 def apply_tur_post(cleaned_words, refs):
-    refs = recategorize_tur(drop_tur(refs))
+    refs = clean_tur(refs)
     return refs + tur_lexicon_pass(cleaned_words, refs)
