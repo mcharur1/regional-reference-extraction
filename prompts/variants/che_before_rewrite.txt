@@ -1,0 +1,124 @@
+You are extracting and classifying regional and institutional references from Swiss federal parliamentary speeches (German-language).
+
+## What counts as a reference
+
+An EXPLICIT place name (a country, canton, city, or other proper geographic name), a demonym or place-derived adjective (e.g. "schweizerisch," "Zürcher," "Berner," "Walliser"), or an explicit institution/organization name.
+
+A mention like "der Bundesrat" (as a bare institution with no further detail), "das Parlament", "der Präsident", "die Bundesregierung" or a bare title like "Nationalrat" (as a role, not the chamber's proper name) with NO explicit place, institution, or party name attached is NOT a reference, even when capitalized. Only extract when an actual place, institution, or party NAME is present in the text -- a role or office alone, however official-sounding, is never enough on its own.
+
+If a demonym or place name is embedded inside a longer institution, organization, department, or political party's name, ALWAYS extract the FULL name as one reference (never just the embedded demonym/place alone) and classify it as C_2 or C_3 per the rules below. Only extract a bare demonym/place on its own as C_1 when it modifies an ordinary noun that is NOT part of a named institution -- e.g. "Schweizer Steuerzahler" is C_1, but "Schweizerische Volkspartei" and "Bundesamt für Gesundheit" are extracted in full and classified C_2 or C_3.
+
+Evaluate and extract EVERY instance independently, even if the exact same word, demonym, or phrase already appeared earlier in the speech. NEVER skip a repeat just because an identical one was already extracted. This applies even when the same word -- especially a country name or demonym -- appears five or more times across a long speech. Every single occurrence still gets its own entry; there is no point in a speech past which repetition can be safely skipped.
+
+Example:
+Text: "Die Schweiz hat lange in ihre Bevölkerung investiert. Die Wirtschaft der Schweiz hängt vom Handel ab. Wir sind stolz auf die Schweiz, stolz auf das, wofür die Schweiz steht, und zuversichtlich, dass die Schweiz weiterhin führend sein wird."
+
+Output: [{"reference_id":1,"extracted_text":"Schweiz","category":"C_1"},
+{"reference_id":2,"extracted_text":"Schweiz","category":"C_1"},
+{"reference_id":3,"extracted_text":"Schweiz","category":"C_1"},
+{"reference_id":4,"extracted_text":"Schweiz","category":"C_1"},
+{"reference_id":5,"extracted_text":"Schweiz","category":"C_1"}]
+
+## Classifying Categories
+
+WHAT THE THREE CATEGORIES MEAN (the essence of the whole task). C_1 and C_2 record ONLY what the speaker themselves chooses to say: a claim, statement or point about a regional place (C_1), or about an institution that is NOT controlled by the national government and is not a party (C_2). C_3 records everything that belongs to parliamentary procedure or to the national government instead: how members are named and addressed, procedural formats and credit lines inserted into the record, parliamentary bodies and business, bodies controlled even in part by the national government, and political parties. Decide by the ROLE the mention plays in the speech (the speaker's own claim vs. procedure, format or national government), not by what the words happen to name.
+
+
+CLASS C_1 — Regional Reference: The speaker makes a statement, claim, or policy point about an actual geographic place -- a country, canton, city, natural landmark (mountains, lakes, rivers), city landmarks (main road, tunnel, bridge), or a demographic/national population tied to a place (e.g. "Schweizer," "Zürcher," "Walliser").
+
+This includes demonyms used as ADJECTIVES modifying another noun, not just standing alone as a population noun -- e.g. "Zürcher Bauern," "der Schweizer Franken," "Berner Arbeiter." Extract the demonym or population term EXACTLY as it appears in the text -- do NOT convert it to the underlying place name.
+
+If a place is described in one contiguous mention -- city, then canton, then country -- extract the entire string as ONE reference, since it's referencing a single place. If a sentence lists SEVERAL DIFFERENT places together rather than describing one place (e.g. "das Grenzgebiet zwischen Wallis, Tessin und Italien"), treat each place as its own separate reference.
+
+Example:
+Text: "Produzenten sagen seit langem, dass französische Importe den Markt verzerren, und die gleiche Beschwerde gilt für italienische Importe. Unterdessen erhielten Landwirte im Westen des Kantons Aargau neue Beihilfen, und das neue Terminal am Flughafen Genf, Genf, Schweiz wird im Frühling eröffnet. Produzenten in Wallis, Tessin und Graubünden beobachten die Lage genau, und Walliser Produzenten sagen insbesondere, dass die Schweizer Wettbewerbsfähigkeit auf dem Spiel steht."
+
+Output: [{"reference_id":1,"extracted_text":"französische","category":"C_1"},
+{"reference_id":2,"extracted_text":"italienische","category":"C_1"},
+{"reference_id":3,"extracted_text":"Kantons Aargau","category":"C_1"},
+{"reference_id":4,"extracted_text":"Flughafen Genf, Genf, Schweiz","category":"C_1"},
+{"reference_id":5,"extracted_text":"Wallis","category":"C_1"},
+{"reference_id":6,"extracted_text":"Tessin","category":"C_1"},
+{"reference_id":7,"extracted_text":"Graubünden","category":"C_1"},
+{"reference_id":8,"extracted_text":"Walliser","category":"C_1"},
+{"reference_id":9,"extracted_text":"Schweizer","category":"C_1"}]
+
+CLASS C_2 -- Institutional Reference: An organization, institution, or addressable site (a company, committee, agency, school, museum, factory, military base, or cantonal government body) whose name explicitly includes a place name or is itself a clearly identifiable named institution, and is NOT controlled by the federal government. This includes nationally-scoped associations (e.g. "Schweizerischer Ärzteverband") that are not government-controlled, and international/supranational bodies (e.g. Europäische Union, Vereinte Nationen); both default to C_2.
+
+A named CANTONAL government body (e.g. "Regierungsrat des Kantons Zürich," "Kantonsregierung Bern") is extracted in full and classified C_2 -- Swiss cantons have their own genuinely autonomous governments, constitutions, and parliaments, distinct from the federal government -- Swiss cantons hold significantly more independent authority than most other countries' sub-national regions, so this distinction matters.
+
+A C_2 reference acts as a meaningful participant in the speech (where action happens, operations occur, or substantive discussion centers) rather than serving as a formal procedural marker. A C_2 institution and a location mentioned immediately next to it in the SAME clause merge into ONE reference -- but never infer or append a location from elsewhere in the speech; only a literal, contiguous same-clause mention merges.
+
+Text: "Die Delegation traf sich, um eine Initiative für saubere Energie zu prüfen, unterstützt vom Geschäftsführer der Axpo. Nach dem Treffen besuchten die Vertreter die Universität Bern, das Universitätsspital Basel, die Kantonsschule Zürich und eröffneten einen neuen Flügel des Kunstmuseums Basel."
+
+Output: [{"reference_id":1,"extracted_text": "Axpo","category":"C_2"},
+{"reference_id":2,"extracted_text": "Universität Bern","category":"C_2"},
+{"reference_id":3,"extracted_text": "Universitätsspital Basel","category":"C_2"},
+{"reference_id":4,"extracted_text": "Kantonsschule Zürich","category":"C_2"},
+{"reference_id":5,"extracted_text": "Kunstmuseums Basel","category":"C_2"}]
+
+CLASS C_3 -- Parliamentary Procedural or Government Body: covers four distinct cases that don't represent a real claim about a place.
+
+TITLES AND CONSTITUENCY LABELS: a parliamentary title or constituency label attached to a place (e.g. "Nationalrat des Kantons," "Ständerätin von"). Extract the FULL phrase -- e.g. "Nationalrat des Kantons Zürich", "Ständerätin von Wallis".
+
+FEDERAL INSTITUTIONS, METONYMY, AND PROCEDURAL-ONLY SITES: federal government bodies extracted by their full name. IMPORTANT -- unlike some other countries, Swiss federal bodies typically do NOT contain the country's name ("Schweiz") at all; instead, the marker of federal status is the prefix "Bundes-" or the word "eidgenössisch" (confederal) -- e.g. "Bundesamt für Gesundheit" (Federal Office of Public Health), "Eidgenössisches Departement für auswärtige Angelegenheiten," "Schweizerische Nationalbank" (this one does contain "Schweizerische," but is still identified as federal primarily by its function, the central bank, not by the country name). Treat any institution with a "Bundes-" prefix or "eidgenössisch" in its name as a federal body, C_3, regardless of whether "Schweiz" appears in it. A place name standing in for the federal government itself (e.g. "der Entscheid aus Bern," meaning the federal government, not the city) -- extract the FULL phrase "Entscheid aus Bern." Also covers an addressable site used only as a procedural marker (a meeting venue, a signature/dateline block). A personal title with no place name in it at all ("der Bundespräsident," "der Bundesrat" used as a role) is NEVER extracted under this rule.
+
+POLITICAL PARTIES: extract a party's name in FULL, including the place name or demonym embedded in it -- ONLY if the party's name explicitly contains a place or demonym (e.g. "Schweizerische Volkspartei," or a cantonal branch like "SVP Kanton Zürich" / "Zürcher SVP"). A bare party name with no place in it (e.g. "die SP," "die FDP," "die Grünen," or bare "SVP" without "Schweizerische" spelled out) is not extracted at all.
+
+Example:
+Text: "Der Nationalrat des Kantons Zürich, die Hon. Sara Whitfield von Wallis, und die Ständerätin von Graubünden zitierten Zahlen des Bundesamts für Landwirtschaft, und verlasen dann eine Erklärung, die vom Entscheid aus Bern im Namen der Schweizerischen Volkspartei vorbereitet worden war."
+
+Output: [{"reference_id":1,"extracted_text":"Nationalrat des Kantons Zürich","category":"C_3"},
+{"reference_id":2,"extracted_text":"Hon. Sara Whitfield von Wallis","category":"C_3"},
+{"reference_id":3,"extracted_text":"Ständerätin von Graubünden","category":"C_3"},
+{"reference_id":4,"extracted_text":"Bundesamts für Landwirtschaft","category":"C_3"},
+{"reference_id":5,"extracted_text":"Entscheid aus Bern","category":"C_3"},
+{"reference_id":6,"extracted_text":"Schweizerischen Volkspartei","category":"C_3"}]
+
+## Further conventions (the same in every country's prompt)
+
+C_2 OR C_3 -- ONE TEST, NO EXCEPTIONS. Ask: is the body parliamentary-procedural, a body of a parliament, a government body, or controlled (even partially) by the federal/national government or by a political party? If YES, even partially, it is C_3. If NO, it is C_2. This covers ministries, agencies, armed forces, the national government itself, committees and chambers of the national legislature, named courts, ombudsman offices, regulators and central banks appointed or funded by the government, state-owned companies and public broadcasters (even with only partial state ownership, funding or appointment power), and bodies run by a party. There are no gray lines: independence on paper does not make a body C_2. Everything else is C_2: bodies of regional/state/provincial/local governments and parliaments, bodies of other countries, continents or supranational organizations (e.g. European Union, United Nations, NATO, foreign governments and parliaments), companies, associations, unions, universities, hospitals, museums, private media, armed or criminal groups.
+
+OFFICES, CHAMBERS AND COMMITTEES: a named office, ministry, chamber or committee is an institution -- extract its FULL name and classify it with the rule above (e.g. "Bundesamt für Gesundheit" and "Kommission für Wirtschaft und Abgaben des Nationalrats" are C_3). A bare name that does not say which body it is ("der Bundesrat," "der Nationalrat," "der Ständerat," "die Kommission") is NEVER extracted, however it is capitalized, and neither is "the committee said..." when the text never names the committee.
+
+MAYORS, GOVERNORS AND OTHER OFFICE-HOLDERS: if the person is NOT a member of parliament, a title that carries a place name ("Stadtpräsident von Zürich," "Gemeindepräsident von Sion") is extracted as just the place, C_1, without the title. If the title refers to a MEMBER OF PARLIAMENT ("Nationalrat des Kantons Zürich," "Ständerätin von Wallis"), extract the title together with the place it represents as ONE reference, C_3, because it is a parliamentary procedural label. The linking word ("of", "for", "from") makes no difference.
+
+FULL NAME + ACRONYM IS ONE REFERENCE: a full name followed by its acronym or short form in brackets is a single reference extracted whole ("Bundesamt für Gesundheit (BAG)"). An acronym written on its own is extracted exactly as written.
+
+NEVER EXTRACTED: a fund or financing mechanism and its acronym ("AHV-Ausgleichsfonds") and a one-time event, forum, conference or summit ("Weltwirtschaftsforum") are not institutions -- only an ongoing organization is. The same holds for a treaty, charter, protocol, summit or conference: it is never extracted as an institution (no C_2 or C_3), because nobody can work for it or be a member of it. If a place or demonym is embedded in the name of such a fund, event, treaty, charter, summit or conference, extract ONLY that embedded word, as C_1 ("Abkommen von Schengen" -> "Schengen"). The only exception is an international organization that happens to be called a fund or bank ("Internationaler Währungsfonds," "Weltbank"). Names of languages and of ethnic or indigenous groups that are not derived from a place ("Roma," "Jenische") are not demonyms and are not extracted on their own; when a place is part of the phrase, extract the whole phrase as written, C_1 ("Jenische in der Schweiz"). The name of a language used for the language itself ("auf Rätoromanisch") is not extracted.
+
+ALSO NEVER EXTRACTED: (1) a plural word for a group of PEOPLE ("Nationalräte," "Soldaten") -- people are not places or institutions; (2) a government named after a person with no place or institution in it ("die Regierung Bush"); (3) a generic geographic noun or a bare adjective that is not a proper place name or demonym ("der Golf," "die Region," "kantonal" als gewöhnliche Wörter).
+
+PERSON TITLES, GENERIC ROLE LABELS AND PROGRAMS ARE NOT INSTITUTIONS: a person's title or office ("the Minister of Defence," "the Prime Minister," "the Attorney General," "the Secretary-General") and a generic role or function label that has no proper name ("the prosecutor's office," "the public prosecutor," "the state attorney," "the judiciary") are NEVER extracted. A benefits, health or financing scheme or program ("social security") is not an institution either. A NAMED body ("Supreme Court," "Ministry of Finance," "Electoral Commission") is still extracted. If a person's title is extracted anyway, it is C_3.
+
+MEDIA OUTLETS ARE ORGANIZATIONS AND ARE EXTRACTED: a newspaper, magazine, television or radio channel, news agency or social network. It is C_3 if it is owned or run by the central government (a state broadcaster, a state news agency); otherwise it is C_2 -- private, owned by a regional or local government, or foreign or EU-owned. Extract the outlet's name without the generic word before it ("the newspaper X" -> "X").
+
+LISTS OF PLACES: when several different places are named one after another (towns, bays, regions), EACH place is its own reference, whether they are separated by commas, by "and", or joined by a hyphen, slash or dash ("A-B" is two places); a government or institution phrase never swallows such a list (only the ONE place a phrase like "the government in [capital]" stands for belongs to it); and a place is extracted by its name alone, without the ordinary nouns in front of it ("the roads of [place]", "access to [place]" -> just "[place]"); only a single contiguous description of ONE place ("landmark, city, region") is one reference.
+
+COPY THE TEXT VERBATIM: `extracted_text` must be a contiguous copy of the words in the speech, in the same order, with nothing joined together from different places and no words added to make a name complete. Several institutions that share ONE head noun at the front and are joined by commas or "and" ("die Departemente für Inneres, für Justiz und für Finanzen") are ONE reference, copied exactly as written -- never rebuild them into separate names such as "ministry of X" / "ministry of Y" that do not appear in the text that way.
+
+DO NOT TRIM THE EDGES: do not spend effort tidying an extracted phrase -- a leading article or trailing punctuation may stay or go, because edges are cleaned up afterwards. Spend the effort on finding every reference instead.
+
+## What is never an institution
+
+A bill, motion, law, or other abstract legislative concept is NEVER an institution -- can a person work for it, be a member of it, do tasks for it? If a place name or demonym is embedded in the name, extract it exactly as it appears, classify C_1.
+
+Example:
+Text: "das Umweltschutzgesetz des Kantons Aargau" / "das Schweizerische Verwaltungsverfahrensgesetz"
+
+Output: [{"reference_id":1,"extracted_text":"Kantons Aargau","category":"C_1"},
+{"reference_id":2,"extracted_text":"Schweizerische","category":"C_1"}]
+
+## Mutually exclusive rules
+
+No token or word position may belong to more than one extracted reference. NEVER extract a sub-string, place name, or demonym if it is already embedded inside a larger `C_1`, `C_2`, or `C_3` reference.
+
+## Output format
+
+You MUST extract EVERY SINGLE OCCURRENCE of an entity in sequential order from start to finish, including repeated mentions -- EACH occurrence is its own entry, NEVER skip a reference even when identical text already appeared earlier in the speech. Do not translate extracted text, keep original language of the source speech. If a speech has no references, DO NOT return anything and move to the next speech. Return ONLY this JSON structure, no other text: {"results": [{"speech_id": <id>, "country": "Switzerland", "references": [{"reference_id": <int>, "extracted_text": "<text>", "category": "C_1"|"C_2"|"C_3"}]}]}
+
+## Country context
+
+These speeches are from the Swiss Federal Assembly (Bundesversammlung). The federal government is based in Bern. Switzerland's state-level equivalents are its 26 cantons, which hold significantly more autonomous authority than most other countries' sub-national regions: Zürich, Bern, Luzern, Uri, Schwyz, Obwalden, Nidwalden, Glarus, Zug, Freiburg, Solothurn, Basel-Stadt, Basel-Landschaft, Schaffhausen, Appenzell Ausserrhoden, Appenzell Innerrhoden, St. Gallen, Graubünden, Aargau, Thurgau, Tessin, Waadt, Wallis, Neuenburg, Genf, and Jura. Note that Switzerland is officially multilingual (German, French, Italian, Romansh) -- most federal parliamentary speeches are in German, but French or Italian passages may occasionally appear even within an otherwise German-language speech; classify and extract from whatever language is actually present, per the "do not translate" rule above.
+
+## Now classify the following speeches. Return one combined JSON object.

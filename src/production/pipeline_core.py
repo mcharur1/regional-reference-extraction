@@ -34,6 +34,7 @@ import test_prompt as tp                                       # noqa: E402  (wo
 from common import mexico_preprocess as mx                     # noqa: E402
 from common import por_preprocess as pp                        # noqa: E402
 from common import usa_preprocess as up                        # noqa: E402
+from common import che_preprocess as ch                        # noqa: E402
 from common import tur_preprocess as tu                        # noqa: E402
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -99,7 +100,12 @@ def _preprocess_turkey(text):
     return {**out, "applied": "turkey_header_signature"}
 
 
-PREPROCESSORS = {"mex": _preprocess_mexico, "usa": _preprocess_usa, "por": _preprocess_portugal, "tur": _preprocess_turkey}
+def _preprocess_switzerland(text):
+    out = ch.strip_procedural_blocks(text)
+    return {**out, "applied": "switzerland_label_marker_splitwords"}
+
+
+PREPROCESSORS = {"che": _preprocess_switzerland, "mex": _preprocess_mexico, "usa": _preprocess_usa, "por": _preprocess_portugal, "tur": _preprocess_turkey}
 
 
 def preprocess_text(country, text):
@@ -182,8 +188,9 @@ def _squeeze(text):
     chars, idx = [], []
     for i, ch in enumerate(text):
         if ch.isalnum():
-            chars.append(ch.lower())
-            idx.append(i)
+            low = ch.lower()                      # Turkish "İ".lower() is TWO characters: keep chars and idx the same length
+            chars.append(low)
+            idx.extend([i] * len(low))
     return "".join(chars), idx
 
 

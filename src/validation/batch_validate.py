@@ -464,6 +464,9 @@ def cmd_collect(args):
             if COUNTRY == "tur":                                             # Turkey: never-a-reference drop + titles/descriptors (before repeat fill)
                 from common import tur_post as _tp
                 llm_refs = _tp.recategorize_tur(_tp.drop_tur(llm_refs))
+            if COUNTRY == "che":                                             # Switzerland: bare federal institutions / chambers are never references
+                from common import che_post as _cp
+                llm_refs = _cp.drop_che(llm_refs)
             if COUNTRY == "por":                                             # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, rec.get("date"))
@@ -477,6 +480,9 @@ def cmd_collect(args):
                     llm_refs.extend(_gf.gazetteer_fill(words, llm_refs))
                     from common import body_lexicon as _bl                   # TEMP-USA: reviewed federal / non-federal body list
                     llm_refs.extend(_bl.body_lexicon_pass(words, llm_refs))
+            if COUNTRY == "che":                                             # Switzerland: lexicon recall pass (Schweiz/Suisse, demonyms, army, federal committees)
+                from common import che_post as _cp
+                llm_refs.extend(_cp.che_lexicon_pass(words, llm_refs))
             if COUNTRY == "tur":                                             # Turkey: lexicon recall pass (Turkiye, Turk, AB, TBMM, ministries...), also when a chunk failed
                 from common import tur_post as _tp
                 llm_refs.extend(_tp.tur_lexicon_pass(words, llm_refs))

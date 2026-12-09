@@ -132,7 +132,10 @@ def main():
                 llm_refs = _ap.recategorize_aus(_ap.drop_aus(llm_refs))
             if str(r["country"]).lower() == "tur":                           # Turkey: never-a-reference drop + titles/descriptors
                 from common import tur_post as _tp
-                llm_refs = _tp.recategorize_tur(_tp.drop_tur(llm_refs))
+                llm_refs = _tp.clean_tur(llm_refs)
+            if str(r["country"]).lower() == "che":                                             # Switzerland: bare federal institutions / chambers are never references
+                from common import che_post as _cp
+                llm_refs = _cp.drop_che(llm_refs)
             if str(r["country"]).lower() == "por":                           # never-a-reference drop (bare labels, parties without a place, person titles)
                 from common import por_drop as _pd
                 llm_refs = _pd.drop_por(llm_refs, (r.get("meta") or {}).get("date"))
@@ -142,6 +145,9 @@ def main():
                     from common import aus_post as _ap
                     llm_refs.extend(_ap.aus_lexicon_pass(words, llm_refs))
                     llm_refs = _ap.context_filter(words, llm_refs)
+                if str(r["country"]).lower() == "che":                                             # Switzerland: lexicon recall pass (Schweiz/Suisse, demonyms, army, federal committees)
+                    from common import che_post as _cp
+                    llm_refs.extend(_cp.che_lexicon_pass(words, llm_refs))
                 if str(r["country"]).lower() == "tur":                         # Turkey: deterministic lexicon recall pass
                     from common import tur_post as _tp
                     llm_refs.extend(_tp.tur_lexicon_pass(words, llm_refs))

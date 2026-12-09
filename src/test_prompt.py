@@ -22,11 +22,13 @@ from common import mexico_preprocess as mx
 from common import usa_preprocess as up
 from common import por_preprocess as pp
 from common import tur_preprocess as tu
+from common import che_preprocess as ch
 
 COUNTRY_KEY = config.COUNTRY
 IS_USA = COUNTRY_KEY.lower() in ("usa", "us")
 IS_PORTUGAL = COUNTRY_KEY.lower() in ("por", "portugal")
 IS_TURKEY = COUNTRY_KEY.lower() in ("tur", "turkey", "turkiye", "türkiye")
+IS_SWITZERLAND = COUNTRY_KEY.lower() in ("che", "switzerland", "suisse", "schweiz", "suiza")
 IS_MEXICO = COUNTRY_KEY.lower() in ("mex", "mexico")   # config.COUNTRY is "mex"; the old == "mexico" check never matched
 SAMPLE_KEY = 180
 RUN_PREFIX = f"{COUNTRY_KEY.lower()}_sample{SAMPLE_KEY}"
@@ -122,6 +124,8 @@ def preprocess_speech(text):
         return pp.strip_procedural_blocks(text)
     if IS_TURKEY:
         return tu.strip_procedural_blocks(text)       # speaker headers + signer lists -> one C_3 each, never sent to the LLM
+    if IS_SWITZERLAND:
+        return ch.strip_procedural_blocks(text)       # speaker labels (canton in label -> one C_3), [VS]/[PAGE] tags, split words rejoined
     return {"cleaned_text": text, "blocks": [], "kept_segments": None}
 
 
@@ -153,6 +157,8 @@ def score_for_country(preds, golds):
         preds, golds, n_cov = up.exclude_block_covered_references(preds, golds)
     elif IS_TURKEY:
         preds, golds, n_cov = tu.exclude_block_covered_references(preds, golds)
+    elif IS_SWITZERLAND:
+        preds, golds, n_cov = ch.exclude_block_covered_references(preds, golds)
     return scoring.score_all(preds, golds), n_cov
 
 
@@ -293,7 +299,7 @@ def save_comparison_csv(df, results, run_id):
 
 def save_score_report(preds, golds, run_id):
     report, n_cov = score_for_country(preds, golds)
-    if IS_MEXICO or IS_TURKEY:
+    if IS_MEXICO or IS_TURKEY or IS_SWITZERLAND:
         print(f"{COUNTRY_KEY}: {n_cov} gold references lie inside stripped procedural blocks "
               f"and are excluded from scoring (block entries are excluded from predictions too).")
     run_dir = config.local_run_dir(COUNTRY_KEY, run_id)
