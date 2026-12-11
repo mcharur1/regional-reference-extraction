@@ -99,6 +99,7 @@ def main():
     final, seen, unlocated, n_covered = [], {}, [], 0
     for path in args.gold:
         df = pd.read_excel(path)
+        df = df.drop(columns=[c for c in df.columns if str(c).strip().lower() == "language"])   # Swiss agent golds carry a language column; categories are read by position
         for _, row in df.iterrows():
             sid = pc.fmt_id(row["idx"])
             if sid in seen:
@@ -117,6 +118,16 @@ def main():
                 refs = [(g["category"], g["extracted_text"]) for g in kept[sid]]
                 n_covered += n_cov
             located = locate_gold_refs(text, refs, blocks)
+            cleaned = pre.get("cleaned_text")
+            if cleaned:                                  # gold stores the repaired spelling (rejoined split words): try the cleaned text
+                for x in located:
+                    if x["location"] is None and x["source"] == "gold":
+                        pos = find_positions(cleaned, x["extracted_text"])
+                        if pos:
+                            x["location"] = word_position(cleaned, pos[0])
+                located.sort(key=lambda x: (x["location"] is None, x["location"] or 0))
+                for n, x in enumerate(located, 1):
+                    x["reference_id"] = n
             unlocated += [(sid, x["category"], x["extracted_text"]) for x in located if x["location"] is None]
             if pre["status"] == pc.STATUS_NOT_ENOUGH:
                 status = pc.STATUS_NOT_ENOUGH
