@@ -410,7 +410,7 @@ def merge_near_duplicates(ctxs, keys, min_len=8, min_ratio=0.95):
     return [out[(c, k)] for c, k in zip(ctxs, keys)]
 
 
-def build(df, country):
+def build(df, country, merges=None):
     refs = df[df["category"].isin(KEEP_CATEGORIES)].copy()
     refs["ctx"] = refs["country"].astype(str).str.lower() if "country" in refs.columns else country
     refs["clean_text"] = refs["extracted_text"].map(clean_for_query)
@@ -420,12 +420,18 @@ def build(df, country):
     toks = refs["clean_text"].map(tokenize)
     refs["key"] = toks.map(lambda t: key_of(depossess(strip_lead_articles(t))))
     refs["key"] = merge_near_duplicates(list(refs["ctx"]), list(refs["key"]))
+    refs["merged"] = False
+    if merges:                                  # judge-approved descriptor merges ("City of Chicago" -> "chicago")
+        mk = [merges.get((c_, k_)) for c_, k_ in zip(refs["ctx"], refs["key"])]
+        refs["merged"] = [m is not None for m in mk]
+        refs["key"] = [m if m is not None else k_ for m, k_ in zip(mk, refs["key"])]
     refs["query_id"] = [make_query_id(c, k) for c, k in zip(refs["ctx"], refs["key"])]
 
     rows = []
     for (ctx, key, qid), g in refs.groupby(["ctx", "key", "query_id"], sort=False):
         cat = "C_2" if (g["category"] == "C_2").all() else ("C_1" if (g["category"] == "C_1").all() else g["category"].mode()[0])
-        rep = g["clean_text"].value_counts().index[0]
+        gu = g[~g["merged"]]
+        rep = gu["clean_text"].value_counts().index[0] if len(gu) else key      # a group made only of merged rows is queried by its core name
         t = tokenize(rep)
         n_words = len(words_only(t))
         if not key or not re.search(r"[^\W\d_]", key):
@@ -458,6 +464,8 @@ def main():
     ap.add_argument("--country", required=True, help="three-letter code, e.g. can")
     ap.add_argument("--rds", help="local <code>_final_references.rds (or .csv); default: download from Dropbox")
     ap.add_argument("--results", help="existing <code>_geocode_results.csv; queries already answered there are not sent again")
+    ap.add_argument("--clean-dir", default=str(RUNS / "finals" / "_work"), help="folder with the cleaning tables (clean_<c>_final_actions.csv, echo_<c>_drop.csv, descriptor_merges.csv)")
+    ap.add_argument("--no-clean", action="store_true", help="skip the cleaning tables (reproduces the old behaviour)")
     ap.add_argument("--upload", action="store_true", help="copy the output files to Dropbox <code>/batch_output/geocode/")
     a = ap.parse_args()
     c = a.country.lower()
@@ -473,7 +481,13 @@ def main():
     df = load_references(src)
     print(f"Loaded {len(df)} references from {src.name}")
 
-    refs, mapping = build(df, c)
+    merges, clog = None, None
+    if not a.no_clean:
+        from apply_cleaning import apply_cleaning
+        n0 = len(df)
+        df, merges, clog = apply_cleaning(df, c, a.clean_dir)
+        print(f"Cleaning applied: {n0} -> {len(df)} references; {json.dumps(clog)}")
+    refs, mapping = build(df, c, merges)
 
     already = set()
     if a.results and Path(a.results).exists():
@@ -494,6 +508,7 @@ def main():
     by_res = mapping.groupby("resolution")["n_references"].agg(["count", "sum"]).to_dict("index")
     summary = {
         "country": c, "references_total": n_all, "references_C1_C2": n_kept, "references_C3_dropped": n_all - n_kept,
+        "cleaning": clog,
         "unique_queries": len(mapping),
         "by_resolution": {k: {"unique": int(v["count"]), "references": int(v["sum"])} for k, v in by_res.items()},
         "already_answered_in_results": int(len(set(mapping.loc[mapping.resolution == "send_to_google", "query_id"]) & already)),
