@@ -9,5 +9,6 @@ temp_output/
 src/temp_output/*
 src/validation/results/*
 .DS_Store
-src/production/runs/
+src/production/runs/*
+!src/production/runs/state_hand_overrides.csv
 data/

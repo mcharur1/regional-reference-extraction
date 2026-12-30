@@ -1,0 +1,51 @@
+﻿country,string,State,note
+che,Moutier,Jura,boundary change: State today (the full read gave the State at the time of the speech)
+che,Vellerat,Jura,boundary change: State today (the full read gave the State at the time of the speech)
+che,district de Laufon,Basel-Landschaft,boundary change: State today (the full read gave the State at the time of the speech)
+che,Flüelastrasse,Graubünden,hand check: the full-read answer is right
+che,Amt für Strassen und Flussbau,Bern,hand check: the full-read answer is right
+che,Jura-Nord,Jura,hand check: the full-read answer is right
+che,KöB,Bern,hand check: the full-read answer is right
+che,Hongrin,Vaud,hand check: the full-read answer is right
+che,Munibergtunnel,Bern,hand check: the full-read answer is right
+che,Blümlisalp,Bern,hand check: the full-read answer is right
+che,Savatan,Vaud,hand check: corrected State
+che,Alp Cristallina,Graubünden,hand check: the full-read answer is right
+che,Gorneren,Valais,hand check: the full-read answer is right
+che,Riemenstalden,Schwyz,hand check: the full-read answer is right
+che,villa Moynier,Genève,hand check: the full-read answer is right
+che,Amtsbezirk Laufen,Basel-Landschaft,boundary change: State today (the full read gave the State at the time of the speech)
+che,Ova del Gai,Graubünden,hand check: the full-read answer is right
+che,Rot Kreuz,Genève,hand check: the full-read answer is right
+che,Liebegg,St. Gallen,hand check: the full-read answer is right
+che,Clavaleyres,Fribourg,boundary change: State today (the full read gave the State at the time of the speech)
+che,Ösch-önz-Tunnels,Solothurn,hand check: the full-read answer is right
+che,Gebiet Hunds-Chotten,Schwyz,hand check: the full-read answer is right
+che,Sihlpark,Zürich,hand check: the full-read answer is right
+che,Oesch-Oenz-Tunnel,Solothurn,hand check: the full-read answer is right
+che,aéroport du Grand-Marais,Bern,hand check: the full-read answer is right
+che,Glacier 3000,Vaud,hand check: corrected State
+che,Alp Tessei,St. Gallen,hand check: the full-read answer is right
+che,Ausbauschritt Eppenberg,Solothurn,hand check: corrected State
+che,Bachtel,Zürich,hand check: the full-read answer is right
+che,Etrabloz,Vaud,hand check: corrected State
+che,Riviera lémanique,Vaud,hand check: the full-read answer is right
+che,Balnisc-Bach,Graubünden,hand check: the full-read answer is right
+che,Oberrüti,Aargau,hand check: the full-read answer is right
+che,Wiese,Basel-Stadt,hand check: the full-read answer is right
+che,schwyzerische Hürital im Hinterthal,Schwyz,hand check: the full-read answer is right
+che,Pilotschiessanlage Allschwiler Weiher,Basel-Landschaft,hand check: corrected State
+che,Schwesternhaus der Barmelweid,Aargau,hand check: the full-read answer is right
+che,Mera,Graubünden,hand check: the full-read answer is right
+che,Widen im Klettgau,Schaffhausen,hand check: the full-read answer is right
+che,Milchsuppenstein,Zug,hand check: the full-read answer is right
+che,Schwarztor,Bern,hand check: the full-read answer is right
+che,Lauerz,Luzern,hand check: the full-read answer is right
+che,Schlachtfeld Morgarten,Schwyz,hand check: the full-read answer is right
+che,Oristal,Solothurn,hand check: the full-read answer is right
+che,Zentrum Mülligen,Zürich,hand check: the full-read answer is right
+che,Bernerboden,Bern,hand check: the full-read answer is right
+tur,Belediyenin Ataturk Orman Ciftligi,Ankara,never labelled by the model; same State as its other spellings (Ataturk Orman Ciftligi: Ankara; Or-Gi Havaalani: Ordu) or by name (Norman Y. Mineta San Jose airport)
+tur,Or-Gi Havaalaninin,Ordu,never labelled by the model; same State as its other spellings (Ataturk Orman Ciftligi: Ankara; Or-Gi Havaalani: Ordu) or by name (Norman Y. Mineta San Jose airport)
+tur,Ataturk Orman Ciftligidir,Ankara,never labelled by the model; same State as its other spellings (Ataturk Orman Ciftligi: Ankara; Or-Gi Havaalani: Ordu) or by name (Norman Y. Mineta San Jose airport)
+usa,Mineta airport,California,never labelled by the model; Norman Y. Mineta San Jose International Airport is in California
