@@ -1,95 +1,155 @@
-# Data Catalogue: Extracted Regional and Institutional References
+# Data catalogue
 
-This catalogue documents the structure and the coding of the reference dataset produced by the extraction pipeline (`src/production/`). It applies to every country, because all countries share one output structure. The Mexican validation dataset (`runs/mex_gold_validation/`) is used as the worked example.
+Every column of every file. `<c>` is the country code. A blank means no value.
 
-## 1. Files
+The files belong to two stages:
 
-| File | Unit of observation | Purpose |
-|---|---|---|
-| `final_references.csv` | One row per reference | Flat table intended for merging and geocoding |
-| `final.json` | One record per speech | Full record, including speeches with no references, skipped speeches and run metadata |
-| `processed_speech_ids.csv` | One row per speech | Speech IDs already processed; to be excluded from production batches |
-| `gold_dataset_summary.json` | Dataset | Counts by status, category and source |
+| Stage | Files | Columns |
+| --- | --- | --- |
+| Extraction phase | `<c>_final_references.rds`, `<c>_processed_speech_ids.csv` | All their columns; the first nine columns of the State file. |
+| Geocoding phase | `<c>_final_references_state.rds` and `.csv.gz`, `<c>_string_state.csv` | The columns added to the State file (the cleaning columns and the State columns); all of the string table. |
 
-The pair (`speech_id`, `country`) identifies a speech uniquely; `speech_id` alone is only unique within a country. The pair (`speech_id`, `reference_id`) identifies a reference uniquely within a country.
+# Part 1. Extraction phase
 
-## 2. Variables in `final_references.csv`
+Which references were found in the speeches, and what happened to each speech.
 
-| Variable | Type | Description |
-|---|---|---|
-| `speech_id` | string/integer | Identifier of the speech (the `idx` column of the input corpus). |
-| `reference_id` | integer | Running number of the reference within its speech, starting at 1, assigned in order of appearance in the speech. References without a position are numbered last. |
-| `country` | string | Three-letter country code (`mex`, `can`, `aus`, `che`, `esp`, `por`, `tur`, `usa`). |
-| `date` | date (YYYY-MM-DD) | Date of the speech. |
-| `category` | string | Type of the reference: `C_1`, `C_2` or `C_3` (Section 3). |
-| `extracted_text` | string | The reference exactly as written in the speech, without leading articles or honorifics. For `source = preprocess` it is the whole removed block (Section 4). |
-| `location` | integer | One-based position of the first word of the reference in the original speech, counting words separated by whitespace. A string occurring several times receives one position per occurrence. Empty if the text could not be found verbatim. |
-| `source` | string | Origin of the row: `llm`, `preprocess` or `gold` (Section 4). |
-| `block_type` | string | Kind of procedural block; filled only when `source = preprocess` (Section 5). |
+## 1. `<c>_final_references.rds`
 
-## 3. Categories (`category`)
+**Purpose:** the record of what the model and the rules extracted, exactly as it came out. It is the base of every other file and is never changed. Use it to check the extraction or to start from the raw references.
 
-The categories follow the coding scheme of the hand-coded validation samples.
+One row per reference. Key: (`speech_id`, `reference_id`).
 
-| Code | Name | Content |
-|---|---|---|
-| `C_1` | Regional references | Place names (countries, states, cities, municipalities, localities, geographic features) and demonyms or place adjectives (for example, "mexicanos", "hidalguense"). |
-| `C_2` | Institutional references | Named non-parliamentary institutions with a specific location, such as universities, schools, hospitals, museums, factories and companies. |
-| `C_3` | Parliamentary, procedural or government bodies | Named legislative chambers, committees, ministries, agencies, courts and other governmental or procedural bodies (for example, "Cámara de Diputados", "Comisión de Salud"). |
+| Column | Type | Meaning |
+| --- | --- | --- |
+| speech_id | text | Id of the speech. |
+| reference_id | integer | Running number of the reference within the speech. |
+| country | text | Country code. |
+| date | text | Date of the speech, YYYY-MM-DD. Turkey has the placeholder 1970-01-01. |
+| category | text | C_1 a place or demonym; C_2 an institution outside parliament and the federal government; C_3 a parliamentary or federal body, an MP, a party. As extracted. |
+| extracted_text | text | The reference, copied as written in the speech. |
+| location | integer | One-based position of the first word of the reference in the original speech, counting words separated by whitespace. A string that occurs several times has one row, and one position, per occurrence. Blank if the text could not be found word for word. |
+| source | text | How the row was made: `llm` (the model, gpt-5-nano), `repeat_fill` (another occurrence of a reference the model found once), `gold` (hand-coded speech), `duplicate_of` (copied from an identical speech), `preprocess` (a procedural block removed by rule before the model, such as a letterhead or closing, stored as one C_3 row), `aus_lexicon` or `che_lexicon` (lexicon pass for mentions the model drops), `claude` (Mexico, 198 rows, coded by Claude). |
+| block_type | text | Only for `preprocess` rows: the rule that removed the block (table below). Blank otherwise. |
 
-Generic roles and functions without a proper name (for example, "el Gobierno", "el diputado", "el sistema educativo") are not references. The country-specific rules are in `prompts/<country>.txt`.
-
-## 4. Source (`source`)
-
-| Value | Meaning |
-|---|---|
-| `llm` | Extracted by the language model (gpt-5-nano, OpenAI Batch API) from the text sent to it. |
-| `preprocess` | Extracted by deterministic rules before the model was called. The rules remove procedural boilerplate, such as letterheads and closings, from the speech and record each removed block as one `C_3` entry. These rules currently exist for Mexico only. |
-| `gold` | Hand-coded by the research team and validated against the final prompt (Section 6). Present only in the validation dataset. |
-
-The column permits the three origins to be distinguished, filtered or audited after merging production output with the validation dataset. It is not needed for geocoding.
-
-## 5. Block type (`block_type`)
-
-`block_type` is empty unless `source = preprocess`. It names the rule that removed the block (`src/common/mexico_preprocess.py`).
+**block_type values** (Mexico: `src/common/mexico_preprocess.py`; Switzerland: `speaker_label`)
 
 | Value | Block removed |
-|---|---|
-| `escudo_block` | Official letterhead beginning "«Escudo Nacional de los Estados Unidos Mexicanos." through the addressee line ("Presente"). |
-| `institution_block` | Opening of a document issued by a named institution, ending at "Presente(s)". |
-| `opening_addressee` | Opening line with office and addressee, ending at "Presente(s)". |
-| `letterhead` | Escudo letterhead consisting only of short header lines, without an addressee. |
-| `letterhead_institution` | Institutional letterhead without Escudo. |
-| `closing` | Closing formula beginning "Atentamente" (place, date, signatory) up to the next document opener or the end of the speech. |
-| `routing` | Routing line ("Se turna a la Comisión de …"). Removed only if routing preprocessing is switched on, which it is not in the current configuration. |
+| --- | --- |
+| escudo_block | Official letterhead from "Escudo Nacional" to the addressee line ("Presente"). |
+| institution_block | Opening of a document issued by a named institution, ending at "Presente(s)". |
+| opening_addressee | Opening line with office and addressee, ending at "Presente(s)". |
+| letterhead | Letterhead of short header lines, with no addressee. |
+| letterhead_institution | Institutional letterhead without the Escudo. |
+| closing | Closing formula ("Atentamente"): place, date and signatory. |
+| speaker_label | Switzerland: the label that names the speaker. |
 
-A block is stored as a single long `C_3` entry. In the validation dataset the hand-coded references located inside a removed block are replaced by that single entry, so that the dataset reproduces the output the pipeline generates.
+## 2. `<c>_processed_speech_ids.csv`
 
-## 6. Provenance of the Mexican validation dataset
+**Purpose:** shows what happened to every speech, including the speeches with no reference. Use it as the denominator (for example, mentions per speech) and to see which speeches were skipped or copied.
 
-The dataset combines the 179-speech validation sample (`mex_sample180_instplace.xlsx`) and the 150-speech held-out sample (`mex_heldout150_instplace.xlsx`), 329 speeches in total. Both samples were revised to the final extraction conventions (prompt v11 plus the rule that an institution followed by "en [place]" is one reference) and were the gold standards against which the final prompt was validated. Word positions were computed from the original speech text.
+One row per speech received.
 
-| Quantity | Value |
-|---|---|
-| Speeches | 329 (146 with references, 170 without, 13 below the three-word minimum) |
-| References | 662 (`C_1` 268, `C_2` 41, `C_3` 353) |
-| Rows with `source = gold` | 646 |
-| Rows with `source = preprocess` | 16 |
-| Gold references replaced by block entries | 26 |
+| Column | Meaning |
+| --- | --- |
+| speech_id | Id of the speech; joins to the final file. |
+| country | Country code. |
+| status | `processed` (has references), `processed_no_references`, `not_enough_words` (3 words or fewer, not sent), `duplicate` (same text as another speech, processed once). |
+| run | The batch run that processed it. |
+| text_hash | Fingerprint of the text, used to find identical speeches. |
+| duplicate_of | For duplicates: the speech whose result was copied. |
 
-## 7. Speech status (`final.json`)
+# Part 2. Geocoding phase
 
-| Status | Meaning |
-|---|---|
-| `processed` | The speech was processed and has at least one reference. |
-| `processed_no_references` | The speech was processed and contains no reference. |
-| `not_enough_words` | The speech has fewer than three words containing a letter, either originally or after preprocessing; it is never sent to the model. |
-| `error` | At least one request failed; the speech must be re-run. |
+Which State each reference belongs to. The cleaning columns come from the supervisors' rulings, which are applied before the State is assigned.
 
-Further fields of `final.json`: `skip_detail`, `preprocess` (rule applied and number of blocks), `n_words_original`, `n_words_sent`, `n_llm_refs`, `n_preprocess_blocks`, `meta.date`, `references`, `error` and `run` (run identifier, prompt hash, model).
+## 3. `<c>_final_references_state.rds` and `.csv.gz`
 
-## 8. Notes for use
+**Purpose:** the dataset for analysis. It has every row of the final file plus the State and the cleaned category, so each reference can be compared with the State a speaker represents. The `.csv.gz` file is the same table for Python and other tools.
 
-- Speeches with `status = processed_no_references` or `not_enough_words` have no row in `final_references.csv`; they appear in `final.json` and in `processed_speech_ids.csv`.
-- Long speeches are split into overlapping chunks of 300 words (Mexico) or 500 words (other countries); duplicates created by the overlap are removed, and positions refer to the original speech.
-- The extracted strings are not normalised. Identical places may therefore appear in different spellings or inflections (for example, "Jalisco" and "jalisciense"), which should be considered at the geocoding stage.
+The first nine columns are those of section 1 (extraction phase), in the same order. The columns below are added by the geocoding phase.
+
+**Added by the cleaning step (the supervisors' rulings)**
+
+| Column | Meaning |
+| --- | --- |
+| category_clean | The category after the supervisors' rulings. Blank for dropped rows. |
+| cleaning_action | Blank (kept), `recategorised`, `dropped` or `echo_dropped` (the model repeated a prompt example that is not in the speech). |
+
+**Added by the State step**
+
+| Column | Meaning |
+| --- | --- |
+| geocode_query_id | Id of the cleaned string. Joins to `<c>_string_state.csv` (column `query_id`). Blank for C_3 and dropped rows. |
+| State | The State, spelled as in the country's unit list. A comma-separated list when the reference covers several States. Blank when there is none (see `state_status`). |
+| n_states | Number of States in the list. |
+| state_multi | TRUE for a list of several States, FALSE for one State, blank for none. |
+| state_method | Which stage gave the State (values below). |
+| state_check | How the State was confirmed (values below). |
+| state_status | Why the row has or has no State (values below). |
+| state_first_pass | The State before the final review. Differs from `State` where the review changed it. |
+
+**state_method**
+
+| Value | Stage |
+| --- | --- |
+| local | Local table of names and States. |
+| google | Google Geocoding, restricted to the country. |
+| sol_place | The judge model (gpt-6.2-sol) read the name alone. |
+| sol_hq | The judge model gave the institution's headquarters. |
+| sol_hq_year | Headquarters at the year of the speech (the institution had moved). |
+| sol_ctx | Context pass: the model read up to three mentions. |
+| sol_ctx_fill | Context pass settled a place that Google had flagged. |
+| sol_ctx_full | Final review: full read of the string. |
+| sol_ctx_mention | Final review: each mention read separately. |
+| sol_multi | A name covering several States (river, bay, macro-region). |
+| territory_rule | The five U.S. territories, assigned by rule. |
+| census_table | U.S. census table of places and their States. |
+| hand_check | Set by hand. |
+
+**state_check**
+
+| Value | Meaning |
+| --- | --- |
+| context_agrees | The context pass confirmed the State. |
+| full_read_agrees | The final review's full read gave the same State. |
+| full_read_replaced | The final review's full read gave a different State, which replaced it. |
+| replacement_rejected | The final review proposed a replacement, which was rejected; the earlier State stays. |
+| mention_read | The State comes from reading each mention. |
+| unsettled | Could not be settled: no State. |
+| hand_checked | Confirmed or set by hand. |
+| blank | Not applicable. |
+
+**state_status**
+
+| Value | Meaning |
+| --- | --- |
+| resolved | Has a State. |
+| country_level | The country itself or its people ("Portugal", "portugueses"), or a list covering more than half of the units. |
+| not_geocoded | Not a place of the country: a foreign place or institution, a supranational body, or not a place. |
+| foreign_place | Google or the model placed it in a unit of another country. |
+| no_state | The model answered blank because the name is unknown or it was unsure. |
+| ambiguous | The name exists in several States and the context did not settle it. |
+| speaker_dependent | The State depends on who is speaking ("our region"): none is chosen. |
+| not_geocoded_c3 | Category C_3: never geocoded. |
+| dropped_by_cleaning | Dropped by the rulings. |
+| other | A few unclassified strings. |
+
+## 4. `<c>_string_state.csv`
+
+**Purpose:** shows how each State was decided. The same name appears in thousands of references, so each name is resolved once here and copied to every reference. Use it to audit a State, to see why a string has none, or to find which strings are ambiguous.
+
+One row per cleaned string (a reference reduced to a query: articles, suffixes and descriptors removed). Every reference with the same string gets the same State. This table is the lookup before the final review; the references file is the authority.
+
+| Column | Meaning |
+| --- | --- |
+| query_id | Id of the string. Equals `geocode_query_id` in the State file. |
+| geocode_query | The cleaned string. |
+| categories | The categories of the references that share it (C_1, C_2, or C_1\|C_2). Blank for strings settled by rule. |
+| n_references | Number of references that share it. |
+| label | What the model said the string is: SP place in the country, SI institution with one headquarters in the country, MR region spanning several States, AMB ambiguous, NAT the country or its people, SUP supranational, FP foreign place, FI foreign institution, NP not a place. Blank for strings settled by rule. |
+| lookup | The standard form of the place sent to Google or the model. |
+| lookup_type | P place, I institution. |
+| State, n_states, state_multi, state_method, state_check | As in section 3. |
+| status | As `state_status` in section 3. |
+| detail | Short note on how the status was reached (for example `local_table\|SP`, `context pass, conf H`, `google flagged`). |
+| send_id | Id of the request that carried the string, for tracing. |
